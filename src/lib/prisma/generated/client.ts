@@ -241,18 +241,3 @@ export type MigrationNotification = Prisma.MigrationNotificationModel
  * 
  */
 export type NotificationPreference = Prisma.NotificationPreferenceModel
-/**
- * Model WhatsAppTemplate
- * 
- */
-export type WhatsAppTemplate = Prisma.WhatsAppTemplateModel
-/**
- * Model EventTrigger
- * 
- */
-export type EventTrigger = Prisma.EventTriggerModel
-/**
- * Model WhatsAppMessage
- * 
- */
-export type WhatsAppMessage = Prisma.WhatsAppMessageModel

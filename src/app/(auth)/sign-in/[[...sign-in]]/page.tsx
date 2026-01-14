@@ -3,7 +3,6 @@
 
 import ClerkErrorBoundary from "@/components/ClerkErrorBoundary";
 import { SignIn } from "@clerk/nextjs";
-import { AnimatePresence, motion } from "framer-motion";
 import { Dumbbell, Trophy, Users } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
@@ -14,7 +13,7 @@ function SignInContent() {
   return (
     <main
       role="main"
-      className="min-h-dvh relative flex items-center justify-center p-4"
+      className="min-h-dvh relative flex items-center justify-center px-4 py-8 sm:p-4"
       aria-labelledby="signin-title"
     >
       {/* Lightweight background */}
@@ -25,7 +24,7 @@ function SignInContent() {
         </div>
       </div>
 
-      <div className="relative z-10 grid w-full max-w-6xl gap-8 lg:grid-cols-2">
+      <div className="relative z-10 grid w-full max-w-6xl gap-6 lg:gap-8 lg:grid-cols-2">
         {/* Left: Brand / Value */}
         <section className="hidden lg:flex flex-col justify-center space-y-8 p-8">
           <header className="flex items-center gap-3">
@@ -98,25 +97,38 @@ function SignInContent() {
           </ul>
         </section>
 
-        {/* Right: Auth */}
-        <AnimatePresence mode="wait">
-          <motion.section
-            key="signin-card"
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.28 }}
-            className="flex items-center justify-center"
-          >
+        {/* Right: Auth - Mobile optimized with brand header */}
+        <section className="flex flex-col items-center justify-center space-y-6 w-full">
+          {/* Mobile brand header */}
+          <header className="flex lg:hidden items-center gap-3">
+            <div className="rounded-xl bg-primary p-2">
+              <Dumbbell
+                aria-hidden
+                className="h-6 w-6 sm:h-8 sm:w-8 text-primary-foreground"
+              />
+            </div>
+            <h1 className="font-heading text-2xl sm:text-3xl font-bold text-foreground">
+              RepSet
+            </h1>
+          </header>
+
+          {/* Clerk SignIn with default styling */}
+          <div className="w-full flex items-center justify-center">
             <ClerkErrorBoundary>
               <SignIn
+                appearance={{
+                  elements: {
+                    rootBox: "w-full",
+                    card: "w-full shadow-xl",
+                  }
+                }}
                 fallbackRedirectUrl={redirectUrl || "/dashboard"}
                 signUpUrl="/sign-up"
                 forceRedirectUrl={redirectUrl || undefined}
               />
             </ClerkErrorBoundary>
-          </motion.section>
-        </AnimatePresence>
+          </div>
+        </section>
       </div>
     </main>
   );

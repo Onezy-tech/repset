@@ -54,15 +54,6 @@ export class WhatsAppErrorHandler {
             );
         }
 
-        // Handle generic "Internal server error" from BaaS (usually means not connected)
-        if (errorMessage.includes('Internal server error') || errorMessage.includes('500')) {
-            return new WhatsAppError(
-                'WhatsApp service error. This usually means WhatsApp is not connected. Please check connection status and scan QR code if needed.',
-                WhatsAppErrorCode.WHATSAPP_NOT_CONNECTED,
-                error
-            );
-        }
-
         if (errorMessage.includes('rate limit') || errorMessage.includes('too many requests')) {
             return new WhatsAppError(
                 'Rate limit exceeded. Please wait a moment before sending more messages.',

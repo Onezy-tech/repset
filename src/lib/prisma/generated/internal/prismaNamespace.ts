@@ -423,10 +423,7 @@ export const ModelName = {
   Attendance: 'Attendance',
   MigrationRequest: 'MigrationRequest',
   MigrationNotification: 'MigrationNotification',
-  NotificationPreference: 'NotificationPreference',
-  WhatsAppTemplate: 'WhatsAppTemplate',
-  EventTrigger: 'EventTrigger',
-  WhatsAppMessage: 'WhatsAppMessage'
+  NotificationPreference: 'NotificationPreference'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -442,7 +439,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "userRole" | "adminProfile" | "memberProfile" | "measurementType" | "measurement" | "staffProfile" | "staffAttendance" | "staffLeaveRequest" | "staffPayroll" | "staffPaymentRecord" | "staffRoleDefinition" | "staffRoleAssignment" | "notification" | "platformPlan" | "platformSubscription" | "featureDefinition" | "platformPlanFeature" | "gym" | "gymImage" | "gymQRCode" | "gymPlan" | "gymSubscription" | "payment" | "invoice" | "paymentMethod" | "memberInvite" | "staffInvite" | "securityAuditLog" | "subscriptionAuditLog" | "paymentMethodConfig" | "supportTicket" | "supportMessage" | "classCategory" | "gymClass" | "classEnrollment" | "attendance" | "migrationRequest" | "migrationNotification" | "notificationPreference" | "whatsAppTemplate" | "eventTrigger" | "whatsAppMessage"
+    modelProps: "user" | "userRole" | "adminProfile" | "memberProfile" | "measurementType" | "measurement" | "staffProfile" | "staffAttendance" | "staffLeaveRequest" | "staffPayroll" | "staffPaymentRecord" | "staffRoleDefinition" | "staffRoleAssignment" | "notification" | "platformPlan" | "platformSubscription" | "featureDefinition" | "platformPlanFeature" | "gym" | "gymImage" | "gymQRCode" | "gymPlan" | "gymSubscription" | "payment" | "invoice" | "paymentMethod" | "memberInvite" | "staffInvite" | "securityAuditLog" | "subscriptionAuditLog" | "paymentMethodConfig" | "supportTicket" | "supportMessage" | "classCategory" | "gymClass" | "classEnrollment" | "attendance" | "migrationRequest" | "migrationNotification" | "notificationPreference"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -3406,228 +3403,6 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
-    WhatsAppTemplate: {
-      payload: Prisma.$WhatsAppTemplatePayload<ExtArgs>
-      fields: Prisma.WhatsAppTemplateFieldRefs
-      operations: {
-        findUnique: {
-          args: Prisma.WhatsAppTemplateFindUniqueArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$WhatsAppTemplatePayload> | null
-        }
-        findUniqueOrThrow: {
-          args: Prisma.WhatsAppTemplateFindUniqueOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$WhatsAppTemplatePayload>
-        }
-        findFirst: {
-          args: Prisma.WhatsAppTemplateFindFirstArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$WhatsAppTemplatePayload> | null
-        }
-        findFirstOrThrow: {
-          args: Prisma.WhatsAppTemplateFindFirstOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$WhatsAppTemplatePayload>
-        }
-        findMany: {
-          args: Prisma.WhatsAppTemplateFindManyArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$WhatsAppTemplatePayload>[]
-        }
-        create: {
-          args: Prisma.WhatsAppTemplateCreateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$WhatsAppTemplatePayload>
-        }
-        createMany: {
-          args: Prisma.WhatsAppTemplateCreateManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        createManyAndReturn: {
-          args: Prisma.WhatsAppTemplateCreateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$WhatsAppTemplatePayload>[]
-        }
-        delete: {
-          args: Prisma.WhatsAppTemplateDeleteArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$WhatsAppTemplatePayload>
-        }
-        update: {
-          args: Prisma.WhatsAppTemplateUpdateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$WhatsAppTemplatePayload>
-        }
-        deleteMany: {
-          args: Prisma.WhatsAppTemplateDeleteManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        updateMany: {
-          args: Prisma.WhatsAppTemplateUpdateManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        updateManyAndReturn: {
-          args: Prisma.WhatsAppTemplateUpdateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$WhatsAppTemplatePayload>[]
-        }
-        upsert: {
-          args: Prisma.WhatsAppTemplateUpsertArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$WhatsAppTemplatePayload>
-        }
-        aggregate: {
-          args: Prisma.WhatsAppTemplateAggregateArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.AggregateWhatsAppTemplate>
-        }
-        groupBy: {
-          args: Prisma.WhatsAppTemplateGroupByArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.WhatsAppTemplateGroupByOutputType>[]
-        }
-        count: {
-          args: Prisma.WhatsAppTemplateCountArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.WhatsAppTemplateCountAggregateOutputType> | number
-        }
-      }
-    }
-    EventTrigger: {
-      payload: Prisma.$EventTriggerPayload<ExtArgs>
-      fields: Prisma.EventTriggerFieldRefs
-      operations: {
-        findUnique: {
-          args: Prisma.EventTriggerFindUniqueArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventTriggerPayload> | null
-        }
-        findUniqueOrThrow: {
-          args: Prisma.EventTriggerFindUniqueOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventTriggerPayload>
-        }
-        findFirst: {
-          args: Prisma.EventTriggerFindFirstArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventTriggerPayload> | null
-        }
-        findFirstOrThrow: {
-          args: Prisma.EventTriggerFindFirstOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventTriggerPayload>
-        }
-        findMany: {
-          args: Prisma.EventTriggerFindManyArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventTriggerPayload>[]
-        }
-        create: {
-          args: Prisma.EventTriggerCreateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventTriggerPayload>
-        }
-        createMany: {
-          args: Prisma.EventTriggerCreateManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        createManyAndReturn: {
-          args: Prisma.EventTriggerCreateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventTriggerPayload>[]
-        }
-        delete: {
-          args: Prisma.EventTriggerDeleteArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventTriggerPayload>
-        }
-        update: {
-          args: Prisma.EventTriggerUpdateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventTriggerPayload>
-        }
-        deleteMany: {
-          args: Prisma.EventTriggerDeleteManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        updateMany: {
-          args: Prisma.EventTriggerUpdateManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        updateManyAndReturn: {
-          args: Prisma.EventTriggerUpdateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventTriggerPayload>[]
-        }
-        upsert: {
-          args: Prisma.EventTriggerUpsertArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventTriggerPayload>
-        }
-        aggregate: {
-          args: Prisma.EventTriggerAggregateArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.AggregateEventTrigger>
-        }
-        groupBy: {
-          args: Prisma.EventTriggerGroupByArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.EventTriggerGroupByOutputType>[]
-        }
-        count: {
-          args: Prisma.EventTriggerCountArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.EventTriggerCountAggregateOutputType> | number
-        }
-      }
-    }
-    WhatsAppMessage: {
-      payload: Prisma.$WhatsAppMessagePayload<ExtArgs>
-      fields: Prisma.WhatsAppMessageFieldRefs
-      operations: {
-        findUnique: {
-          args: Prisma.WhatsAppMessageFindUniqueArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$WhatsAppMessagePayload> | null
-        }
-        findUniqueOrThrow: {
-          args: Prisma.WhatsAppMessageFindUniqueOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$WhatsAppMessagePayload>
-        }
-        findFirst: {
-          args: Prisma.WhatsAppMessageFindFirstArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$WhatsAppMessagePayload> | null
-        }
-        findFirstOrThrow: {
-          args: Prisma.WhatsAppMessageFindFirstOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$WhatsAppMessagePayload>
-        }
-        findMany: {
-          args: Prisma.WhatsAppMessageFindManyArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$WhatsAppMessagePayload>[]
-        }
-        create: {
-          args: Prisma.WhatsAppMessageCreateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$WhatsAppMessagePayload>
-        }
-        createMany: {
-          args: Prisma.WhatsAppMessageCreateManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        createManyAndReturn: {
-          args: Prisma.WhatsAppMessageCreateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$WhatsAppMessagePayload>[]
-        }
-        delete: {
-          args: Prisma.WhatsAppMessageDeleteArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$WhatsAppMessagePayload>
-        }
-        update: {
-          args: Prisma.WhatsAppMessageUpdateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$WhatsAppMessagePayload>
-        }
-        deleteMany: {
-          args: Prisma.WhatsAppMessageDeleteManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        updateMany: {
-          args: Prisma.WhatsAppMessageUpdateManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        updateManyAndReturn: {
-          args: Prisma.WhatsAppMessageUpdateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$WhatsAppMessagePayload>[]
-        }
-        upsert: {
-          args: Prisma.WhatsAppMessageUpsertArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$WhatsAppMessagePayload>
-        }
-        aggregate: {
-          args: Prisma.WhatsAppMessageAggregateArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.AggregateWhatsAppMessage>
-        }
-        groupBy: {
-          args: Prisma.WhatsAppMessageGroupByArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.WhatsAppMessageGroupByOutputType>[]
-        }
-        count: {
-          args: Prisma.WhatsAppMessageCountArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.WhatsAppMessageCountAggregateOutputType> | number
-        }
-      }
-    }
   }
 } & {
   other: {
@@ -3698,11 +3473,6 @@ export const AdminProfileScalarFieldEnum = {
   userId: 'userId',
   unofficialWhatsappClientId: 'unofficialWhatsappClientId',
   unofficialWhatsappAPIKey: 'unofficialWhatsappAPIKey',
-  whatsappMethod: 'whatsappMethod',
-  officialWhatsappWABAId: 'officialWhatsappWABAId',
-  officialWhatsappPhoneId: 'officialWhatsappPhoneId',
-  officialWhatsappSystemToken: 'officialWhatsappSystemToken',
-  officialWhatsappConnectedAt: 'officialWhatsappConnectedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -4439,60 +4209,6 @@ export const NotificationPreferenceScalarFieldEnum = {
 export type NotificationPreferenceScalarFieldEnum = (typeof NotificationPreferenceScalarFieldEnum)[keyof typeof NotificationPreferenceScalarFieldEnum]
 
 
-export const WhatsAppTemplateScalarFieldEnum = {
-  id: 'id',
-  adminProfileId: 'adminProfileId',
-  name: 'name',
-  category: 'category',
-  language: 'language',
-  bodyText: 'bodyText',
-  variables: 'variables',
-  metaTemplateId: 'metaTemplateId',
-  status: 'status',
-  rejectionReason: 'rejectionReason',
-  createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
-} as const
-
-export type WhatsAppTemplateScalarFieldEnum = (typeof WhatsAppTemplateScalarFieldEnum)[keyof typeof WhatsAppTemplateScalarFieldEnum]
-
-
-export const EventTriggerScalarFieldEnum = {
-  id: 'id',
-  gymId: 'gymId',
-  eventType: 'eventType',
-  templateId: 'templateId',
-  variableMapping: 'variableMapping',
-  enabled: 'enabled',
-  createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
-} as const
-
-export type EventTriggerScalarFieldEnum = (typeof EventTriggerScalarFieldEnum)[keyof typeof EventTriggerScalarFieldEnum]
-
-
-export const WhatsAppMessageScalarFieldEnum = {
-  id: 'id',
-  gymId: 'gymId',
-  recipientPhone: 'recipientPhone',
-  templateId: 'templateId',
-  messageBody: 'messageBody',
-  variables: 'variables',
-  status: 'status',
-  metaMessageId: 'metaMessageId',
-  errorMessage: 'errorMessage',
-  retryCount: 'retryCount',
-  scheduledAt: 'scheduledAt',
-  sentAt: 'sentAt',
-  deliveredAt: 'deliveredAt',
-  readAt: 'readAt',
-  createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
-} as const
-
-export type WhatsAppMessageScalarFieldEnum = (typeof WhatsAppMessageScalarFieldEnum)[keyof typeof WhatsAppMessageScalarFieldEnum]
-
-
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -4600,20 +4316,6 @@ export type EnumGymRoleFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaMo
  * Reference to a field of type 'GymRole[]'
  */
 export type ListEnumGymRoleFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'GymRole[]'>
-    
-
-
-/**
- * Reference to a field of type 'WhatsAppMethod'
- */
-export type EnumWhatsAppMethodFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'WhatsAppMethod'>
-    
-
-
-/**
- * Reference to a field of type 'WhatsAppMethod[]'
- */
-export type ListEnumWhatsAppMethodFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'WhatsAppMethod[]'>
     
 
 
@@ -5099,62 +4801,6 @@ export type EnumMigrationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$
 export type ListEnumMigrationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'MigrationStatus[]'>
     
 
-
-/**
- * Reference to a field of type 'TemplateCategory'
- */
-export type EnumTemplateCategoryFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TemplateCategory'>
-    
-
-
-/**
- * Reference to a field of type 'TemplateCategory[]'
- */
-export type ListEnumTemplateCategoryFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TemplateCategory[]'>
-    
-
-
-/**
- * Reference to a field of type 'TemplateStatus'
- */
-export type EnumTemplateStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TemplateStatus'>
-    
-
-
-/**
- * Reference to a field of type 'TemplateStatus[]'
- */
-export type ListEnumTemplateStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TemplateStatus[]'>
-    
-
-
-/**
- * Reference to a field of type 'GymEventType'
- */
-export type EnumGymEventTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'GymEventType'>
-    
-
-
-/**
- * Reference to a field of type 'GymEventType[]'
- */
-export type ListEnumGymEventTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'GymEventType[]'>
-    
-
-
-/**
- * Reference to a field of type 'MessageStatus'
- */
-export type EnumMessageStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'MessageStatus'>
-    
-
-
-/**
- * Reference to a field of type 'MessageStatus[]'
- */
-export type ListEnumMessageStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'MessageStatus[]'>
-    
-
 /**
  * Batch Payload for updateMany & deleteMany & createMany
  */
@@ -5290,9 +4936,6 @@ export type GlobalOmitConfig = {
   migrationRequest?: Prisma.MigrationRequestOmit
   migrationNotification?: Prisma.MigrationNotificationOmit
   notificationPreference?: Prisma.NotificationPreferenceOmit
-  whatsAppTemplate?: Prisma.WhatsAppTemplateOmit
-  eventTrigger?: Prisma.EventTriggerOmit
-  whatsAppMessage?: Prisma.WhatsAppMessageOmit
 }
 
 /* Types for Logging */

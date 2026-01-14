@@ -90,10 +90,7 @@ export const ModelName = {
   Attendance: 'Attendance',
   MigrationRequest: 'MigrationRequest',
   MigrationNotification: 'MigrationNotification',
-  NotificationPreference: 'NotificationPreference',
-  WhatsAppTemplate: 'WhatsAppTemplate',
-  EventTrigger: 'EventTrigger',
-  WhatsAppMessage: 'WhatsAppMessage'
+  NotificationPreference: 'NotificationPreference'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -143,11 +140,6 @@ export const AdminProfileScalarFieldEnum = {
   userId: 'userId',
   unofficialWhatsappClientId: 'unofficialWhatsappClientId',
   unofficialWhatsappAPIKey: 'unofficialWhatsappAPIKey',
-  whatsappMethod: 'whatsappMethod',
-  officialWhatsappWABAId: 'officialWhatsappWABAId',
-  officialWhatsappPhoneId: 'officialWhatsappPhoneId',
-  officialWhatsappSystemToken: 'officialWhatsappSystemToken',
-  officialWhatsappConnectedAt: 'officialWhatsappConnectedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -882,60 +874,6 @@ export const NotificationPreferenceScalarFieldEnum = {
 } as const
 
 export type NotificationPreferenceScalarFieldEnum = (typeof NotificationPreferenceScalarFieldEnum)[keyof typeof NotificationPreferenceScalarFieldEnum]
-
-
-export const WhatsAppTemplateScalarFieldEnum = {
-  id: 'id',
-  adminProfileId: 'adminProfileId',
-  name: 'name',
-  category: 'category',
-  language: 'language',
-  bodyText: 'bodyText',
-  variables: 'variables',
-  metaTemplateId: 'metaTemplateId',
-  status: 'status',
-  rejectionReason: 'rejectionReason',
-  createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
-} as const
-
-export type WhatsAppTemplateScalarFieldEnum = (typeof WhatsAppTemplateScalarFieldEnum)[keyof typeof WhatsAppTemplateScalarFieldEnum]
-
-
-export const EventTriggerScalarFieldEnum = {
-  id: 'id',
-  gymId: 'gymId',
-  eventType: 'eventType',
-  templateId: 'templateId',
-  variableMapping: 'variableMapping',
-  enabled: 'enabled',
-  createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
-} as const
-
-export type EventTriggerScalarFieldEnum = (typeof EventTriggerScalarFieldEnum)[keyof typeof EventTriggerScalarFieldEnum]
-
-
-export const WhatsAppMessageScalarFieldEnum = {
-  id: 'id',
-  gymId: 'gymId',
-  recipientPhone: 'recipientPhone',
-  templateId: 'templateId',
-  messageBody: 'messageBody',
-  variables: 'variables',
-  status: 'status',
-  metaMessageId: 'metaMessageId',
-  errorMessage: 'errorMessage',
-  retryCount: 'retryCount',
-  scheduledAt: 'scheduledAt',
-  sentAt: 'sentAt',
-  deliveredAt: 'deliveredAt',
-  readAt: 'readAt',
-  createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
-} as const
-
-export type WhatsAppMessageScalarFieldEnum = (typeof WhatsAppMessageScalarFieldEnum)[keyof typeof WhatsAppMessageScalarFieldEnum]
 
 
 export const SortOrder = {

@@ -440,16 +440,16 @@ export function StreamlinedGymRegistrationForm() {
       {/* Network Status Indicator */}
       <NetworkStatus />
 
-      <div className="w-full px-3 py-12">
-        <div className="w-[90dvw] mx-auto">
+      <div className="w-full px-3 sm:px-6 py-12 sm:py-24">
+        <div className="w-full max-w-7xl mx-auto">
           {/* Header Section */}
           <motion.div
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
-            className="text-center mb-12"
+            className="text-center mb-8 sm:mb-12"
           >
-            <h1 className="text-4xl md:text-5xl font-bold text-white mb-4 bg-gradient-to-r from-white to-gray-300 bg-clip-text text-transparent">
+            <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-white mb-4 bg-gradient-to-r from-white to-gray-300 bg-clip-text text-transparent">
               Register Your Gym
             </h1>
           </motion.div>
@@ -459,19 +459,19 @@ export function StreamlinedGymRegistrationForm() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.2 }}
           >
-            <form onSubmit={handleFormSubmit} className="space-y-8">
-              <div className="flex gap-5" >
-                <section className="bg-gray-900/40 border border-gray-800 rounded-2xl p-6 w-1/3">
+            <form onSubmit={handleFormSubmit} className="space-y-6 sm:space-y-8">
+              <div className="flex flex-col lg:flex-row gap-4 sm:gap-5" >
+                <section className="bg-gray-900/40 border border-gray-800 rounded-2xl p-4 sm:p-6 w-full lg:w-1/3">
 
                   {/* Gym Name Section */}
 
-                  <div className="text-white font-bold mb-4 flex items-center gap-2">
+                  <div className="text-white font-bold mb-3 sm:mb-4 flex items-center gap-2 text-sm sm:text-base">
                     <i className="ri-building-line text-red-400"></i>
                     Gym Information
                   </div>
 
-                  <div>
-                    <label htmlFor="gymName" className="block text-white font-semibold text-sm mb-2">
+                  <div className="mb-6">
+                    <label htmlFor="gymName" className="block text-white font-semibold text-xs sm:text-sm mb-2">
                       Gym Name <span className="text-red-400">*</span>
                     </label>
                     <input
@@ -481,7 +481,7 @@ export function StreamlinedGymRegistrationForm() {
                       onChange={(e) => handleInputChange('name', e.target.value)}
                       placeholder="Enter your gym name"
                       className={[
-                        "w-full px-4 py-3 bg-gray-800/50 border rounded-xl text-white placeholder-gray-400 outline-none focus:ring-2 transition-all",
+                        "w-full px-3 sm:px-4 py-2.5 sm:py-3 bg-gray-800/50 border rounded-xl text-white text-sm sm:text-base placeholder-gray-400 outline-none focus:ring-2 transition-all",
                         errors.name
                           ? "border-red-500 focus:ring-red-500/20"
                           : "border-gray-700 focus:border-red-500 focus:ring-red-500/15",
@@ -489,7 +489,7 @@ export function StreamlinedGymRegistrationForm() {
                       maxLength={100}
                     />
                     {errors.name && (
-                      <p className="mt-2 text-red-400 text-sm flex items-center gap-2">
+                      <p className="mt-2 text-red-400 text-xs sm:text-sm flex items-center gap-2">
                         <i className="ri-error-warning-line" />
                         {errors.name}
                       </p>
@@ -499,15 +499,15 @@ export function StreamlinedGymRegistrationForm() {
 
                   {/* Contact Information Section */}
 
-                  <div className="text-white font-bold mb-4 flex items-center gap-2">
+                  <div className="text-white font-bold mb-3 sm:mb-4 flex items-center gap-2 text-sm sm:text-base mt-8">
                     <i className="ri-phone-line text-red-400"></i>
                     Contact Information
                   </div>
 
 
                   {/* Phone Number */}
-                  <div>
-                    <label htmlFor="phone" className="block text-white font-semibold text-sm mb-2">
+                  <div className="mb-5">
+                    <label htmlFor="phone" className="block text-white font-semibold text-xs sm:text-sm mb-2">
                       Phone Number <span className="text-red-400">*</span>
                     </label>
                     <input
@@ -517,14 +517,14 @@ export function StreamlinedGymRegistrationForm() {
                       onChange={(e) => handleInputChange('phone', formatPhoneNumber(e.target.value))}
                       placeholder="+91 98765 43210"
                       className={[
-                        "w-full px-4 py-3 bg-gray-800/50 border rounded-xl text-white placeholder-gray-400 outline-none focus:ring-2 transition-all",
+                        "w-full px-3 sm:px-4 py-2.5 sm:py-3 bg-gray-800/50 border rounded-xl text-white text-sm sm:text-base placeholder-gray-400 outline-none focus:ring-2 transition-all",
                         errors.phone
                           ? "border-red-500 focus:ring-red-500/20"
                           : "border-gray-700 focus:border-red-500 focus:ring-red-500/15",
                       ].join(" ")}
                     />
                     {errors.phone && (
-                      <p className="mt-2 text-red-400 text-sm flex items-center gap-2">
+                      <p className="mt-2 text-red-400 text-xs sm:text-sm flex items-center gap-2">
                         <i className="ri-error-warning-line" />
                         {errors.phone}
                       </p>
@@ -532,8 +532,8 @@ export function StreamlinedGymRegistrationForm() {
                   </div>
 
                   {/* Email Address */}
-                  <div className="mt-5">
-                    <label htmlFor="email" className="block text-white font-semibold text-sm mb-2">
+                  <div className="mb-5">
+                    <label htmlFor="email" className="block text-white font-semibold text-xs sm:text-sm mb-2">
                       Email Address <span className="text-red-400">*</span>
                     </label>
                     <input
@@ -543,14 +543,14 @@ export function StreamlinedGymRegistrationForm() {
                       onChange={(e) => handleInputChange('email', e.target.value)}
                       placeholder="info@yourgym.com"
                       className={[
-                        "w-full px-4 py-3 bg-gray-800/50 border rounded-xl text-white placeholder-gray-400 outline-none focus:ring-2 transition-all",
+                        "w-full px-3 sm:px-4 py-2.5 sm:py-3 bg-gray-800/50 border rounded-xl text-white text-sm sm:text-base placeholder-gray-400 outline-none focus:ring-2 transition-all",
                         errors.email
                           ? "border-red-500 focus:ring-red-500/20"
                           : "border-gray-700 focus:border-red-500 focus:ring-red-500/15",
                       ].join(" ")}
                     />
                     {errors.email && (
-                      <p className="mt-2 text-red-400 text-sm flex items-center gap-2">
+                      <p className="mt-2 text-red-400 text-xs sm:text-sm flex items-center gap-2">
                         <i className="ri-error-warning-line" />
                         {errors.email}
                       </p>
@@ -561,23 +561,23 @@ export function StreamlinedGymRegistrationForm() {
                 </section>
 
                 {/* Address & Location Section */}
-                <section className="bg-gray-900/40 border border-gray-800 rounded-2xl p-6 w-full" >
-                  <div className="flex justify-between space-x-5">
-                    <section className="w-[70%]">
-                      <div className="mb-4">
-                        <div className="text-white font-bold flex items-center mb-2">
-                          <i className="ri-map-pin-line text-red-400"></i>
-                          Address & Location
-                        </div>
+                <section className="bg-gray-900/40 border border-gray-800 rounded-2xl p-4 sm:p-6 w-full" >
+                  <div className="mb-3 sm:mb-4">
+                    <div className="text-white font-bold flex items-center mb-2 text-sm sm:text-base">
+                      <i className="ri-map-pin-line text-red-400"></i>
+                      Address & Location
+                    </div>
+                  </div>
 
-                      </div>
+                  <div className="flex flex-col-reverse lg:flex-row justify-between gap-4 lg:gap-5">
+                    <section className="w-full lg:w-[70%]">
 
-                      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                      <div className="grid grid-cols-1 gap-5">
                         {/* Address Form - Left Side */}
-                        <div className="lg:col-span-2">
+                        <div>
                           {/* Street Address */}
-                          <div>
-                            <label htmlFor="street" className="block text-white font-semibold text-sm mb-2">
+                          <div className="mb-5">
+                            <label htmlFor="street" className="block text-white font-semibold text-xs sm:text-sm mb-2">
                               Street Address <span className="text-red-400">*</span>
                             </label>
                             <input
@@ -587,24 +587,24 @@ export function StreamlinedGymRegistrationForm() {
                               onChange={(e) => handleAddressChange('street', e.target.value)}
                               placeholder="123, MG Road, Sector 15"
                               className={[
-                                "w-full px-4 py-3 bg-gray-800/50 border rounded-xl text-white placeholder-gray-400 outline-none focus:ring-2 transition-all",
+                                "w-full px-3 sm:px-4 py-2.5 sm:py-3 bg-gray-800/50 border rounded-xl text-white text-sm sm:text-base placeholder-gray-400 outline-none focus:ring-2 transition-all",
                                 errors.street
                                   ? "border-red-500 focus:ring-red-500/20"
                                   : "border-gray-700 focus:border-red-500 focus:ring-red-500/15",
                               ].join(" ")}
                             />
                             {errors.street && (
-                              <p className="mt-2 text-red-400 text-sm flex items-center gap-2">
+                              <p className="mt-2 text-red-400 text-xs sm:text-sm flex items-center gap-2">
                                 <i className="ri-error-warning-line" />
                                 {errors.street}
                               </p>
                             )}
                           </div>
 
-                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
                             {/* City */}
                             <div>
-                              <label htmlFor="city" className="block text-white font-semibold text-sm mb-2">
+                              <label htmlFor="city" className="block text-white font-semibold text-xs sm:text-sm mb-2">
                                 City <span className="text-red-400">*</span>
                               </label>
                               <input
@@ -614,14 +614,14 @@ export function StreamlinedGymRegistrationForm() {
                                 onChange={(e) => handleAddressChange('city', e.target.value)}
                                 placeholder="Mumbai"
                                 className={[
-                                  "w-full px-4 py-3 bg-gray-800/50 border rounded-xl text-white placeholder-gray-400 outline-none focus:ring-2 transition-all",
+                                  "w-full px-3 sm:px-4 py-2.5 sm:py-3 bg-gray-800/50 border rounded-xl text-white text-sm sm:text-base placeholder-gray-400 outline-none focus:ring-2 transition-all",
                                   errors.city
                                     ? "border-red-500 focus:ring-red-500/20"
                                     : "border-gray-700 focus:border-red-500 focus:ring-red-500/15",
                                 ].join(" ")}
                               />
                               {errors.city && (
-                                <p className="mt-2 text-red-400 text-sm flex items-center gap-2">
+                                <p className="mt-2 text-red-400 text-xs sm:text-sm flex items-center gap-2">
                                   <i className="ri-error-warning-line" />
                                   {errors.city}
                                 </p>
@@ -630,7 +630,7 @@ export function StreamlinedGymRegistrationForm() {
 
                             {/* State */}
                             <div>
-                              <label htmlFor="state" className="block text-white font-semibold text-sm mb-2">
+                              <label htmlFor="state" className="block text-white font-semibold text-xs sm:text-sm mb-2">
                                 State/Province <span className="text-red-400">*</span>
                               </label>
                               <input
@@ -640,14 +640,14 @@ export function StreamlinedGymRegistrationForm() {
                                 onChange={(e) => handleAddressChange('state', e.target.value)}
                                 placeholder="Maharashtra"
                                 className={[
-                                  "w-full px-4 py-3 bg-gray-800/50 border rounded-xl text-white placeholder-gray-400 outline-none focus:ring-2 transition-all",
+                                  "w-full px-3 sm:px-4 py-2.5 sm:py-3 bg-gray-800/50 border rounded-xl text-white text-sm sm:text-base placeholder-gray-400 outline-none focus:ring-2 transition-all",
                                   errors.state
                                     ? "border-red-500 focus:ring-red-500/20"
                                     : "border-gray-700 focus:border-red-500 focus:ring-red-500/15",
                                 ].join(" ")}
                               />
                               {errors.state && (
-                                <p className="mt-2 text-red-400 text-sm flex items-center gap-2">
+                                <p className="mt-2 text-red-400 text-xs sm:text-sm flex items-center gap-2">
                                   <i className="ri-error-warning-line" />
                                   {errors.state}
                                 </p>
@@ -655,10 +655,10 @@ export function StreamlinedGymRegistrationForm() {
                             </div>
                           </div>
 
-                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             {/* Postal Code */}
                             <div>
-                              <label htmlFor="postalCode" className="block text-white font-semibold text-sm mb-2">
+                              <label htmlFor="postalCode" className="block text-white font-semibold text-xs sm:text-sm mb-2">
                                 Postal Code <span className="text-red-400">*</span>
                               </label>
                               <input
@@ -668,14 +668,14 @@ export function StreamlinedGymRegistrationForm() {
                                 onChange={(e) => handleAddressChange('postalCode', e.target.value)}
                                 placeholder="400001"
                                 className={[
-                                  "w-full px-4 py-3 bg-gray-800/50 border rounded-xl text-white placeholder-gray-400 outline-none focus:ring-2 transition-all",
+                                  "w-full px-3 sm:px-4 py-2.5 sm:py-3 bg-gray-800/50 border rounded-xl text-white text-sm sm:text-base placeholder-gray-400 outline-none focus:ring-2 transition-all",
                                   errors.postalCode
                                     ? "border-red-500 focus:ring-red-500/20"
                                     : "border-gray-700 focus:border-red-500 focus:ring-red-500/15",
                                 ].join(" ")}
                               />
                               {errors.postalCode && (
-                                <p className="mt-2 text-red-400 text-sm flex items-center gap-2">
+                                <p className="mt-2 text-red-400 text-xs sm:text-sm flex items-center gap-2">
                                   <i className="ri-error-warning-line" />
                                   {errors.postalCode}
                                 </p>
@@ -684,14 +684,14 @@ export function StreamlinedGymRegistrationForm() {
 
                             {/* Country */}
                             <div>
-                              <label htmlFor="country" className="block text-white font-semibold text-sm mb-2">
+                              <label htmlFor="country" className="block text-white font-semibold text-xs sm:text-sm mb-2">
                                 Country <span className="text-red-400">*</span>
                               </label>
                               <select
                                 id="country"
                                 value={formData.address.country}
                                 onChange={(e) => handleAddressChange('country', e.target.value)}
-                                className="w-full px-4 py-3 bg-gray-800/50 border border-gray-700 rounded-xl text-white outline-none focus:ring-2 focus:border-red-500 focus:ring-red-500/15 appearance-none"
+                                className="w-full px-3 sm:px-4 py-2.5 sm:py-3 bg-gray-800/50 border border-gray-700 rounded-xl text-white text-sm sm:text-base outline-none focus:ring-2 focus:border-red-500 focus:ring-red-500/15 appearance-none"
                               >
                                 <option value="India">India</option>
                                 <option value="United States">United States</option>
@@ -707,10 +707,10 @@ export function StreamlinedGymRegistrationForm() {
                         </div>
                       </div>
                     </section>
-                    <section className="w-[30%]">
-                      <div className="flex flex-col justify-around">
-                        <div className="text-white font-bold flex justify-between items-center mb-2">
-                          <h4 className="text-white font-semibold text-sm">
+                    <section className="w-full lg:w-[30%]">
+                      <div className="flex flex-col justify-around mb-6 lg:mb-0">
+                        <div className="text-white font-bold flex justify-between items-center mb-3">
+                          <h4 className="text-white font-semibold text-xs sm:text-sm">
                             Location on Map <span className="text-red-400">*</span>
                           </h4>
                           {formData.coordinates?.latitude && formData.coordinates?.longitude ? (
@@ -720,7 +720,7 @@ export function StreamlinedGymRegistrationForm() {
                           ) : (<></>)}
                         </div>
                         {formData.coordinates?.latitude && formData.coordinates?.longitude ? (
-                          <div className="lg:col-span-1 py-6">
+                          <div className="py-2">
                             <LazyMapPicker
                               latitude={formData.coordinates?.latitude || undefined}
                               longitude={formData.coordinates?.longitude || undefined}
@@ -729,7 +729,7 @@ export function StreamlinedGymRegistrationForm() {
                             />
 
                             {errors.coordinates && (
-                              <p className="mt-2 text-red-400 text-sm flex items-center gap-2">
+                              <p className="mt-2 text-red-400 text-xs sm:text-sm flex items-center gap-2">
                                 <i className="ri-error-warning-line" />
                                 {errors.coordinates}
                               </p>
@@ -737,13 +737,13 @@ export function StreamlinedGymRegistrationForm() {
                           </div>
                         ) : (
 
-                          <div className="w-full my-6 h-[200px] bg-gray-800/50 border border-gray-700 rounded-xl flex items-center justify-center">
-                            <div className="text-center">
+                          <div className="w-full h-[200px] sm:h-[220px] bg-gray-800/50 border border-gray-700 rounded-xl flex items-center justify-center">
+                            <div className="text-center px-4">
                               <button
                                 type="button"
                                 onClick={getCurrentLocation}
                                 disabled={isLoadingLocation}
-                                className="flex items-center gap-2 px-3 py-1.5 text-xs bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 rounded-lg text-red-400 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                                className="flex items-center gap-2 px-4 py-2.5 text-xs sm:text-sm bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 rounded-lg text-red-400 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                               >
                                 {isLoadingLocation ? (
                                   <>
@@ -767,7 +767,7 @@ export function StreamlinedGymRegistrationForm() {
                     </section>
                   </div>
 
-                  <div>
+                  <div className="mt-6">
                     {/* Enhanced Submit Section with Error Handling */}
 
                     <RegistrationFormSubmission

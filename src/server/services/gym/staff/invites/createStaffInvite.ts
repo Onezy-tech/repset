@@ -6,7 +6,6 @@
 
 import { prisma } from "@/db";
 import { getEmailNotificationService } from "@/server/services/email/emailNotificationService";
-import { triggerStaffInvitationNotification } from "@/server/services/whatsapp/eventHooks";
 import { whatsappInvitationService } from "@/server/services/whatsapp/invitationService";
 import { StaffRoleType } from "@/types/staff-roles";
 import {
@@ -389,18 +388,6 @@ export async function createStaffInvite(
   } catch (error) {
     process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('WhatsApp invitation service error (non-critical):', error);
     // WhatsApp failures are non-critical and shouldn't affect the invitation process
-  }
-
-  // Trigger official WhatsApp notification (non-blocking)
-  if (phone) {
-    triggerStaffInvitationNotification(ctx.prisma, {
-      gymId,
-      inviteId: result.staffInvite.id,
-      recipientPhone: phone,
-    }).catch((error: any) => {
-      console.error('Failed to trigger staff invitation WhatsApp notification:', error);
-      // Don't fail the invitation creation if WhatsApp notification fails
-    });
   }
 
   return result.staffInvite;
