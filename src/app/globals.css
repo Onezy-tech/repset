@@ -895,7 +895,6 @@ div[data-floating-ui-portal] div:has([data-clerk-component="UserButton"]) button
   scrollbar-width: thin;
   scrollbar-color: #4b5563 #1f2937;
   width: min(90vw, 32vw) !important;
-  max-width: 45vw !important;
   min-width: 280px !important;
 }
 
