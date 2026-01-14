@@ -16,7 +16,7 @@ interface SubscriptionManagementModalProps {
 interface SubscriptionFormData {
   planId: string;
   startDate: string;
-  status: 'ACTIVE' | 'INACTIVE' | 'EXPIRED' | 'CANCELLED';
+  status: 'ACTIVE' | 'INACTIVE' | 'PAUSED' | 'EXPIRED' | 'CANCELLED';
   autoRenewal: boolean;
   gracePeriodDays: number;
   notes?: string;
@@ -28,7 +28,7 @@ interface ExtensionFormData {
 }
 
 interface StatusChangeFormData {
-  status: 'ACTIVE' | 'INACTIVE' | 'EXPIRED' | 'CANCELLED';
+  status: 'ACTIVE' | 'INACTIVE' | 'PAUSED' | 'EXPIRED' | 'CANCELLED';
   reason: string;
   suspensionReason?: string;
   cancellationReason?: string;
@@ -978,6 +978,7 @@ export default function SubscriptionManagementModal({
                             >
                               <option value="ACTIVE">Active</option>
                               <option value="INACTIVE">Inactive / Suspended</option>
+                              <option value="PAUSED">Paused</option>
                               <option value="CANCELLED">Cancelled</option>
                               <option value="EXPIRED">Expired</option>
                             </select>

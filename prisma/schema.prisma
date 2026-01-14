@@ -549,6 +549,9 @@ model GymSubscription {
   suspensionReason       String?
   cancelledAt            DateTime?
   cancellationReason     String?
+  pausedAt               DateTime?
+  pauseReason            String?
+  pauseEndDate           DateTime?
   lastStatusChange       DateTime               @default(now())
   statusChangedBy        String?
   statusChangeReason     String?
@@ -1127,6 +1130,7 @@ enum Timeline {
 enum SubscriptionStatus {
   ACTIVE
   INACTIVE
+  PAUSED
   CANCELLED
   EXPIRED
 }

@@ -18,7 +18,9 @@ import {
 } from './MemberErrorBoundary';
 import MemberTableRow from './MemberTableRow';
 import PaymentRecordingModal from './PaymentRecordingModal';
+import ResumeMembershipModal from './ResumeMembershipModal';
 import SubscriptionManagementModal from './SubscriptionManagementModal';
+import PauseMembershipModal from './PauseMembershipModal';
 
 interface Member {
   id: string;
@@ -149,6 +151,9 @@ export default function MembersDirectory({
   const [selectedMemberForEdit, setSelectedMemberForEdit] = useState<Member | null>(null);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [selectedMemberForDelete, setSelectedMemberForDelete] = useState<Member | null>(null);
+  const [showPauseModal, setShowPauseModal] = useState(false);
+  const [showResumeModal, setShowResumeModal] = useState(false);
+  const [selectedMemberForPause, setSelectedMemberForPause] = useState<{ subscriptionId: string; memberName: string; pausedAt?: Date } | null>(null);
   const [dataProcessingError, setDataProcessingError] = useState<string | null>(null);
   const params = useParams();
   const gymId = params?.gymId as string;
@@ -529,6 +534,30 @@ export default function MembersDirectory({
   const handleClosePaymentModal = () => {
     setShowPaymentModal(false);
     setSelectedMemberForPayment(null);
+  };
+
+  const handlePauseMembership = (subscriptionId: string, memberName: string) => {
+    setSelectedMemberForPause({ subscriptionId, memberName });
+    setShowPauseModal(true);
+  };
+
+  const handleResumeMembership = (subscriptionId: string, memberName: string, pausedAt?: Date) => {
+    setSelectedMemberForPause({ subscriptionId, memberName, pausedAt });
+    setShowResumeModal(true);
+  };
+
+  const handlePauseResumeSuccess = () => {
+    refetchMembers();
+  };
+
+  const handleClosePauseModal = () => {
+    setShowPauseModal(false);
+    setSelectedMemberForPause(null);
+  };
+
+  const handleCloseResumeModal = () => {
+    setShowResumeModal(false);
+    setSelectedMemberForPause(null);
   };
 
   const handleBulkWhatsAppMessage = () => {
@@ -986,6 +1015,8 @@ export default function MembersDirectory({
                                   onSubscriptionManage={handleSubscriptionManage}
                                   onPaymentRecord={handlePaymentRecord}
                                   onBiometricEnroll={onBiometricEnroll}
+                                  onPauseMembership={handlePauseMembership}
+                                  onResumeMembership={handleResumeMembership}
                                   gymId={gymId}
                                   index={index}
                                 />
@@ -1111,6 +1142,25 @@ export default function MembersDirectory({
           onClose={handleCloseBulkMessageModal}
           gymId={gymId}
           selectedMembers={selectedMembersData}
+        />
+
+        {/* Pause Membership Modal */}
+        <PauseMembershipModal
+          isOpen={showPauseModal}
+          subscriptionId={selectedMemberForPause?.subscriptionId || null}
+          memberName={selectedMemberForPause?.memberName || ''}
+          onClose={handleClosePauseModal}
+          onSuccess={handlePauseResumeSuccess}
+        />
+
+        {/* Resume Membership Modal */}
+        <ResumeMembershipModal
+          isOpen={showResumeModal}
+          subscriptionId={selectedMemberForPause?.subscriptionId || null}
+          memberName={selectedMemberForPause?.memberName || ''}
+          pausedAt={selectedMemberForPause?.pausedAt || null}
+          onClose={handleCloseResumeModal}
+          onSuccess={handlePauseResumeSuccess}
         />
 
         {/* Edit Member Modal */}
