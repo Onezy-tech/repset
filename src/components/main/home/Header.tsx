@@ -190,7 +190,7 @@ export default function Header() {
           </nav>
 
           {/* Desktop Actions */}
-          <div className="hidden lg:flex items-center gap-4">
+          <div className="hidden lg:flex items-center gap-3">
             <ClientOnlyAuth>
               {({ isSignedIn, isLoaded }: { isSignedIn: boolean; isLoaded: boolean }) => (
                 <>
@@ -201,7 +201,7 @@ export default function Header() {
                           whileHover={{ scale: 1.05 }}
                           whileTap={{ scale: 0.95 }}
                           onClick={() => setIsMobileMenuOpen(false)}
-                          className="text-gray-300 hover:text-white px-4 py-2 rounded-lg transition-colors duration-200 font-medium whitespace-nowrap cursor-pointer"
+                          className="text-gray-300 hover:text-white px-5 py-2.5 rounded-lg transition-colors duration-200 font-medium whitespace-nowrap cursor-pointer hover:bg-gray-800/50"
                         >
                           Login
                         </motion.button>
@@ -213,7 +213,7 @@ export default function Header() {
                             boxShadow: "0 10px 20px rgba(239, 68, 68, 0.3)",
                           }}
                           whileTap={{ scale: 0.95 }}
-                          className="bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white px-6 py-2 rounded-lg font-bold transition-all duration-300 shadow-lg whitespace-nowrap cursor-pointer"
+                          className="bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white px-6 py-2.5 rounded-lg font-bold transition-all duration-300 shadow-lg whitespace-nowrap cursor-pointer"
                         >
                           Free Trial
                         </motion.button>
@@ -221,27 +221,37 @@ export default function Header() {
                     </>
                   ) : isLoaded && isSignedIn ? (
                     <>
-                      <Link href="/gym/register" onClick={() => setIsMobileMenuOpen(false)}>
+                      <Link href="/redirect" prefetch={true} onClick={() => setIsMobileMenuOpen(false)}>
                         <motion.button
                           whileHover={{
                             scale: 1.05,
-                            boxShadow: "0 10px 20px rgba(239, 68, 68, 0.3)",
+                            boxShadow: "0 8px 16px rgba(239, 68, 68, 0.25)",
                           }}
                           whileTap={{ scale: 0.95 }}
-                          className="bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white px-6 py-2 rounded-lg font-bold transition-all duration-300 shadow-lg whitespace-nowrap cursor-pointer"
+                          className="bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white px-6 py-2.5 rounded-lg font-bold transition-all duration-300 shadow-lg whitespace-nowrap cursor-pointer flex items-center gap-2"
                         >
-                          Free Trial
+                          <i className="ri-dashboard-line text-lg" />
+                          Dashboard
                         </motion.button>
                       </Link>
-                      <Link
-                        href="/redirect"
-                        prefetch={true}
-                        onClick={() => setIsMobileMenuOpen(false)}
-                        className="bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white px-6 py-2 rounded-lg font-bold transition-all duration-300 shadow-lg whitespace-nowrap"
+                      <div className="h-8 w-px bg-gray-700/50 mx-1" />
+                      <motion.div
+                        whileHover={{ scale: 1.05 }}
+                        className="relative"
                       >
-                        Dashboard
-                      </Link>
-                      <UserButton />
+
+                        <UserButton
+                          appearance={{
+                            elements: {
+                              avatarBox: "w-9 h-9 ring-2 ring-gray-800 hover:ring-red-500/50 transition-all duration-300",
+                              userButtonPopoverCard: "bg-gray-900 border border-gray-800",
+                              userButtonPopoverActionButton: "hover:bg-gray-800",
+                              userButtonPopoverActionButtonText: "text-gray-300",
+                              userButtonPopoverFooter: "hidden"
+                            }
+                          }}
+                        />
+                      </motion.div>
                     </>
                   ) : null}
                 </>
@@ -298,22 +308,22 @@ export default function Header() {
                 );
               })}
             </div>
-            <div className="p-4 space-y-2 border-t border-gray-800/50 ">
+            <div className="p-4 space-y-2 border-t border-gray-800/50">
               <ClientOnlyAuth>
                 {({ isSignedIn, isLoaded }: { isSignedIn: boolean; isLoaded: boolean }) => (
                   <>
                     {isLoaded && !isSignedIn ? (
-                      <div className="flex flex-col items-center gap-5">
+                      <div className="flex flex-col items-center gap-3">
                         <ClientOnlySignInButton>
                           <button
                             onClick={() => setIsMobileMenuOpen(false)}
-                            className="w-1/2 bg-gradient-to-r from-red-500 to-red-600 text-white py-3 rounded-lg font-bold transition-all duration-300 cursor-pointer"
+                            className="w-full bg-gray-800/50 hover:bg-gray-800 text-white py-3 rounded-lg font-bold transition-all duration-300 cursor-pointer border border-gray-700/50"
                           >
                             Login
                           </button>
                         </ClientOnlySignInButton>
                         <Link
-                          className="w-1/2 text-center bg-gradient-to-r from-red-500 to-red-600 text-white py-3 rounded-lg font-bold transition-all duration-300 cursor-pointer"
+                          className="w-full text-center bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white py-3 rounded-lg font-bold transition-all duration-300 cursor-pointer shadow-lg"
                           href="/gym/register"
                           onClick={() => setIsMobileMenuOpen(false)}
                         >
@@ -321,16 +331,32 @@ export default function Header() {
                         </Link>
                       </div>
                     ) : isLoaded && isSignedIn ? (
-                      <div className="flex justify-between items-center" >
+                      <div className="space-y-3">
                         <Link
                           href="/redirect"
                           prefetch={true}
                           onClick={() => setIsMobileMenuOpen(false)}
-                          className="w-1/2 text-center bg-gradient-to-r from-red-500 to-red-600 text-white py-3 px-2 rounded-lg font-bold transition-all duration-300 cursor-pointer"
+                          className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white py-3 px-4 rounded-lg font-bold transition-all duration-300 cursor-pointer shadow-lg"
                         >
+                          <i className="ri-dashboard-line text-lg" />
                           Dashboard
                         </Link>
-                        <UserButton />
+                        <div className="flex h-full items-center justify-center gap-3 p-3 bg-gray-800/30 rounded-lg border border-gray-700/50">
+                          <div className="flex justify-center items-center" >
+                            <UserButton
+                              appearance={{
+                                elements: {
+                                  avatarBox: "w-10 h-10 ring-2 ring-gray-800",
+                                  userButtonPopoverCard: "bg-gray-900 border border-gray-800",
+                                  userButtonPopoverActionButton: "hover:bg-gray-800",
+                                  userButtonPopoverActionButtonText: "text-gray-300",
+                                  userButtonPopoverFooter: "hidden"
+                                }
+                              }}
+                            />
+                          </div>
+                          <span className="text-gray-300 text-sm font-medium">Your Account</span>
+                        </div>
                       </div>
                     ) : null}
                   </>
