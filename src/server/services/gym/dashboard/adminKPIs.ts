@@ -64,11 +64,13 @@ async function calculateMonthlyRevenue(
     const { startDate: prevMonthStart, endDate: prevMonthEnd } = getPreviousMonthRange();
 
     // Current month revenue from gym subscriptions - use finalAmount for actual revenue after discounts
+    // Only count payments with valid gym subscriptions (excludes orphaned/test payments)
     const currentRevenue = await ctx.prisma.payment.aggregate({
         where: {
             gymId: ctx.gymId,
             status: 'CAPTURED',
             planScope: 'GYM',
+            gymSubscriptionId: { not: null }, // Only payments with valid subscription
             createdAt: {
                 gte: currentMonthStart,
                 lte: currentMonthEnd,
@@ -86,6 +88,7 @@ async function calculateMonthlyRevenue(
             gymId: ctx.gymId,
             status: 'CAPTURED',
             planScope: 'GYM',
+            gymSubscriptionId: { not: null }, // Only payments with valid subscription
             createdAt: {
                 gte: prevMonthStart,
                 lte: prevMonthEnd,

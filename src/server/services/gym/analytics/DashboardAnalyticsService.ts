@@ -80,7 +80,8 @@ export class DashboardAnalyticsService {
                 payments: {
                     where: {
                         status: { in: ['CAPTURED', 'REFUNDED'] }, // Include both captured and refunded (Requirement 12.1, 12.2)
-                        planScope: 'GYM' // Filter by GYM scope (Requirement 12.3)
+                        planScope: 'GYM', // Filter by GYM scope (Requirement 12.3)
+                        gymSubscriptionId: { not: null } // Only payments with valid subscription (exclude orphaned/test payments)
                     }
                 }
             }

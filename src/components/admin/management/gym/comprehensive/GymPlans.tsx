@@ -188,7 +188,7 @@ export default function GymPlans({ gymId }: GymPlansProps) {
                     <div className="text-white font-bold">
                       {formatRevenue(totalRevenue)}
                     </div>
-                    <div className="text-gray-400 text-xs">Total Revenue</div>
+                    <div className="text-gray-400 text-xs">All-Time Revenue</div>
                   </div>
                 </div>
               </div>
@@ -330,7 +330,7 @@ export default function GymPlans({ gymId }: GymPlansProps) {
                     <div className="text-green-400 font-bold text-lg">
                       {formatRevenue(plan.totalRevenue)}
                     </div>
-                    <div className="text-gray-400 text-xs">Total Revenue</div>
+                    <div className="text-gray-400 text-xs">All-Time Revenue</div>
                   </div>
                 </div>
 
