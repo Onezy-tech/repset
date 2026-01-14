@@ -4,7 +4,6 @@ import { useState } from "react";
 import QuickActionsModal from "./QuickActionsModal";
 import ActivityFeed from "./overview/ActivityFeed";
 import Charts from "./overview/Charts";
-import FinancialSummaryCard from "./overview/FinancialSummaryCard";
 import KPICards from "./overview/KPICards";
 
 export default function AdminDashboard({ id }: { id: string }) {
@@ -43,9 +42,6 @@ export default function AdminDashboard({ id }: { id: string }) {
 
         {/* KPI Cards */}
         <KPICards gymId={id} />
-
-        {/* Financial Summary Card */}
-        <FinancialSummaryCard gymId={id} />
 
         {/* Charts and Activity */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8">
