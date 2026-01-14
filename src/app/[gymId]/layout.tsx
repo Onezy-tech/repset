@@ -1,8 +1,15 @@
 import { GymAccessGuard } from "@/components/gym/GymAccessGuard";
 import AutoHeader from "@/components/ui/AutoHeader";
 import AutoSidebar from "@/components/ui/AutoSidebar";
+import { generateProtectedMetadata } from "@/lib/seo";
+import { Metadata } from "next";
 import React from "react";
 import { MobileMenuProvider } from "../../hooks/useMobileMenuContext";
+
+export const metadata: Metadata = generateProtectedMetadata(
+  "Gym Dashboard",
+  "Gym management dashboard - Login required"
+);
 
 export default async function GymLayout({
   children,

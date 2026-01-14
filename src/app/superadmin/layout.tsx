@@ -1,10 +1,17 @@
 import AutoHeader from "@/components/ui/AutoHeader";
 import AutoSidebar from "@/components/ui/AutoSidebar";
 import { getUserByClerkId } from "@/lib/auth";
+import { generateProtectedMetadata } from "@/lib/seo";
 import { auth } from "@clerk/nextjs/server";
+import { Metadata } from "next";
 import { redirect } from "next/navigation";
 import React from "react";
 import { MobileMenuProvider } from "../../hooks/useMobileMenuContext";
+
+export const metadata: Metadata = generateProtectedMetadata(
+  "Super Admin Dashboard",
+  "Super admin control panel - Access restricted"
+);
 
 export default async function SuperAdminLayout({
   children,

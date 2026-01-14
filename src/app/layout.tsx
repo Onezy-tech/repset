@@ -3,9 +3,11 @@ import { ErrorHandlingProvider } from "@/components/providers/ErrorHandlingProvi
 import { GoogleMapsProvider } from "@/components/providers/GoogleMapsProvider";
 import { Toaster } from "@/components/ui/sonner";
 import { ErrorBoundary } from "@/lib/errors";
+import { generateOrganizationSchema, generateWebsiteSchema } from "@/lib/seo";
 import { TRPCProvider } from "@/trpc/provider";
 import { ClerkProvider } from "@clerk/nextjs";
 import type { Metadata } from "next";
+import Script from "next/script";
 import "./globals.css";
 
 const SITE_URL = (() => {
@@ -19,37 +21,51 @@ const SITE_URL = (() => {
 
 export const metadata: Metadata = {
   title: {
-    default: "Repset - Gym Management Platform",
+    default: "Repset - Modern Gym Management Platform",
     template: "%s | Repset",
   },
   description:
-    "A modern, full-stack gym management platform built with Next.js 14. Manage memberships, classes, payments, and more.",
+    "Transform your gym with Repset - the all-in-one gym management platform. Manage memberships, track workouts, process payments, and grow your fitness business with ease.",
   keywords: [
-    "gym management",
-    "fitness",
-    "membership",
+    "gym management software",
+    "fitness center management",
+    "gym membership system",
     "workout tracking",
-    "gym software",
+    "gym payment processing",
+    "fitness business software",
+    "gym CRM",
+    "member management",
   ],
-  authors: [{ name: "Onezy-tech" }],
-  creator: "Onezy-tech",
+  authors: [{ name: "Repset Team" }],
+  creator: "Repset",
+  publisher: "Repset",
   metadataBase: new URL(SITE_URL),
   manifest: "/manifest.json",
   openGraph: {
     type: "website",
     locale: "en_US",
     url: SITE_URL,
-    title: "Repset - Gym Management Platform",
+    title: "Repset - Modern Gym Management Platform",
     description:
-      "A modern, full-stack gym management platform built with Next.js 14",
+      "Transform your gym with Repset - the all-in-one gym management platform. Manage memberships, track workouts, process payments, and grow your fitness business.",
     siteName: "Repset",
+    images: [
+      {
+        url: `${SITE_URL}/images/og-default.png`,
+        width: 1200,
+        height: 630,
+        alt: "Repset - Gym Management Platform",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Repset - Gym Management Platform",
+    title: "Repset - Modern Gym Management Platform",
     description:
-      "A modern, full-stack gym management platform built with Next.js 14",
-    creator: "@Onezy-tech",
+      "Transform your gym with Repset - the all-in-one gym management platform.",
+    creator: "@repset",
+    site: "@repset",
+    images: [`${SITE_URL}/images/twitter-default.png`],
   },
   robots: {
     index: true,
@@ -62,11 +78,18 @@ export const metadata: Metadata = {
       "max-snippet": -1,
     },
   },
+  alternates: {
+    canonical: SITE_URL,
+  },
 };
 
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  // Generate structured data
+  const organizationSchema = generateOrganizationSchema();
+  const websiteSchema = generateWebsiteSchema();
+
   return (
     <html lang="en">
       <head>
@@ -90,6 +113,22 @@ export default function RootLayout({
         <link
           href="https://cdn.jsdelivr.net/npm/remixicon@4.3.0/fonts/remixicon.css"
           rel="stylesheet"
+        />
+
+        {/* Structured Data - Organization */}
+        <Script
+          id="organization-schema"
+          type="application/ld+json"
+          dangerouslySetInnerHTML={organizationSchema}
+          strategy="beforeInteractive"
+        />
+
+        {/* Structured Data - Website */}
+        <Script
+          id="website-schema"
+          type="application/ld+json"
+          dangerouslySetInnerHTML={websiteSchema}
+          strategy="beforeInteractive"
         />
       </head>
 
