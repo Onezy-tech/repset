@@ -20,9 +20,11 @@ interface MemberTableRowProps {
             duration: string;
         };
         subscription?: {
+            id?: string;
             status: string;
             currentPeriodEnd?: string | Date;
             nextBilling?: string | Date;
+            pausedAt?: Date;
         };
         lastCheckIn?: string | Date;
         classesThisWeek?: number;
@@ -55,6 +57,8 @@ interface MemberTableRowProps {
     onSubscriptionManage?: (memberId: string) => void;
     onPaymentRecord?: (memberId: string) => void;
     onBiometricEnroll?: (memberId: string) => void;
+    onPauseMembership?: (subscriptionId: string, memberName: string) => void;
+    onResumeMembership?: (subscriptionId: string, memberName: string, pausedAt?: Date) => void;
     gymId: string;
     index: number;
 }
@@ -68,6 +72,8 @@ export default function MemberTableRow({
     onSubscriptionManage,
     onPaymentRecord,
     onBiometricEnroll,
+    onPauseMembership,
+    onResumeMembership,
     gymId,
     index
 }: MemberTableRowProps) {
@@ -124,6 +130,7 @@ export default function MemberTableRow({
             case 'expired': return 'bg-red-500/20 text-red-400 border-red-500/30';
             case 'inactive': return 'bg-yellow-500/20 text-yellow-400 border-yellow-500/30';
             case 'suspended': return 'bg-orange-500/20 text-orange-400 border-orange-500/30';
+            case 'paused': return 'bg-orange-500/20 text-orange-400 border-orange-500/30';
             case 'cancelled': return 'bg-gray-500/20 text-gray-400 border-gray-500/30';
             case 'pending': return 'bg-blue-500/20 text-blue-400 border-blue-500/30';
             default: return 'bg-gray-500/20 text-gray-400 border-gray-500/30';
@@ -136,6 +143,7 @@ export default function MemberTableRow({
             case 'expired': return 'ri-close-circle-line';
             case 'inactive': return 'ri-pause-circle-line';
             case 'suspended': return 'ri-forbid-line';
+            case 'paused': return 'ri-pause-circle-line';
             case 'cancelled': return 'ri-close-circle-line';
             case 'pending': return 'ri-time-line';
             default: return 'ri-question-line';
@@ -517,6 +525,35 @@ export default function MemberTableRow({
                                     </button>
                                 )}
 
+                                {/* Pause/Resume Membership */}
+                                {member.subscription?.status === 'ACTIVE' && onPauseMembership && member.subscription?.id && (
+                                    <button
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            onPauseMembership(member.subscription!.id!, member.name);
+                                            setIsDropdownOpen(false);
+                                        }}
+                                        className="w-full px-4 py-2 text-left text-sm text-gray-300 hover:bg-gray-700 hover:text-white transition-colors duration-150 flex items-center gap-2"
+                                    >
+                                        <i className="ri-pause-circle-line text-orange-400"></i>
+                                        Pause Membership
+                                    </button>
+                                )}
+
+                                {member.subscription?.status === 'PAUSED' && onResumeMembership && member.subscription?.id && (
+                                    <button
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            onResumeMembership(member.subscription!.id!, member.name, member.subscription?.pausedAt);
+                                            setIsDropdownOpen(false);
+                                        }}
+                                        className="w-full px-4 py-2 text-left text-sm text-gray-300 hover:bg-gray-700 hover:text-white transition-colors duration-150 flex items-center gap-2"
+                                    >
+                                        <i className="ri-play-circle-line text-green-400"></i>
+                                        Resume Membership
+                                    </button>
+                                )}
+
                                 <div className="border-t border-gray-700 my-1"></div>
 
                                 {/* Resend Invite - Only for pending members */}
@@ -570,18 +607,19 @@ export default function MemberTableRow({
                                     </button>
                                 )}
 
+                                {/* Send Requery - For all members */}
                                 <button
                                     onClick={(e) => {
                                         e.stopPropagation();
-                                        // Trigger delete member
-                                        const event = new CustomEvent('deleteMember', { detail: { memberId: member.id } });
+                                        // Trigger send requery
+                                        const event = new CustomEvent('sendRequery', { detail: { memberId: member.id } });
                                         window.dispatchEvent(event);
                                         setIsDropdownOpen(false);
                                     }}
-                                    className="w-full px-4 py-2 text-left text-sm text-red-400 hover:bg-gray-700 hover:text-red-300 transition-colors duration-150 flex items-center gap-2"
+                                    className="w-full px-4 py-2 text-left text-sm text-purple-400 hover:bg-gray-700 hover:text-purple-300 transition-colors duration-150 flex items-center gap-2"
                                 >
-                                    <i className="ri-delete-bin-line"></i>
-                                    {member.inviteStatus === 'pending' ? 'Delete Invite' : 'Remove Member'}
+                                    <i className="ri-mail-send-line"></i>
+                                    Send Requery
                                 </button>
 
                                 <div className="border-t border-gray-700 my-1"></div>

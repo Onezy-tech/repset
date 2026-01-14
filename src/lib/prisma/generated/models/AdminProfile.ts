@@ -29,6 +29,11 @@ export type AdminProfileMinAggregateOutputType = {
   userId: string | null
   unofficialWhatsappClientId: string | null
   unofficialWhatsappAPIKey: string | null
+  whatsappMethod: $Enums.WhatsAppMethod | null
+  officialWhatsappWABAId: string | null
+  officialWhatsappPhoneId: string | null
+  officialWhatsappSystemToken: string | null
+  officialWhatsappConnectedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -38,6 +43,11 @@ export type AdminProfileMaxAggregateOutputType = {
   userId: string | null
   unofficialWhatsappClientId: string | null
   unofficialWhatsappAPIKey: string | null
+  whatsappMethod: $Enums.WhatsAppMethod | null
+  officialWhatsappWABAId: string | null
+  officialWhatsappPhoneId: string | null
+  officialWhatsappSystemToken: string | null
+  officialWhatsappConnectedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -47,6 +57,11 @@ export type AdminProfileCountAggregateOutputType = {
   userId: number
   unofficialWhatsappClientId: number
   unofficialWhatsappAPIKey: number
+  whatsappMethod: number
+  officialWhatsappWABAId: number
+  officialWhatsappPhoneId: number
+  officialWhatsappSystemToken: number
+  officialWhatsappConnectedAt: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -58,6 +73,11 @@ export type AdminProfileMinAggregateInputType = {
   userId?: true
   unofficialWhatsappClientId?: true
   unofficialWhatsappAPIKey?: true
+  whatsappMethod?: true
+  officialWhatsappWABAId?: true
+  officialWhatsappPhoneId?: true
+  officialWhatsappSystemToken?: true
+  officialWhatsappConnectedAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -67,6 +87,11 @@ export type AdminProfileMaxAggregateInputType = {
   userId?: true
   unofficialWhatsappClientId?: true
   unofficialWhatsappAPIKey?: true
+  whatsappMethod?: true
+  officialWhatsappWABAId?: true
+  officialWhatsappPhoneId?: true
+  officialWhatsappSystemToken?: true
+  officialWhatsappConnectedAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -76,6 +101,11 @@ export type AdminProfileCountAggregateInputType = {
   userId?: true
   unofficialWhatsappClientId?: true
   unofficialWhatsappAPIKey?: true
+  whatsappMethod?: true
+  officialWhatsappWABAId?: true
+  officialWhatsappPhoneId?: true
+  officialWhatsappSystemToken?: true
+  officialWhatsappConnectedAt?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -158,6 +188,11 @@ export type AdminProfileGroupByOutputType = {
   userId: string
   unofficialWhatsappClientId: string | null
   unofficialWhatsappAPIKey: string | null
+  whatsappMethod: $Enums.WhatsAppMethod | null
+  officialWhatsappWABAId: string | null
+  officialWhatsappPhoneId: string | null
+  officialWhatsappSystemToken: string | null
+  officialWhatsappConnectedAt: Date | null
   createdAt: Date
   updatedAt: Date
   _count: AdminProfileCountAggregateOutputType | null
@@ -188,6 +223,11 @@ export type AdminProfileWhereInput = {
   userId?: Prisma.StringFilter<"AdminProfile"> | string
   unofficialWhatsappClientId?: Prisma.StringNullableFilter<"AdminProfile"> | string | null
   unofficialWhatsappAPIKey?: Prisma.StringNullableFilter<"AdminProfile"> | string | null
+  whatsappMethod?: Prisma.EnumWhatsAppMethodNullableFilter<"AdminProfile"> | $Enums.WhatsAppMethod | null
+  officialWhatsappWABAId?: Prisma.StringNullableFilter<"AdminProfile"> | string | null
+  officialWhatsappPhoneId?: Prisma.StringNullableFilter<"AdminProfile"> | string | null
+  officialWhatsappSystemToken?: Prisma.StringNullableFilter<"AdminProfile"> | string | null
+  officialWhatsappConnectedAt?: Prisma.DateTimeNullableFilter<"AdminProfile"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"AdminProfile"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"AdminProfile"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -201,6 +241,7 @@ export type AdminProfileWhereInput = {
   sentStaffInvites?: Prisma.StaffInviteListRelationFilter
   StaffRoleAssignment?: Prisma.StaffRoleAssignmentListRelationFilter
   managedGyms?: Prisma.GymListRelationFilter
+  whatsappTemplates?: Prisma.WhatsAppTemplateListRelationFilter
 }
 
 export type AdminProfileOrderByWithRelationInput = {
@@ -208,6 +249,11 @@ export type AdminProfileOrderByWithRelationInput = {
   userId?: Prisma.SortOrder
   unofficialWhatsappClientId?: Prisma.SortOrderInput | Prisma.SortOrder
   unofficialWhatsappAPIKey?: Prisma.SortOrderInput | Prisma.SortOrder
+  whatsappMethod?: Prisma.SortOrderInput | Prisma.SortOrder
+  officialWhatsappWABAId?: Prisma.SortOrderInput | Prisma.SortOrder
+  officialWhatsappPhoneId?: Prisma.SortOrderInput | Prisma.SortOrder
+  officialWhatsappSystemToken?: Prisma.SortOrderInput | Prisma.SortOrder
+  officialWhatsappConnectedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
@@ -221,6 +267,7 @@ export type AdminProfileOrderByWithRelationInput = {
   sentStaffInvites?: Prisma.StaffInviteOrderByRelationAggregateInput
   StaffRoleAssignment?: Prisma.StaffRoleAssignmentOrderByRelationAggregateInput
   managedGyms?: Prisma.GymOrderByRelationAggregateInput
+  whatsappTemplates?: Prisma.WhatsAppTemplateOrderByRelationAggregateInput
 }
 
 export type AdminProfileWhereUniqueInput = Prisma.AtLeast<{
@@ -231,6 +278,11 @@ export type AdminProfileWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.AdminProfileWhereInput | Prisma.AdminProfileWhereInput[]
   unofficialWhatsappClientId?: Prisma.StringNullableFilter<"AdminProfile"> | string | null
   unofficialWhatsappAPIKey?: Prisma.StringNullableFilter<"AdminProfile"> | string | null
+  whatsappMethod?: Prisma.EnumWhatsAppMethodNullableFilter<"AdminProfile"> | $Enums.WhatsAppMethod | null
+  officialWhatsappWABAId?: Prisma.StringNullableFilter<"AdminProfile"> | string | null
+  officialWhatsappPhoneId?: Prisma.StringNullableFilter<"AdminProfile"> | string | null
+  officialWhatsappSystemToken?: Prisma.StringNullableFilter<"AdminProfile"> | string | null
+  officialWhatsappConnectedAt?: Prisma.DateTimeNullableFilter<"AdminProfile"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"AdminProfile"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"AdminProfile"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -244,6 +296,7 @@ export type AdminProfileWhereUniqueInput = Prisma.AtLeast<{
   sentStaffInvites?: Prisma.StaffInviteListRelationFilter
   StaffRoleAssignment?: Prisma.StaffRoleAssignmentListRelationFilter
   managedGyms?: Prisma.GymListRelationFilter
+  whatsappTemplates?: Prisma.WhatsAppTemplateListRelationFilter
 }, "id" | "userId">
 
 export type AdminProfileOrderByWithAggregationInput = {
@@ -251,6 +304,11 @@ export type AdminProfileOrderByWithAggregationInput = {
   userId?: Prisma.SortOrder
   unofficialWhatsappClientId?: Prisma.SortOrderInput | Prisma.SortOrder
   unofficialWhatsappAPIKey?: Prisma.SortOrderInput | Prisma.SortOrder
+  whatsappMethod?: Prisma.SortOrderInput | Prisma.SortOrder
+  officialWhatsappWABAId?: Prisma.SortOrderInput | Prisma.SortOrder
+  officialWhatsappPhoneId?: Prisma.SortOrderInput | Prisma.SortOrder
+  officialWhatsappSystemToken?: Prisma.SortOrderInput | Prisma.SortOrder
+  officialWhatsappConnectedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.AdminProfileCountOrderByAggregateInput
@@ -266,6 +324,11 @@ export type AdminProfileScalarWhereWithAggregatesInput = {
   userId?: Prisma.StringWithAggregatesFilter<"AdminProfile"> | string
   unofficialWhatsappClientId?: Prisma.StringNullableWithAggregatesFilter<"AdminProfile"> | string | null
   unofficialWhatsappAPIKey?: Prisma.StringNullableWithAggregatesFilter<"AdminProfile"> | string | null
+  whatsappMethod?: Prisma.EnumWhatsAppMethodNullableWithAggregatesFilter<"AdminProfile"> | $Enums.WhatsAppMethod | null
+  officialWhatsappWABAId?: Prisma.StringNullableWithAggregatesFilter<"AdminProfile"> | string | null
+  officialWhatsappPhoneId?: Prisma.StringNullableWithAggregatesFilter<"AdminProfile"> | string | null
+  officialWhatsappSystemToken?: Prisma.StringNullableWithAggregatesFilter<"AdminProfile"> | string | null
+  officialWhatsappConnectedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"AdminProfile"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"AdminProfile"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"AdminProfile"> | Date | string
 }
@@ -274,6 +337,11 @@ export type AdminProfileCreateInput = {
   id?: string
   unofficialWhatsappClientId?: string | null
   unofficialWhatsappAPIKey?: string | null
+  whatsappMethod?: $Enums.WhatsAppMethod | null
+  officialWhatsappWABAId?: string | null
+  officialWhatsappPhoneId?: string | null
+  officialWhatsappSystemToken?: string | null
+  officialWhatsappConnectedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutAdminProfileInput
@@ -287,6 +355,7 @@ export type AdminProfileCreateInput = {
   sentStaffInvites?: Prisma.StaffInviteCreateNestedManyWithoutInvitedByAdminProfileInput
   StaffRoleAssignment?: Prisma.StaffRoleAssignmentCreateNestedManyWithoutAssignedByAdminInput
   managedGyms?: Prisma.GymCreateNestedManyWithoutAdminsInput
+  whatsappTemplates?: Prisma.WhatsAppTemplateCreateNestedManyWithoutAdminProfileInput
 }
 
 export type AdminProfileUncheckedCreateInput = {
@@ -294,6 +363,11 @@ export type AdminProfileUncheckedCreateInput = {
   userId: string
   unofficialWhatsappClientId?: string | null
   unofficialWhatsappAPIKey?: string | null
+  whatsappMethod?: $Enums.WhatsAppMethod | null
+  officialWhatsappWABAId?: string | null
+  officialWhatsappPhoneId?: string | null
+  officialWhatsappSystemToken?: string | null
+  officialWhatsappConnectedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   createdGyms?: Prisma.GymUncheckedCreateNestedManyWithoutCreatorInput
@@ -306,12 +380,18 @@ export type AdminProfileUncheckedCreateInput = {
   sentStaffInvites?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutInvitedByAdminProfileInput
   StaffRoleAssignment?: Prisma.StaffRoleAssignmentUncheckedCreateNestedManyWithoutAssignedByAdminInput
   managedGyms?: Prisma.GymUncheckedCreateNestedManyWithoutAdminsInput
+  whatsappTemplates?: Prisma.WhatsAppTemplateUncheckedCreateNestedManyWithoutAdminProfileInput
 }
 
 export type AdminProfileUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   unofficialWhatsappClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   unofficialWhatsappAPIKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whatsappMethod?: Prisma.NullableEnumWhatsAppMethodFieldUpdateOperationsInput | $Enums.WhatsAppMethod | null
+  officialWhatsappWABAId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  officialWhatsappPhoneId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  officialWhatsappSystemToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  officialWhatsappConnectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutAdminProfileNestedInput
@@ -325,6 +405,7 @@ export type AdminProfileUpdateInput = {
   sentStaffInvites?: Prisma.StaffInviteUpdateManyWithoutInvitedByAdminProfileNestedInput
   StaffRoleAssignment?: Prisma.StaffRoleAssignmentUpdateManyWithoutAssignedByAdminNestedInput
   managedGyms?: Prisma.GymUpdateManyWithoutAdminsNestedInput
+  whatsappTemplates?: Prisma.WhatsAppTemplateUpdateManyWithoutAdminProfileNestedInput
 }
 
 export type AdminProfileUncheckedUpdateInput = {
@@ -332,6 +413,11 @@ export type AdminProfileUncheckedUpdateInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   unofficialWhatsappClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   unofficialWhatsappAPIKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whatsappMethod?: Prisma.NullableEnumWhatsAppMethodFieldUpdateOperationsInput | $Enums.WhatsAppMethod | null
+  officialWhatsappWABAId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  officialWhatsappPhoneId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  officialWhatsappSystemToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  officialWhatsappConnectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdGyms?: Prisma.GymUncheckedUpdateManyWithoutCreatorNestedInput
@@ -344,6 +430,7 @@ export type AdminProfileUncheckedUpdateInput = {
   sentStaffInvites?: Prisma.StaffInviteUncheckedUpdateManyWithoutInvitedByAdminProfileNestedInput
   StaffRoleAssignment?: Prisma.StaffRoleAssignmentUncheckedUpdateManyWithoutAssignedByAdminNestedInput
   managedGyms?: Prisma.GymUncheckedUpdateManyWithoutAdminsNestedInput
+  whatsappTemplates?: Prisma.WhatsAppTemplateUncheckedUpdateManyWithoutAdminProfileNestedInput
 }
 
 export type AdminProfileCreateManyInput = {
@@ -351,6 +438,11 @@ export type AdminProfileCreateManyInput = {
   userId: string
   unofficialWhatsappClientId?: string | null
   unofficialWhatsappAPIKey?: string | null
+  whatsappMethod?: $Enums.WhatsAppMethod | null
+  officialWhatsappWABAId?: string | null
+  officialWhatsappPhoneId?: string | null
+  officialWhatsappSystemToken?: string | null
+  officialWhatsappConnectedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -359,6 +451,11 @@ export type AdminProfileUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   unofficialWhatsappClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   unofficialWhatsappAPIKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whatsappMethod?: Prisma.NullableEnumWhatsAppMethodFieldUpdateOperationsInput | $Enums.WhatsAppMethod | null
+  officialWhatsappWABAId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  officialWhatsappPhoneId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  officialWhatsappSystemToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  officialWhatsappConnectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -368,6 +465,11 @@ export type AdminProfileUncheckedUpdateManyInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   unofficialWhatsappClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   unofficialWhatsappAPIKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whatsappMethod?: Prisma.NullableEnumWhatsAppMethodFieldUpdateOperationsInput | $Enums.WhatsAppMethod | null
+  officialWhatsappWABAId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  officialWhatsappPhoneId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  officialWhatsappSystemToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  officialWhatsappConnectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -382,6 +484,11 @@ export type AdminProfileCountOrderByAggregateInput = {
   userId?: Prisma.SortOrder
   unofficialWhatsappClientId?: Prisma.SortOrder
   unofficialWhatsappAPIKey?: Prisma.SortOrder
+  whatsappMethod?: Prisma.SortOrder
+  officialWhatsappWABAId?: Prisma.SortOrder
+  officialWhatsappPhoneId?: Prisma.SortOrder
+  officialWhatsappSystemToken?: Prisma.SortOrder
+  officialWhatsappConnectedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -391,6 +498,11 @@ export type AdminProfileMaxOrderByAggregateInput = {
   userId?: Prisma.SortOrder
   unofficialWhatsappClientId?: Prisma.SortOrder
   unofficialWhatsappAPIKey?: Prisma.SortOrder
+  whatsappMethod?: Prisma.SortOrder
+  officialWhatsappWABAId?: Prisma.SortOrder
+  officialWhatsappPhoneId?: Prisma.SortOrder
+  officialWhatsappSystemToken?: Prisma.SortOrder
+  officialWhatsappConnectedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -400,6 +512,11 @@ export type AdminProfileMinOrderByAggregateInput = {
   userId?: Prisma.SortOrder
   unofficialWhatsappClientId?: Prisma.SortOrder
   unofficialWhatsappAPIKey?: Prisma.SortOrder
+  whatsappMethod?: Prisma.SortOrder
+  officialWhatsappWABAId?: Prisma.SortOrder
+  officialWhatsappPhoneId?: Prisma.SortOrder
+  officialWhatsappSystemToken?: Prisma.SortOrder
+  officialWhatsappConnectedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -449,6 +566,14 @@ export type AdminProfileUncheckedUpdateOneWithoutUserNestedInput = {
   delete?: Prisma.AdminProfileWhereInput | boolean
   connect?: Prisma.AdminProfileWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.AdminProfileUpdateToOneWithWhereWithoutUserInput, Prisma.AdminProfileUpdateWithoutUserInput>, Prisma.AdminProfileUncheckedUpdateWithoutUserInput>
+}
+
+export type NullableEnumWhatsAppMethodFieldUpdateOperationsInput = {
+  set?: $Enums.WhatsAppMethod | null
+}
+
+export type NullableDateTimeFieldUpdateOperationsInput = {
+  set?: Date | string | null
 }
 
 export type AdminProfileCreateNestedOneWithoutStaffRoleAssignmentInput = {
@@ -627,10 +752,29 @@ export type AdminProfileUpdateOneRequiredWithoutMigrationRequestsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.AdminProfileUpdateToOneWithWhereWithoutMigrationRequestsInput, Prisma.AdminProfileUpdateWithoutMigrationRequestsInput>, Prisma.AdminProfileUncheckedUpdateWithoutMigrationRequestsInput>
 }
 
+export type AdminProfileCreateNestedOneWithoutWhatsappTemplatesInput = {
+  create?: Prisma.XOR<Prisma.AdminProfileCreateWithoutWhatsappTemplatesInput, Prisma.AdminProfileUncheckedCreateWithoutWhatsappTemplatesInput>
+  connectOrCreate?: Prisma.AdminProfileCreateOrConnectWithoutWhatsappTemplatesInput
+  connect?: Prisma.AdminProfileWhereUniqueInput
+}
+
+export type AdminProfileUpdateOneRequiredWithoutWhatsappTemplatesNestedInput = {
+  create?: Prisma.XOR<Prisma.AdminProfileCreateWithoutWhatsappTemplatesInput, Prisma.AdminProfileUncheckedCreateWithoutWhatsappTemplatesInput>
+  connectOrCreate?: Prisma.AdminProfileCreateOrConnectWithoutWhatsappTemplatesInput
+  upsert?: Prisma.AdminProfileUpsertWithoutWhatsappTemplatesInput
+  connect?: Prisma.AdminProfileWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.AdminProfileUpdateToOneWithWhereWithoutWhatsappTemplatesInput, Prisma.AdminProfileUpdateWithoutWhatsappTemplatesInput>, Prisma.AdminProfileUncheckedUpdateWithoutWhatsappTemplatesInput>
+}
+
 export type AdminProfileCreateWithoutUserInput = {
   id?: string
   unofficialWhatsappClientId?: string | null
   unofficialWhatsappAPIKey?: string | null
+  whatsappMethod?: $Enums.WhatsAppMethod | null
+  officialWhatsappWABAId?: string | null
+  officialWhatsappPhoneId?: string | null
+  officialWhatsappSystemToken?: string | null
+  officialWhatsappConnectedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   createdGyms?: Prisma.GymCreateNestedManyWithoutCreatorInput
@@ -643,12 +787,18 @@ export type AdminProfileCreateWithoutUserInput = {
   sentStaffInvites?: Prisma.StaffInviteCreateNestedManyWithoutInvitedByAdminProfileInput
   StaffRoleAssignment?: Prisma.StaffRoleAssignmentCreateNestedManyWithoutAssignedByAdminInput
   managedGyms?: Prisma.GymCreateNestedManyWithoutAdminsInput
+  whatsappTemplates?: Prisma.WhatsAppTemplateCreateNestedManyWithoutAdminProfileInput
 }
 
 export type AdminProfileUncheckedCreateWithoutUserInput = {
   id?: string
   unofficialWhatsappClientId?: string | null
   unofficialWhatsappAPIKey?: string | null
+  whatsappMethod?: $Enums.WhatsAppMethod | null
+  officialWhatsappWABAId?: string | null
+  officialWhatsappPhoneId?: string | null
+  officialWhatsappSystemToken?: string | null
+  officialWhatsappConnectedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   createdGyms?: Prisma.GymUncheckedCreateNestedManyWithoutCreatorInput
@@ -661,6 +811,7 @@ export type AdminProfileUncheckedCreateWithoutUserInput = {
   sentStaffInvites?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutInvitedByAdminProfileInput
   StaffRoleAssignment?: Prisma.StaffRoleAssignmentUncheckedCreateNestedManyWithoutAssignedByAdminInput
   managedGyms?: Prisma.GymUncheckedCreateNestedManyWithoutAdminsInput
+  whatsappTemplates?: Prisma.WhatsAppTemplateUncheckedCreateNestedManyWithoutAdminProfileInput
 }
 
 export type AdminProfileCreateOrConnectWithoutUserInput = {
@@ -683,6 +834,11 @@ export type AdminProfileUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   unofficialWhatsappClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   unofficialWhatsappAPIKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whatsappMethod?: Prisma.NullableEnumWhatsAppMethodFieldUpdateOperationsInput | $Enums.WhatsAppMethod | null
+  officialWhatsappWABAId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  officialWhatsappPhoneId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  officialWhatsappSystemToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  officialWhatsappConnectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdGyms?: Prisma.GymUpdateManyWithoutCreatorNestedInput
@@ -695,12 +851,18 @@ export type AdminProfileUpdateWithoutUserInput = {
   sentStaffInvites?: Prisma.StaffInviteUpdateManyWithoutInvitedByAdminProfileNestedInput
   StaffRoleAssignment?: Prisma.StaffRoleAssignmentUpdateManyWithoutAssignedByAdminNestedInput
   managedGyms?: Prisma.GymUpdateManyWithoutAdminsNestedInput
+  whatsappTemplates?: Prisma.WhatsAppTemplateUpdateManyWithoutAdminProfileNestedInput
 }
 
 export type AdminProfileUncheckedUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   unofficialWhatsappClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   unofficialWhatsappAPIKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whatsappMethod?: Prisma.NullableEnumWhatsAppMethodFieldUpdateOperationsInput | $Enums.WhatsAppMethod | null
+  officialWhatsappWABAId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  officialWhatsappPhoneId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  officialWhatsappSystemToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  officialWhatsappConnectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdGyms?: Prisma.GymUncheckedUpdateManyWithoutCreatorNestedInput
@@ -713,12 +875,18 @@ export type AdminProfileUncheckedUpdateWithoutUserInput = {
   sentStaffInvites?: Prisma.StaffInviteUncheckedUpdateManyWithoutInvitedByAdminProfileNestedInput
   StaffRoleAssignment?: Prisma.StaffRoleAssignmentUncheckedUpdateManyWithoutAssignedByAdminNestedInput
   managedGyms?: Prisma.GymUncheckedUpdateManyWithoutAdminsNestedInput
+  whatsappTemplates?: Prisma.WhatsAppTemplateUncheckedUpdateManyWithoutAdminProfileNestedInput
 }
 
 export type AdminProfileCreateWithoutStaffRoleAssignmentInput = {
   id?: string
   unofficialWhatsappClientId?: string | null
   unofficialWhatsappAPIKey?: string | null
+  whatsappMethod?: $Enums.WhatsAppMethod | null
+  officialWhatsappWABAId?: string | null
+  officialWhatsappPhoneId?: string | null
+  officialWhatsappSystemToken?: string | null
+  officialWhatsappConnectedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutAdminProfileInput
@@ -731,6 +899,7 @@ export type AdminProfileCreateWithoutStaffRoleAssignmentInput = {
   StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutAdminProfileInput
   sentStaffInvites?: Prisma.StaffInviteCreateNestedManyWithoutInvitedByAdminProfileInput
   managedGyms?: Prisma.GymCreateNestedManyWithoutAdminsInput
+  whatsappTemplates?: Prisma.WhatsAppTemplateCreateNestedManyWithoutAdminProfileInput
 }
 
 export type AdminProfileUncheckedCreateWithoutStaffRoleAssignmentInput = {
@@ -738,6 +907,11 @@ export type AdminProfileUncheckedCreateWithoutStaffRoleAssignmentInput = {
   userId: string
   unofficialWhatsappClientId?: string | null
   unofficialWhatsappAPIKey?: string | null
+  whatsappMethod?: $Enums.WhatsAppMethod | null
+  officialWhatsappWABAId?: string | null
+  officialWhatsappPhoneId?: string | null
+  officialWhatsappSystemToken?: string | null
+  officialWhatsappConnectedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   createdGyms?: Prisma.GymUncheckedCreateNestedManyWithoutCreatorInput
@@ -749,6 +923,7 @@ export type AdminProfileUncheckedCreateWithoutStaffRoleAssignmentInput = {
   StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutAdminProfileInput
   sentStaffInvites?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutInvitedByAdminProfileInput
   managedGyms?: Prisma.GymUncheckedCreateNestedManyWithoutAdminsInput
+  whatsappTemplates?: Prisma.WhatsAppTemplateUncheckedCreateNestedManyWithoutAdminProfileInput
 }
 
 export type AdminProfileCreateOrConnectWithoutStaffRoleAssignmentInput = {
@@ -771,6 +946,11 @@ export type AdminProfileUpdateWithoutStaffRoleAssignmentInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   unofficialWhatsappClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   unofficialWhatsappAPIKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whatsappMethod?: Prisma.NullableEnumWhatsAppMethodFieldUpdateOperationsInput | $Enums.WhatsAppMethod | null
+  officialWhatsappWABAId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  officialWhatsappPhoneId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  officialWhatsappSystemToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  officialWhatsappConnectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutAdminProfileNestedInput
@@ -783,6 +963,7 @@ export type AdminProfileUpdateWithoutStaffRoleAssignmentInput = {
   StaffInvite?: Prisma.StaffInviteUpdateManyWithoutAdminProfileNestedInput
   sentStaffInvites?: Prisma.StaffInviteUpdateManyWithoutInvitedByAdminProfileNestedInput
   managedGyms?: Prisma.GymUpdateManyWithoutAdminsNestedInput
+  whatsappTemplates?: Prisma.WhatsAppTemplateUpdateManyWithoutAdminProfileNestedInput
 }
 
 export type AdminProfileUncheckedUpdateWithoutStaffRoleAssignmentInput = {
@@ -790,6 +971,11 @@ export type AdminProfileUncheckedUpdateWithoutStaffRoleAssignmentInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   unofficialWhatsappClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   unofficialWhatsappAPIKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whatsappMethod?: Prisma.NullableEnumWhatsAppMethodFieldUpdateOperationsInput | $Enums.WhatsAppMethod | null
+  officialWhatsappWABAId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  officialWhatsappPhoneId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  officialWhatsappSystemToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  officialWhatsappConnectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdGyms?: Prisma.GymUncheckedUpdateManyWithoutCreatorNestedInput
@@ -801,12 +987,18 @@ export type AdminProfileUncheckedUpdateWithoutStaffRoleAssignmentInput = {
   StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutAdminProfileNestedInput
   sentStaffInvites?: Prisma.StaffInviteUncheckedUpdateManyWithoutInvitedByAdminProfileNestedInput
   managedGyms?: Prisma.GymUncheckedUpdateManyWithoutAdminsNestedInput
+  whatsappTemplates?: Prisma.WhatsAppTemplateUncheckedUpdateManyWithoutAdminProfileNestedInput
 }
 
 export type AdminProfileCreateWithoutPlatformSubscriptionInput = {
   id?: string
   unofficialWhatsappClientId?: string | null
   unofficialWhatsappAPIKey?: string | null
+  whatsappMethod?: $Enums.WhatsAppMethod | null
+  officialWhatsappWABAId?: string | null
+  officialWhatsappPhoneId?: string | null
+  officialWhatsappSystemToken?: string | null
+  officialWhatsappConnectedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutAdminProfileInput
@@ -819,6 +1011,7 @@ export type AdminProfileCreateWithoutPlatformSubscriptionInput = {
   sentStaffInvites?: Prisma.StaffInviteCreateNestedManyWithoutInvitedByAdminProfileInput
   StaffRoleAssignment?: Prisma.StaffRoleAssignmentCreateNestedManyWithoutAssignedByAdminInput
   managedGyms?: Prisma.GymCreateNestedManyWithoutAdminsInput
+  whatsappTemplates?: Prisma.WhatsAppTemplateCreateNestedManyWithoutAdminProfileInput
 }
 
 export type AdminProfileUncheckedCreateWithoutPlatformSubscriptionInput = {
@@ -826,6 +1019,11 @@ export type AdminProfileUncheckedCreateWithoutPlatformSubscriptionInput = {
   userId: string
   unofficialWhatsappClientId?: string | null
   unofficialWhatsappAPIKey?: string | null
+  whatsappMethod?: $Enums.WhatsAppMethod | null
+  officialWhatsappWABAId?: string | null
+  officialWhatsappPhoneId?: string | null
+  officialWhatsappSystemToken?: string | null
+  officialWhatsappConnectedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   createdGyms?: Prisma.GymUncheckedCreateNestedManyWithoutCreatorInput
@@ -837,6 +1035,7 @@ export type AdminProfileUncheckedCreateWithoutPlatformSubscriptionInput = {
   sentStaffInvites?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutInvitedByAdminProfileInput
   StaffRoleAssignment?: Prisma.StaffRoleAssignmentUncheckedCreateNestedManyWithoutAssignedByAdminInput
   managedGyms?: Prisma.GymUncheckedCreateNestedManyWithoutAdminsInput
+  whatsappTemplates?: Prisma.WhatsAppTemplateUncheckedCreateNestedManyWithoutAdminProfileInput
 }
 
 export type AdminProfileCreateOrConnectWithoutPlatformSubscriptionInput = {
@@ -859,6 +1058,11 @@ export type AdminProfileUpdateWithoutPlatformSubscriptionInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   unofficialWhatsappClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   unofficialWhatsappAPIKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whatsappMethod?: Prisma.NullableEnumWhatsAppMethodFieldUpdateOperationsInput | $Enums.WhatsAppMethod | null
+  officialWhatsappWABAId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  officialWhatsappPhoneId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  officialWhatsappSystemToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  officialWhatsappConnectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutAdminProfileNestedInput
@@ -871,6 +1075,7 @@ export type AdminProfileUpdateWithoutPlatformSubscriptionInput = {
   sentStaffInvites?: Prisma.StaffInviteUpdateManyWithoutInvitedByAdminProfileNestedInput
   StaffRoleAssignment?: Prisma.StaffRoleAssignmentUpdateManyWithoutAssignedByAdminNestedInput
   managedGyms?: Prisma.GymUpdateManyWithoutAdminsNestedInput
+  whatsappTemplates?: Prisma.WhatsAppTemplateUpdateManyWithoutAdminProfileNestedInput
 }
 
 export type AdminProfileUncheckedUpdateWithoutPlatformSubscriptionInput = {
@@ -878,6 +1083,11 @@ export type AdminProfileUncheckedUpdateWithoutPlatformSubscriptionInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   unofficialWhatsappClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   unofficialWhatsappAPIKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whatsappMethod?: Prisma.NullableEnumWhatsAppMethodFieldUpdateOperationsInput | $Enums.WhatsAppMethod | null
+  officialWhatsappWABAId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  officialWhatsappPhoneId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  officialWhatsappSystemToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  officialWhatsappConnectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdGyms?: Prisma.GymUncheckedUpdateManyWithoutCreatorNestedInput
@@ -889,12 +1099,18 @@ export type AdminProfileUncheckedUpdateWithoutPlatformSubscriptionInput = {
   sentStaffInvites?: Prisma.StaffInviteUncheckedUpdateManyWithoutInvitedByAdminProfileNestedInput
   StaffRoleAssignment?: Prisma.StaffRoleAssignmentUncheckedUpdateManyWithoutAssignedByAdminNestedInput
   managedGyms?: Prisma.GymUncheckedUpdateManyWithoutAdminsNestedInput
+  whatsappTemplates?: Prisma.WhatsAppTemplateUncheckedUpdateManyWithoutAdminProfileNestedInput
 }
 
 export type AdminProfileCreateWithoutCreatedGymsInput = {
   id?: string
   unofficialWhatsappClientId?: string | null
   unofficialWhatsappAPIKey?: string | null
+  whatsappMethod?: $Enums.WhatsAppMethod | null
+  officialWhatsappWABAId?: string | null
+  officialWhatsappPhoneId?: string | null
+  officialWhatsappSystemToken?: string | null
+  officialWhatsappConnectedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutAdminProfileInput
@@ -907,6 +1123,7 @@ export type AdminProfileCreateWithoutCreatedGymsInput = {
   sentStaffInvites?: Prisma.StaffInviteCreateNestedManyWithoutInvitedByAdminProfileInput
   StaffRoleAssignment?: Prisma.StaffRoleAssignmentCreateNestedManyWithoutAssignedByAdminInput
   managedGyms?: Prisma.GymCreateNestedManyWithoutAdminsInput
+  whatsappTemplates?: Prisma.WhatsAppTemplateCreateNestedManyWithoutAdminProfileInput
 }
 
 export type AdminProfileUncheckedCreateWithoutCreatedGymsInput = {
@@ -914,6 +1131,11 @@ export type AdminProfileUncheckedCreateWithoutCreatedGymsInput = {
   userId: string
   unofficialWhatsappClientId?: string | null
   unofficialWhatsappAPIKey?: string | null
+  whatsappMethod?: $Enums.WhatsAppMethod | null
+  officialWhatsappWABAId?: string | null
+  officialWhatsappPhoneId?: string | null
+  officialWhatsappSystemToken?: string | null
+  officialWhatsappConnectedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   sentInvites?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutInvitedByAdminProfileInput
@@ -925,6 +1147,7 @@ export type AdminProfileUncheckedCreateWithoutCreatedGymsInput = {
   sentStaffInvites?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutInvitedByAdminProfileInput
   StaffRoleAssignment?: Prisma.StaffRoleAssignmentUncheckedCreateNestedManyWithoutAssignedByAdminInput
   managedGyms?: Prisma.GymUncheckedCreateNestedManyWithoutAdminsInput
+  whatsappTemplates?: Prisma.WhatsAppTemplateUncheckedCreateNestedManyWithoutAdminProfileInput
 }
 
 export type AdminProfileCreateOrConnectWithoutCreatedGymsInput = {
@@ -936,6 +1159,11 @@ export type AdminProfileCreateWithoutManagedGymsInput = {
   id?: string
   unofficialWhatsappClientId?: string | null
   unofficialWhatsappAPIKey?: string | null
+  whatsappMethod?: $Enums.WhatsAppMethod | null
+  officialWhatsappWABAId?: string | null
+  officialWhatsappPhoneId?: string | null
+  officialWhatsappSystemToken?: string | null
+  officialWhatsappConnectedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutAdminProfileInput
@@ -948,6 +1176,7 @@ export type AdminProfileCreateWithoutManagedGymsInput = {
   StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutAdminProfileInput
   sentStaffInvites?: Prisma.StaffInviteCreateNestedManyWithoutInvitedByAdminProfileInput
   StaffRoleAssignment?: Prisma.StaffRoleAssignmentCreateNestedManyWithoutAssignedByAdminInput
+  whatsappTemplates?: Prisma.WhatsAppTemplateCreateNestedManyWithoutAdminProfileInput
 }
 
 export type AdminProfileUncheckedCreateWithoutManagedGymsInput = {
@@ -955,6 +1184,11 @@ export type AdminProfileUncheckedCreateWithoutManagedGymsInput = {
   userId: string
   unofficialWhatsappClientId?: string | null
   unofficialWhatsappAPIKey?: string | null
+  whatsappMethod?: $Enums.WhatsAppMethod | null
+  officialWhatsappWABAId?: string | null
+  officialWhatsappPhoneId?: string | null
+  officialWhatsappSystemToken?: string | null
+  officialWhatsappConnectedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   createdGyms?: Prisma.GymUncheckedCreateNestedManyWithoutCreatorInput
@@ -966,6 +1200,7 @@ export type AdminProfileUncheckedCreateWithoutManagedGymsInput = {
   StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutAdminProfileInput
   sentStaffInvites?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutInvitedByAdminProfileInput
   StaffRoleAssignment?: Prisma.StaffRoleAssignmentUncheckedCreateNestedManyWithoutAssignedByAdminInput
+  whatsappTemplates?: Prisma.WhatsAppTemplateUncheckedCreateNestedManyWithoutAdminProfileInput
 }
 
 export type AdminProfileCreateOrConnectWithoutManagedGymsInput = {
@@ -988,6 +1223,11 @@ export type AdminProfileUpdateWithoutCreatedGymsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   unofficialWhatsappClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   unofficialWhatsappAPIKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whatsappMethod?: Prisma.NullableEnumWhatsAppMethodFieldUpdateOperationsInput | $Enums.WhatsAppMethod | null
+  officialWhatsappWABAId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  officialWhatsappPhoneId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  officialWhatsappSystemToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  officialWhatsappConnectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutAdminProfileNestedInput
@@ -1000,6 +1240,7 @@ export type AdminProfileUpdateWithoutCreatedGymsInput = {
   sentStaffInvites?: Prisma.StaffInviteUpdateManyWithoutInvitedByAdminProfileNestedInput
   StaffRoleAssignment?: Prisma.StaffRoleAssignmentUpdateManyWithoutAssignedByAdminNestedInput
   managedGyms?: Prisma.GymUpdateManyWithoutAdminsNestedInput
+  whatsappTemplates?: Prisma.WhatsAppTemplateUpdateManyWithoutAdminProfileNestedInput
 }
 
 export type AdminProfileUncheckedUpdateWithoutCreatedGymsInput = {
@@ -1007,6 +1248,11 @@ export type AdminProfileUncheckedUpdateWithoutCreatedGymsInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   unofficialWhatsappClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   unofficialWhatsappAPIKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whatsappMethod?: Prisma.NullableEnumWhatsAppMethodFieldUpdateOperationsInput | $Enums.WhatsAppMethod | null
+  officialWhatsappWABAId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  officialWhatsappPhoneId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  officialWhatsappSystemToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  officialWhatsappConnectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sentInvites?: Prisma.MemberInviteUncheckedUpdateManyWithoutInvitedByAdminProfileNestedInput
@@ -1018,6 +1264,7 @@ export type AdminProfileUncheckedUpdateWithoutCreatedGymsInput = {
   sentStaffInvites?: Prisma.StaffInviteUncheckedUpdateManyWithoutInvitedByAdminProfileNestedInput
   StaffRoleAssignment?: Prisma.StaffRoleAssignmentUncheckedUpdateManyWithoutAssignedByAdminNestedInput
   managedGyms?: Prisma.GymUncheckedUpdateManyWithoutAdminsNestedInput
+  whatsappTemplates?: Prisma.WhatsAppTemplateUncheckedUpdateManyWithoutAdminProfileNestedInput
 }
 
 export type AdminProfileUpsertWithWhereUniqueWithoutManagedGymsInput = {
@@ -1044,6 +1291,11 @@ export type AdminProfileScalarWhereInput = {
   userId?: Prisma.StringFilter<"AdminProfile"> | string
   unofficialWhatsappClientId?: Prisma.StringNullableFilter<"AdminProfile"> | string | null
   unofficialWhatsappAPIKey?: Prisma.StringNullableFilter<"AdminProfile"> | string | null
+  whatsappMethod?: Prisma.EnumWhatsAppMethodNullableFilter<"AdminProfile"> | $Enums.WhatsAppMethod | null
+  officialWhatsappWABAId?: Prisma.StringNullableFilter<"AdminProfile"> | string | null
+  officialWhatsappPhoneId?: Prisma.StringNullableFilter<"AdminProfile"> | string | null
+  officialWhatsappSystemToken?: Prisma.StringNullableFilter<"AdminProfile"> | string | null
+  officialWhatsappConnectedAt?: Prisma.DateTimeNullableFilter<"AdminProfile"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"AdminProfile"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"AdminProfile"> | Date | string
 }
@@ -1052,6 +1304,11 @@ export type AdminProfileCreateWithoutPaymentInput = {
   id?: string
   unofficialWhatsappClientId?: string | null
   unofficialWhatsappAPIKey?: string | null
+  whatsappMethod?: $Enums.WhatsAppMethod | null
+  officialWhatsappWABAId?: string | null
+  officialWhatsappPhoneId?: string | null
+  officialWhatsappSystemToken?: string | null
+  officialWhatsappConnectedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutAdminProfileInput
@@ -1064,6 +1321,7 @@ export type AdminProfileCreateWithoutPaymentInput = {
   sentStaffInvites?: Prisma.StaffInviteCreateNestedManyWithoutInvitedByAdminProfileInput
   StaffRoleAssignment?: Prisma.StaffRoleAssignmentCreateNestedManyWithoutAssignedByAdminInput
   managedGyms?: Prisma.GymCreateNestedManyWithoutAdminsInput
+  whatsappTemplates?: Prisma.WhatsAppTemplateCreateNestedManyWithoutAdminProfileInput
 }
 
 export type AdminProfileUncheckedCreateWithoutPaymentInput = {
@@ -1071,6 +1329,11 @@ export type AdminProfileUncheckedCreateWithoutPaymentInput = {
   userId: string
   unofficialWhatsappClientId?: string | null
   unofficialWhatsappAPIKey?: string | null
+  whatsappMethod?: $Enums.WhatsAppMethod | null
+  officialWhatsappWABAId?: string | null
+  officialWhatsappPhoneId?: string | null
+  officialWhatsappSystemToken?: string | null
+  officialWhatsappConnectedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   createdGyms?: Prisma.GymUncheckedCreateNestedManyWithoutCreatorInput
@@ -1082,6 +1345,7 @@ export type AdminProfileUncheckedCreateWithoutPaymentInput = {
   sentStaffInvites?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutInvitedByAdminProfileInput
   StaffRoleAssignment?: Prisma.StaffRoleAssignmentUncheckedCreateNestedManyWithoutAssignedByAdminInput
   managedGyms?: Prisma.GymUncheckedCreateNestedManyWithoutAdminsInput
+  whatsappTemplates?: Prisma.WhatsAppTemplateUncheckedCreateNestedManyWithoutAdminProfileInput
 }
 
 export type AdminProfileCreateOrConnectWithoutPaymentInput = {
@@ -1093,6 +1357,11 @@ export type AdminProfileCreateWithoutRecordedPaymentsInput = {
   id?: string
   unofficialWhatsappClientId?: string | null
   unofficialWhatsappAPIKey?: string | null
+  whatsappMethod?: $Enums.WhatsAppMethod | null
+  officialWhatsappWABAId?: string | null
+  officialWhatsappPhoneId?: string | null
+  officialWhatsappSystemToken?: string | null
+  officialWhatsappConnectedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutAdminProfileInput
@@ -1105,6 +1374,7 @@ export type AdminProfileCreateWithoutRecordedPaymentsInput = {
   sentStaffInvites?: Prisma.StaffInviteCreateNestedManyWithoutInvitedByAdminProfileInput
   StaffRoleAssignment?: Prisma.StaffRoleAssignmentCreateNestedManyWithoutAssignedByAdminInput
   managedGyms?: Prisma.GymCreateNestedManyWithoutAdminsInput
+  whatsappTemplates?: Prisma.WhatsAppTemplateCreateNestedManyWithoutAdminProfileInput
 }
 
 export type AdminProfileUncheckedCreateWithoutRecordedPaymentsInput = {
@@ -1112,6 +1382,11 @@ export type AdminProfileUncheckedCreateWithoutRecordedPaymentsInput = {
   userId: string
   unofficialWhatsappClientId?: string | null
   unofficialWhatsappAPIKey?: string | null
+  whatsappMethod?: $Enums.WhatsAppMethod | null
+  officialWhatsappWABAId?: string | null
+  officialWhatsappPhoneId?: string | null
+  officialWhatsappSystemToken?: string | null
+  officialWhatsappConnectedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   createdGyms?: Prisma.GymUncheckedCreateNestedManyWithoutCreatorInput
@@ -1123,6 +1398,7 @@ export type AdminProfileUncheckedCreateWithoutRecordedPaymentsInput = {
   sentStaffInvites?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutInvitedByAdminProfileInput
   StaffRoleAssignment?: Prisma.StaffRoleAssignmentUncheckedCreateNestedManyWithoutAssignedByAdminInput
   managedGyms?: Prisma.GymUncheckedCreateNestedManyWithoutAdminsInput
+  whatsappTemplates?: Prisma.WhatsAppTemplateUncheckedCreateNestedManyWithoutAdminProfileInput
 }
 
 export type AdminProfileCreateOrConnectWithoutRecordedPaymentsInput = {
@@ -1145,6 +1421,11 @@ export type AdminProfileUpdateWithoutPaymentInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   unofficialWhatsappClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   unofficialWhatsappAPIKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whatsappMethod?: Prisma.NullableEnumWhatsAppMethodFieldUpdateOperationsInput | $Enums.WhatsAppMethod | null
+  officialWhatsappWABAId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  officialWhatsappPhoneId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  officialWhatsappSystemToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  officialWhatsappConnectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutAdminProfileNestedInput
@@ -1157,6 +1438,7 @@ export type AdminProfileUpdateWithoutPaymentInput = {
   sentStaffInvites?: Prisma.StaffInviteUpdateManyWithoutInvitedByAdminProfileNestedInput
   StaffRoleAssignment?: Prisma.StaffRoleAssignmentUpdateManyWithoutAssignedByAdminNestedInput
   managedGyms?: Prisma.GymUpdateManyWithoutAdminsNestedInput
+  whatsappTemplates?: Prisma.WhatsAppTemplateUpdateManyWithoutAdminProfileNestedInput
 }
 
 export type AdminProfileUncheckedUpdateWithoutPaymentInput = {
@@ -1164,6 +1446,11 @@ export type AdminProfileUncheckedUpdateWithoutPaymentInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   unofficialWhatsappClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   unofficialWhatsappAPIKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whatsappMethod?: Prisma.NullableEnumWhatsAppMethodFieldUpdateOperationsInput | $Enums.WhatsAppMethod | null
+  officialWhatsappWABAId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  officialWhatsappPhoneId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  officialWhatsappSystemToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  officialWhatsappConnectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdGyms?: Prisma.GymUncheckedUpdateManyWithoutCreatorNestedInput
@@ -1175,6 +1462,7 @@ export type AdminProfileUncheckedUpdateWithoutPaymentInput = {
   sentStaffInvites?: Prisma.StaffInviteUncheckedUpdateManyWithoutInvitedByAdminProfileNestedInput
   StaffRoleAssignment?: Prisma.StaffRoleAssignmentUncheckedUpdateManyWithoutAssignedByAdminNestedInput
   managedGyms?: Prisma.GymUncheckedUpdateManyWithoutAdminsNestedInput
+  whatsappTemplates?: Prisma.WhatsAppTemplateUncheckedUpdateManyWithoutAdminProfileNestedInput
 }
 
 export type AdminProfileUpsertWithoutRecordedPaymentsInput = {
@@ -1192,6 +1480,11 @@ export type AdminProfileUpdateWithoutRecordedPaymentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   unofficialWhatsappClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   unofficialWhatsappAPIKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whatsappMethod?: Prisma.NullableEnumWhatsAppMethodFieldUpdateOperationsInput | $Enums.WhatsAppMethod | null
+  officialWhatsappWABAId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  officialWhatsappPhoneId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  officialWhatsappSystemToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  officialWhatsappConnectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutAdminProfileNestedInput
@@ -1204,6 +1497,7 @@ export type AdminProfileUpdateWithoutRecordedPaymentsInput = {
   sentStaffInvites?: Prisma.StaffInviteUpdateManyWithoutInvitedByAdminProfileNestedInput
   StaffRoleAssignment?: Prisma.StaffRoleAssignmentUpdateManyWithoutAssignedByAdminNestedInput
   managedGyms?: Prisma.GymUpdateManyWithoutAdminsNestedInput
+  whatsappTemplates?: Prisma.WhatsAppTemplateUpdateManyWithoutAdminProfileNestedInput
 }
 
 export type AdminProfileUncheckedUpdateWithoutRecordedPaymentsInput = {
@@ -1211,6 +1505,11 @@ export type AdminProfileUncheckedUpdateWithoutRecordedPaymentsInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   unofficialWhatsappClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   unofficialWhatsappAPIKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whatsappMethod?: Prisma.NullableEnumWhatsAppMethodFieldUpdateOperationsInput | $Enums.WhatsAppMethod | null
+  officialWhatsappWABAId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  officialWhatsappPhoneId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  officialWhatsappSystemToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  officialWhatsappConnectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdGyms?: Prisma.GymUncheckedUpdateManyWithoutCreatorNestedInput
@@ -1222,12 +1521,18 @@ export type AdminProfileUncheckedUpdateWithoutRecordedPaymentsInput = {
   sentStaffInvites?: Prisma.StaffInviteUncheckedUpdateManyWithoutInvitedByAdminProfileNestedInput
   StaffRoleAssignment?: Prisma.StaffRoleAssignmentUncheckedUpdateManyWithoutAssignedByAdminNestedInput
   managedGyms?: Prisma.GymUncheckedUpdateManyWithoutAdminsNestedInput
+  whatsappTemplates?: Prisma.WhatsAppTemplateUncheckedUpdateManyWithoutAdminProfileNestedInput
 }
 
 export type AdminProfileCreateWithoutSentInvitesInput = {
   id?: string
   unofficialWhatsappClientId?: string | null
   unofficialWhatsappAPIKey?: string | null
+  whatsappMethod?: $Enums.WhatsAppMethod | null
+  officialWhatsappWABAId?: string | null
+  officialWhatsappPhoneId?: string | null
+  officialWhatsappSystemToken?: string | null
+  officialWhatsappConnectedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutAdminProfileInput
@@ -1240,6 +1545,7 @@ export type AdminProfileCreateWithoutSentInvitesInput = {
   sentStaffInvites?: Prisma.StaffInviteCreateNestedManyWithoutInvitedByAdminProfileInput
   StaffRoleAssignment?: Prisma.StaffRoleAssignmentCreateNestedManyWithoutAssignedByAdminInput
   managedGyms?: Prisma.GymCreateNestedManyWithoutAdminsInput
+  whatsappTemplates?: Prisma.WhatsAppTemplateCreateNestedManyWithoutAdminProfileInput
 }
 
 export type AdminProfileUncheckedCreateWithoutSentInvitesInput = {
@@ -1247,6 +1553,11 @@ export type AdminProfileUncheckedCreateWithoutSentInvitesInput = {
   userId: string
   unofficialWhatsappClientId?: string | null
   unofficialWhatsappAPIKey?: string | null
+  whatsappMethod?: $Enums.WhatsAppMethod | null
+  officialWhatsappWABAId?: string | null
+  officialWhatsappPhoneId?: string | null
+  officialWhatsappSystemToken?: string | null
+  officialWhatsappConnectedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   createdGyms?: Prisma.GymUncheckedCreateNestedManyWithoutCreatorInput
@@ -1258,6 +1569,7 @@ export type AdminProfileUncheckedCreateWithoutSentInvitesInput = {
   sentStaffInvites?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutInvitedByAdminProfileInput
   StaffRoleAssignment?: Prisma.StaffRoleAssignmentUncheckedCreateNestedManyWithoutAssignedByAdminInput
   managedGyms?: Prisma.GymUncheckedCreateNestedManyWithoutAdminsInput
+  whatsappTemplates?: Prisma.WhatsAppTemplateUncheckedCreateNestedManyWithoutAdminProfileInput
 }
 
 export type AdminProfileCreateOrConnectWithoutSentInvitesInput = {
@@ -1280,6 +1592,11 @@ export type AdminProfileUpdateWithoutSentInvitesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   unofficialWhatsappClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   unofficialWhatsappAPIKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whatsappMethod?: Prisma.NullableEnumWhatsAppMethodFieldUpdateOperationsInput | $Enums.WhatsAppMethod | null
+  officialWhatsappWABAId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  officialWhatsappPhoneId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  officialWhatsappSystemToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  officialWhatsappConnectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutAdminProfileNestedInput
@@ -1292,6 +1609,7 @@ export type AdminProfileUpdateWithoutSentInvitesInput = {
   sentStaffInvites?: Prisma.StaffInviteUpdateManyWithoutInvitedByAdminProfileNestedInput
   StaffRoleAssignment?: Prisma.StaffRoleAssignmentUpdateManyWithoutAssignedByAdminNestedInput
   managedGyms?: Prisma.GymUpdateManyWithoutAdminsNestedInput
+  whatsappTemplates?: Prisma.WhatsAppTemplateUpdateManyWithoutAdminProfileNestedInput
 }
 
 export type AdminProfileUncheckedUpdateWithoutSentInvitesInput = {
@@ -1299,6 +1617,11 @@ export type AdminProfileUncheckedUpdateWithoutSentInvitesInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   unofficialWhatsappClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   unofficialWhatsappAPIKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whatsappMethod?: Prisma.NullableEnumWhatsAppMethodFieldUpdateOperationsInput | $Enums.WhatsAppMethod | null
+  officialWhatsappWABAId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  officialWhatsappPhoneId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  officialWhatsappSystemToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  officialWhatsappConnectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdGyms?: Prisma.GymUncheckedUpdateManyWithoutCreatorNestedInput
@@ -1310,12 +1633,18 @@ export type AdminProfileUncheckedUpdateWithoutSentInvitesInput = {
   sentStaffInvites?: Prisma.StaffInviteUncheckedUpdateManyWithoutInvitedByAdminProfileNestedInput
   StaffRoleAssignment?: Prisma.StaffRoleAssignmentUncheckedUpdateManyWithoutAssignedByAdminNestedInput
   managedGyms?: Prisma.GymUncheckedUpdateManyWithoutAdminsNestedInput
+  whatsappTemplates?: Prisma.WhatsAppTemplateUncheckedUpdateManyWithoutAdminProfileNestedInput
 }
 
 export type AdminProfileCreateWithoutStaffInviteInput = {
   id?: string
   unofficialWhatsappClientId?: string | null
   unofficialWhatsappAPIKey?: string | null
+  whatsappMethod?: $Enums.WhatsAppMethod | null
+  officialWhatsappWABAId?: string | null
+  officialWhatsappPhoneId?: string | null
+  officialWhatsappSystemToken?: string | null
+  officialWhatsappConnectedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutAdminProfileInput
@@ -1328,6 +1657,7 @@ export type AdminProfileCreateWithoutStaffInviteInput = {
   sentStaffInvites?: Prisma.StaffInviteCreateNestedManyWithoutInvitedByAdminProfileInput
   StaffRoleAssignment?: Prisma.StaffRoleAssignmentCreateNestedManyWithoutAssignedByAdminInput
   managedGyms?: Prisma.GymCreateNestedManyWithoutAdminsInput
+  whatsappTemplates?: Prisma.WhatsAppTemplateCreateNestedManyWithoutAdminProfileInput
 }
 
 export type AdminProfileUncheckedCreateWithoutStaffInviteInput = {
@@ -1335,6 +1665,11 @@ export type AdminProfileUncheckedCreateWithoutStaffInviteInput = {
   userId: string
   unofficialWhatsappClientId?: string | null
   unofficialWhatsappAPIKey?: string | null
+  whatsappMethod?: $Enums.WhatsAppMethod | null
+  officialWhatsappWABAId?: string | null
+  officialWhatsappPhoneId?: string | null
+  officialWhatsappSystemToken?: string | null
+  officialWhatsappConnectedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   createdGyms?: Prisma.GymUncheckedCreateNestedManyWithoutCreatorInput
@@ -1346,6 +1681,7 @@ export type AdminProfileUncheckedCreateWithoutStaffInviteInput = {
   sentStaffInvites?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutInvitedByAdminProfileInput
   StaffRoleAssignment?: Prisma.StaffRoleAssignmentUncheckedCreateNestedManyWithoutAssignedByAdminInput
   managedGyms?: Prisma.GymUncheckedCreateNestedManyWithoutAdminsInput
+  whatsappTemplates?: Prisma.WhatsAppTemplateUncheckedCreateNestedManyWithoutAdminProfileInput
 }
 
 export type AdminProfileCreateOrConnectWithoutStaffInviteInput = {
@@ -1357,6 +1693,11 @@ export type AdminProfileCreateWithoutSentStaffInvitesInput = {
   id?: string
   unofficialWhatsappClientId?: string | null
   unofficialWhatsappAPIKey?: string | null
+  whatsappMethod?: $Enums.WhatsAppMethod | null
+  officialWhatsappWABAId?: string | null
+  officialWhatsappPhoneId?: string | null
+  officialWhatsappSystemToken?: string | null
+  officialWhatsappConnectedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutAdminProfileInput
@@ -1369,6 +1710,7 @@ export type AdminProfileCreateWithoutSentStaffInvitesInput = {
   StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutAdminProfileInput
   StaffRoleAssignment?: Prisma.StaffRoleAssignmentCreateNestedManyWithoutAssignedByAdminInput
   managedGyms?: Prisma.GymCreateNestedManyWithoutAdminsInput
+  whatsappTemplates?: Prisma.WhatsAppTemplateCreateNestedManyWithoutAdminProfileInput
 }
 
 export type AdminProfileUncheckedCreateWithoutSentStaffInvitesInput = {
@@ -1376,6 +1718,11 @@ export type AdminProfileUncheckedCreateWithoutSentStaffInvitesInput = {
   userId: string
   unofficialWhatsappClientId?: string | null
   unofficialWhatsappAPIKey?: string | null
+  whatsappMethod?: $Enums.WhatsAppMethod | null
+  officialWhatsappWABAId?: string | null
+  officialWhatsappPhoneId?: string | null
+  officialWhatsappSystemToken?: string | null
+  officialWhatsappConnectedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   createdGyms?: Prisma.GymUncheckedCreateNestedManyWithoutCreatorInput
@@ -1387,6 +1734,7 @@ export type AdminProfileUncheckedCreateWithoutSentStaffInvitesInput = {
   StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutAdminProfileInput
   StaffRoleAssignment?: Prisma.StaffRoleAssignmentUncheckedCreateNestedManyWithoutAssignedByAdminInput
   managedGyms?: Prisma.GymUncheckedCreateNestedManyWithoutAdminsInput
+  whatsappTemplates?: Prisma.WhatsAppTemplateUncheckedCreateNestedManyWithoutAdminProfileInput
 }
 
 export type AdminProfileCreateOrConnectWithoutSentStaffInvitesInput = {
@@ -1409,6 +1757,11 @@ export type AdminProfileUpdateWithoutStaffInviteInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   unofficialWhatsappClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   unofficialWhatsappAPIKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whatsappMethod?: Prisma.NullableEnumWhatsAppMethodFieldUpdateOperationsInput | $Enums.WhatsAppMethod | null
+  officialWhatsappWABAId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  officialWhatsappPhoneId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  officialWhatsappSystemToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  officialWhatsappConnectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutAdminProfileNestedInput
@@ -1421,6 +1774,7 @@ export type AdminProfileUpdateWithoutStaffInviteInput = {
   sentStaffInvites?: Prisma.StaffInviteUpdateManyWithoutInvitedByAdminProfileNestedInput
   StaffRoleAssignment?: Prisma.StaffRoleAssignmentUpdateManyWithoutAssignedByAdminNestedInput
   managedGyms?: Prisma.GymUpdateManyWithoutAdminsNestedInput
+  whatsappTemplates?: Prisma.WhatsAppTemplateUpdateManyWithoutAdminProfileNestedInput
 }
 
 export type AdminProfileUncheckedUpdateWithoutStaffInviteInput = {
@@ -1428,6 +1782,11 @@ export type AdminProfileUncheckedUpdateWithoutStaffInviteInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   unofficialWhatsappClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   unofficialWhatsappAPIKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whatsappMethod?: Prisma.NullableEnumWhatsAppMethodFieldUpdateOperationsInput | $Enums.WhatsAppMethod | null
+  officialWhatsappWABAId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  officialWhatsappPhoneId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  officialWhatsappSystemToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  officialWhatsappConnectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdGyms?: Prisma.GymUncheckedUpdateManyWithoutCreatorNestedInput
@@ -1439,6 +1798,7 @@ export type AdminProfileUncheckedUpdateWithoutStaffInviteInput = {
   sentStaffInvites?: Prisma.StaffInviteUncheckedUpdateManyWithoutInvitedByAdminProfileNestedInput
   StaffRoleAssignment?: Prisma.StaffRoleAssignmentUncheckedUpdateManyWithoutAssignedByAdminNestedInput
   managedGyms?: Prisma.GymUncheckedUpdateManyWithoutAdminsNestedInput
+  whatsappTemplates?: Prisma.WhatsAppTemplateUncheckedUpdateManyWithoutAdminProfileNestedInput
 }
 
 export type AdminProfileUpsertWithoutSentStaffInvitesInput = {
@@ -1456,6 +1816,11 @@ export type AdminProfileUpdateWithoutSentStaffInvitesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   unofficialWhatsappClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   unofficialWhatsappAPIKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whatsappMethod?: Prisma.NullableEnumWhatsAppMethodFieldUpdateOperationsInput | $Enums.WhatsAppMethod | null
+  officialWhatsappWABAId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  officialWhatsappPhoneId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  officialWhatsappSystemToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  officialWhatsappConnectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutAdminProfileNestedInput
@@ -1468,6 +1833,7 @@ export type AdminProfileUpdateWithoutSentStaffInvitesInput = {
   StaffInvite?: Prisma.StaffInviteUpdateManyWithoutAdminProfileNestedInput
   StaffRoleAssignment?: Prisma.StaffRoleAssignmentUpdateManyWithoutAssignedByAdminNestedInput
   managedGyms?: Prisma.GymUpdateManyWithoutAdminsNestedInput
+  whatsappTemplates?: Prisma.WhatsAppTemplateUpdateManyWithoutAdminProfileNestedInput
 }
 
 export type AdminProfileUncheckedUpdateWithoutSentStaffInvitesInput = {
@@ -1475,6 +1841,11 @@ export type AdminProfileUncheckedUpdateWithoutSentStaffInvitesInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   unofficialWhatsappClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   unofficialWhatsappAPIKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whatsappMethod?: Prisma.NullableEnumWhatsAppMethodFieldUpdateOperationsInput | $Enums.WhatsAppMethod | null
+  officialWhatsappWABAId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  officialWhatsappPhoneId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  officialWhatsappSystemToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  officialWhatsappConnectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdGyms?: Prisma.GymUncheckedUpdateManyWithoutCreatorNestedInput
@@ -1486,12 +1857,18 @@ export type AdminProfileUncheckedUpdateWithoutSentStaffInvitesInput = {
   StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutAdminProfileNestedInput
   StaffRoleAssignment?: Prisma.StaffRoleAssignmentUncheckedUpdateManyWithoutAssignedByAdminNestedInput
   managedGyms?: Prisma.GymUncheckedUpdateManyWithoutAdminsNestedInput
+  whatsappTemplates?: Prisma.WhatsAppTemplateUncheckedUpdateManyWithoutAdminProfileNestedInput
 }
 
 export type AdminProfileCreateWithoutMigrationRequestsInput = {
   id?: string
   unofficialWhatsappClientId?: string | null
   unofficialWhatsappAPIKey?: string | null
+  whatsappMethod?: $Enums.WhatsAppMethod | null
+  officialWhatsappWABAId?: string | null
+  officialWhatsappPhoneId?: string | null
+  officialWhatsappSystemToken?: string | null
+  officialWhatsappConnectedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutAdminProfileInput
@@ -1504,6 +1881,7 @@ export type AdminProfileCreateWithoutMigrationRequestsInput = {
   sentStaffInvites?: Prisma.StaffInviteCreateNestedManyWithoutInvitedByAdminProfileInput
   StaffRoleAssignment?: Prisma.StaffRoleAssignmentCreateNestedManyWithoutAssignedByAdminInput
   managedGyms?: Prisma.GymCreateNestedManyWithoutAdminsInput
+  whatsappTemplates?: Prisma.WhatsAppTemplateCreateNestedManyWithoutAdminProfileInput
 }
 
 export type AdminProfileUncheckedCreateWithoutMigrationRequestsInput = {
@@ -1511,6 +1889,11 @@ export type AdminProfileUncheckedCreateWithoutMigrationRequestsInput = {
   userId: string
   unofficialWhatsappClientId?: string | null
   unofficialWhatsappAPIKey?: string | null
+  whatsappMethod?: $Enums.WhatsAppMethod | null
+  officialWhatsappWABAId?: string | null
+  officialWhatsappPhoneId?: string | null
+  officialWhatsappSystemToken?: string | null
+  officialWhatsappConnectedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   createdGyms?: Prisma.GymUncheckedCreateNestedManyWithoutCreatorInput
@@ -1522,6 +1905,7 @@ export type AdminProfileUncheckedCreateWithoutMigrationRequestsInput = {
   sentStaffInvites?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutInvitedByAdminProfileInput
   StaffRoleAssignment?: Prisma.StaffRoleAssignmentUncheckedCreateNestedManyWithoutAssignedByAdminInput
   managedGyms?: Prisma.GymUncheckedCreateNestedManyWithoutAdminsInput
+  whatsappTemplates?: Prisma.WhatsAppTemplateUncheckedCreateNestedManyWithoutAdminProfileInput
 }
 
 export type AdminProfileCreateOrConnectWithoutMigrationRequestsInput = {
@@ -1544,6 +1928,11 @@ export type AdminProfileUpdateWithoutMigrationRequestsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   unofficialWhatsappClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   unofficialWhatsappAPIKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whatsappMethod?: Prisma.NullableEnumWhatsAppMethodFieldUpdateOperationsInput | $Enums.WhatsAppMethod | null
+  officialWhatsappWABAId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  officialWhatsappPhoneId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  officialWhatsappSystemToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  officialWhatsappConnectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutAdminProfileNestedInput
@@ -1556,6 +1945,7 @@ export type AdminProfileUpdateWithoutMigrationRequestsInput = {
   sentStaffInvites?: Prisma.StaffInviteUpdateManyWithoutInvitedByAdminProfileNestedInput
   StaffRoleAssignment?: Prisma.StaffRoleAssignmentUpdateManyWithoutAssignedByAdminNestedInput
   managedGyms?: Prisma.GymUpdateManyWithoutAdminsNestedInput
+  whatsappTemplates?: Prisma.WhatsAppTemplateUpdateManyWithoutAdminProfileNestedInput
 }
 
 export type AdminProfileUncheckedUpdateWithoutMigrationRequestsInput = {
@@ -1563,10 +1953,128 @@ export type AdminProfileUncheckedUpdateWithoutMigrationRequestsInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   unofficialWhatsappClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   unofficialWhatsappAPIKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whatsappMethod?: Prisma.NullableEnumWhatsAppMethodFieldUpdateOperationsInput | $Enums.WhatsAppMethod | null
+  officialWhatsappWABAId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  officialWhatsappPhoneId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  officialWhatsappSystemToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  officialWhatsappConnectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdGyms?: Prisma.GymUncheckedUpdateManyWithoutCreatorNestedInput
   sentInvites?: Prisma.MemberInviteUncheckedUpdateManyWithoutInvitedByAdminProfileNestedInput
+  Payment?: Prisma.PaymentUncheckedUpdateManyWithoutAdminProfileNestedInput
+  recordedPayments?: Prisma.PaymentUncheckedUpdateManyWithoutRecordedByAdminNestedInput
+  platformSubscription?: Prisma.PlatformSubscriptionUncheckedUpdateOneWithoutAdminProfileNestedInput
+  StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutAdminProfileNestedInput
+  sentStaffInvites?: Prisma.StaffInviteUncheckedUpdateManyWithoutInvitedByAdminProfileNestedInput
+  StaffRoleAssignment?: Prisma.StaffRoleAssignmentUncheckedUpdateManyWithoutAssignedByAdminNestedInput
+  managedGyms?: Prisma.GymUncheckedUpdateManyWithoutAdminsNestedInput
+  whatsappTemplates?: Prisma.WhatsAppTemplateUncheckedUpdateManyWithoutAdminProfileNestedInput
+}
+
+export type AdminProfileCreateWithoutWhatsappTemplatesInput = {
+  id?: string
+  unofficialWhatsappClientId?: string | null
+  unofficialWhatsappAPIKey?: string | null
+  whatsappMethod?: $Enums.WhatsAppMethod | null
+  officialWhatsappWABAId?: string | null
+  officialWhatsappPhoneId?: string | null
+  officialWhatsappSystemToken?: string | null
+  officialWhatsappConnectedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutAdminProfileInput
+  createdGyms?: Prisma.GymCreateNestedManyWithoutCreatorInput
+  sentInvites?: Prisma.MemberInviteCreateNestedManyWithoutInvitedByAdminProfileInput
+  migrationRequests?: Prisma.MigrationRequestCreateNestedManyWithoutRequesterInput
+  Payment?: Prisma.PaymentCreateNestedManyWithoutAdminProfileInput
+  recordedPayments?: Prisma.PaymentCreateNestedManyWithoutRecordedByAdminInput
+  platformSubscription?: Prisma.PlatformSubscriptionCreateNestedOneWithoutAdminProfileInput
+  StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutAdminProfileInput
+  sentStaffInvites?: Prisma.StaffInviteCreateNestedManyWithoutInvitedByAdminProfileInput
+  StaffRoleAssignment?: Prisma.StaffRoleAssignmentCreateNestedManyWithoutAssignedByAdminInput
+  managedGyms?: Prisma.GymCreateNestedManyWithoutAdminsInput
+}
+
+export type AdminProfileUncheckedCreateWithoutWhatsappTemplatesInput = {
+  id?: string
+  userId: string
+  unofficialWhatsappClientId?: string | null
+  unofficialWhatsappAPIKey?: string | null
+  whatsappMethod?: $Enums.WhatsAppMethod | null
+  officialWhatsappWABAId?: string | null
+  officialWhatsappPhoneId?: string | null
+  officialWhatsappSystemToken?: string | null
+  officialWhatsappConnectedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  createdGyms?: Prisma.GymUncheckedCreateNestedManyWithoutCreatorInput
+  sentInvites?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutInvitedByAdminProfileInput
+  migrationRequests?: Prisma.MigrationRequestUncheckedCreateNestedManyWithoutRequesterInput
+  Payment?: Prisma.PaymentUncheckedCreateNestedManyWithoutAdminProfileInput
+  recordedPayments?: Prisma.PaymentUncheckedCreateNestedManyWithoutRecordedByAdminInput
+  platformSubscription?: Prisma.PlatformSubscriptionUncheckedCreateNestedOneWithoutAdminProfileInput
+  StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutAdminProfileInput
+  sentStaffInvites?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutInvitedByAdminProfileInput
+  StaffRoleAssignment?: Prisma.StaffRoleAssignmentUncheckedCreateNestedManyWithoutAssignedByAdminInput
+  managedGyms?: Prisma.GymUncheckedCreateNestedManyWithoutAdminsInput
+}
+
+export type AdminProfileCreateOrConnectWithoutWhatsappTemplatesInput = {
+  where: Prisma.AdminProfileWhereUniqueInput
+  create: Prisma.XOR<Prisma.AdminProfileCreateWithoutWhatsappTemplatesInput, Prisma.AdminProfileUncheckedCreateWithoutWhatsappTemplatesInput>
+}
+
+export type AdminProfileUpsertWithoutWhatsappTemplatesInput = {
+  update: Prisma.XOR<Prisma.AdminProfileUpdateWithoutWhatsappTemplatesInput, Prisma.AdminProfileUncheckedUpdateWithoutWhatsappTemplatesInput>
+  create: Prisma.XOR<Prisma.AdminProfileCreateWithoutWhatsappTemplatesInput, Prisma.AdminProfileUncheckedCreateWithoutWhatsappTemplatesInput>
+  where?: Prisma.AdminProfileWhereInput
+}
+
+export type AdminProfileUpdateToOneWithWhereWithoutWhatsappTemplatesInput = {
+  where?: Prisma.AdminProfileWhereInput
+  data: Prisma.XOR<Prisma.AdminProfileUpdateWithoutWhatsappTemplatesInput, Prisma.AdminProfileUncheckedUpdateWithoutWhatsappTemplatesInput>
+}
+
+export type AdminProfileUpdateWithoutWhatsappTemplatesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  unofficialWhatsappClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  unofficialWhatsappAPIKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whatsappMethod?: Prisma.NullableEnumWhatsAppMethodFieldUpdateOperationsInput | $Enums.WhatsAppMethod | null
+  officialWhatsappWABAId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  officialWhatsappPhoneId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  officialWhatsappSystemToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  officialWhatsappConnectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutAdminProfileNestedInput
+  createdGyms?: Prisma.GymUpdateManyWithoutCreatorNestedInput
+  sentInvites?: Prisma.MemberInviteUpdateManyWithoutInvitedByAdminProfileNestedInput
+  migrationRequests?: Prisma.MigrationRequestUpdateManyWithoutRequesterNestedInput
+  Payment?: Prisma.PaymentUpdateManyWithoutAdminProfileNestedInput
+  recordedPayments?: Prisma.PaymentUpdateManyWithoutRecordedByAdminNestedInput
+  platformSubscription?: Prisma.PlatformSubscriptionUpdateOneWithoutAdminProfileNestedInput
+  StaffInvite?: Prisma.StaffInviteUpdateManyWithoutAdminProfileNestedInput
+  sentStaffInvites?: Prisma.StaffInviteUpdateManyWithoutInvitedByAdminProfileNestedInput
+  StaffRoleAssignment?: Prisma.StaffRoleAssignmentUpdateManyWithoutAssignedByAdminNestedInput
+  managedGyms?: Prisma.GymUpdateManyWithoutAdminsNestedInput
+}
+
+export type AdminProfileUncheckedUpdateWithoutWhatsappTemplatesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  unofficialWhatsappClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  unofficialWhatsappAPIKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whatsappMethod?: Prisma.NullableEnumWhatsAppMethodFieldUpdateOperationsInput | $Enums.WhatsAppMethod | null
+  officialWhatsappWABAId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  officialWhatsappPhoneId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  officialWhatsappSystemToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  officialWhatsappConnectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdGyms?: Prisma.GymUncheckedUpdateManyWithoutCreatorNestedInput
+  sentInvites?: Prisma.MemberInviteUncheckedUpdateManyWithoutInvitedByAdminProfileNestedInput
+  migrationRequests?: Prisma.MigrationRequestUncheckedUpdateManyWithoutRequesterNestedInput
   Payment?: Prisma.PaymentUncheckedUpdateManyWithoutAdminProfileNestedInput
   recordedPayments?: Prisma.PaymentUncheckedUpdateManyWithoutRecordedByAdminNestedInput
   platformSubscription?: Prisma.PlatformSubscriptionUncheckedUpdateOneWithoutAdminProfileNestedInput
@@ -1580,6 +2088,11 @@ export type AdminProfileUpdateWithoutManagedGymsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   unofficialWhatsappClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   unofficialWhatsappAPIKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whatsappMethod?: Prisma.NullableEnumWhatsAppMethodFieldUpdateOperationsInput | $Enums.WhatsAppMethod | null
+  officialWhatsappWABAId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  officialWhatsappPhoneId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  officialWhatsappSystemToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  officialWhatsappConnectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutAdminProfileNestedInput
@@ -1592,6 +2105,7 @@ export type AdminProfileUpdateWithoutManagedGymsInput = {
   StaffInvite?: Prisma.StaffInviteUpdateManyWithoutAdminProfileNestedInput
   sentStaffInvites?: Prisma.StaffInviteUpdateManyWithoutInvitedByAdminProfileNestedInput
   StaffRoleAssignment?: Prisma.StaffRoleAssignmentUpdateManyWithoutAssignedByAdminNestedInput
+  whatsappTemplates?: Prisma.WhatsAppTemplateUpdateManyWithoutAdminProfileNestedInput
 }
 
 export type AdminProfileUncheckedUpdateWithoutManagedGymsInput = {
@@ -1599,6 +2113,11 @@ export type AdminProfileUncheckedUpdateWithoutManagedGymsInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   unofficialWhatsappClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   unofficialWhatsappAPIKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whatsappMethod?: Prisma.NullableEnumWhatsAppMethodFieldUpdateOperationsInput | $Enums.WhatsAppMethod | null
+  officialWhatsappWABAId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  officialWhatsappPhoneId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  officialWhatsappSystemToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  officialWhatsappConnectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdGyms?: Prisma.GymUncheckedUpdateManyWithoutCreatorNestedInput
@@ -1610,6 +2129,7 @@ export type AdminProfileUncheckedUpdateWithoutManagedGymsInput = {
   StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutAdminProfileNestedInput
   sentStaffInvites?: Prisma.StaffInviteUncheckedUpdateManyWithoutInvitedByAdminProfileNestedInput
   StaffRoleAssignment?: Prisma.StaffRoleAssignmentUncheckedUpdateManyWithoutAssignedByAdminNestedInput
+  whatsappTemplates?: Prisma.WhatsAppTemplateUncheckedUpdateManyWithoutAdminProfileNestedInput
 }
 
 export type AdminProfileUncheckedUpdateManyWithoutManagedGymsInput = {
@@ -1617,6 +2137,11 @@ export type AdminProfileUncheckedUpdateManyWithoutManagedGymsInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   unofficialWhatsappClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   unofficialWhatsappAPIKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whatsappMethod?: Prisma.NullableEnumWhatsAppMethodFieldUpdateOperationsInput | $Enums.WhatsAppMethod | null
+  officialWhatsappWABAId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  officialWhatsappPhoneId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  officialWhatsappSystemToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  officialWhatsappConnectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1636,6 +2161,7 @@ export type AdminProfileCountOutputType = {
   sentStaffInvites: number
   StaffRoleAssignment: number
   managedGyms: number
+  whatsappTemplates: number
 }
 
 export type AdminProfileCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1648,6 +2174,7 @@ export type AdminProfileCountOutputTypeSelect<ExtArgs extends runtime.Types.Exte
   sentStaffInvites?: boolean | AdminProfileCountOutputTypeCountSentStaffInvitesArgs
   StaffRoleAssignment?: boolean | AdminProfileCountOutputTypeCountStaffRoleAssignmentArgs
   managedGyms?: boolean | AdminProfileCountOutputTypeCountManagedGymsArgs
+  whatsappTemplates?: boolean | AdminProfileCountOutputTypeCountWhatsappTemplatesArgs
 }
 
 /**
@@ -1723,12 +2250,24 @@ export type AdminProfileCountOutputTypeCountManagedGymsArgs<ExtArgs extends runt
   where?: Prisma.GymWhereInput
 }
 
+/**
+ * AdminProfileCountOutputType without action
+ */
+export type AdminProfileCountOutputTypeCountWhatsappTemplatesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.WhatsAppTemplateWhereInput
+}
+
 
 export type AdminProfileSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   userId?: boolean
   unofficialWhatsappClientId?: boolean
   unofficialWhatsappAPIKey?: boolean
+  whatsappMethod?: boolean
+  officialWhatsappWABAId?: boolean
+  officialWhatsappPhoneId?: boolean
+  officialWhatsappSystemToken?: boolean
+  officialWhatsappConnectedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -1742,6 +2281,7 @@ export type AdminProfileSelect<ExtArgs extends runtime.Types.Extensions.Internal
   sentStaffInvites?: boolean | Prisma.AdminProfile$sentStaffInvitesArgs<ExtArgs>
   StaffRoleAssignment?: boolean | Prisma.AdminProfile$StaffRoleAssignmentArgs<ExtArgs>
   managedGyms?: boolean | Prisma.AdminProfile$managedGymsArgs<ExtArgs>
+  whatsappTemplates?: boolean | Prisma.AdminProfile$whatsappTemplatesArgs<ExtArgs>
   _count?: boolean | Prisma.AdminProfileCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["adminProfile"]>
 
@@ -1750,6 +2290,11 @@ export type AdminProfileSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   userId?: boolean
   unofficialWhatsappClientId?: boolean
   unofficialWhatsappAPIKey?: boolean
+  whatsappMethod?: boolean
+  officialWhatsappWABAId?: boolean
+  officialWhatsappPhoneId?: boolean
+  officialWhatsappSystemToken?: boolean
+  officialWhatsappConnectedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -1760,6 +2305,11 @@ export type AdminProfileSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   userId?: boolean
   unofficialWhatsappClientId?: boolean
   unofficialWhatsappAPIKey?: boolean
+  whatsappMethod?: boolean
+  officialWhatsappWABAId?: boolean
+  officialWhatsappPhoneId?: boolean
+  officialWhatsappSystemToken?: boolean
+  officialWhatsappConnectedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -1770,11 +2320,16 @@ export type AdminProfileSelectScalar = {
   userId?: boolean
   unofficialWhatsappClientId?: boolean
   unofficialWhatsappAPIKey?: boolean
+  whatsappMethod?: boolean
+  officialWhatsappWABAId?: boolean
+  officialWhatsappPhoneId?: boolean
+  officialWhatsappSystemToken?: boolean
+  officialWhatsappConnectedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type AdminProfileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "unofficialWhatsappClientId" | "unofficialWhatsappAPIKey" | "createdAt" | "updatedAt", ExtArgs["result"]["adminProfile"]>
+export type AdminProfileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "unofficialWhatsappClientId" | "unofficialWhatsappAPIKey" | "whatsappMethod" | "officialWhatsappWABAId" | "officialWhatsappPhoneId" | "officialWhatsappSystemToken" | "officialWhatsappConnectedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["adminProfile"]>
 export type AdminProfileInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   createdGyms?: boolean | Prisma.AdminProfile$createdGymsArgs<ExtArgs>
@@ -1787,6 +2342,7 @@ export type AdminProfileInclude<ExtArgs extends runtime.Types.Extensions.Interna
   sentStaffInvites?: boolean | Prisma.AdminProfile$sentStaffInvitesArgs<ExtArgs>
   StaffRoleAssignment?: boolean | Prisma.AdminProfile$StaffRoleAssignmentArgs<ExtArgs>
   managedGyms?: boolean | Prisma.AdminProfile$managedGymsArgs<ExtArgs>
+  whatsappTemplates?: boolean | Prisma.AdminProfile$whatsappTemplatesArgs<ExtArgs>
   _count?: boolean | Prisma.AdminProfileCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type AdminProfileIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1810,12 +2366,18 @@ export type $AdminProfilePayload<ExtArgs extends runtime.Types.Extensions.Intern
     sentStaffInvites: Prisma.$StaffInvitePayload<ExtArgs>[]
     StaffRoleAssignment: Prisma.$StaffRoleAssignmentPayload<ExtArgs>[]
     managedGyms: Prisma.$GymPayload<ExtArgs>[]
+    whatsappTemplates: Prisma.$WhatsAppTemplatePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     userId: string
     unofficialWhatsappClientId: string | null
     unofficialWhatsappAPIKey: string | null
+    whatsappMethod: $Enums.WhatsAppMethod | null
+    officialWhatsappWABAId: string | null
+    officialWhatsappPhoneId: string | null
+    officialWhatsappSystemToken: string | null
+    officialWhatsappConnectedAt: Date | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["adminProfile"]>
@@ -2223,6 +2785,7 @@ export interface Prisma__AdminProfileClient<T, Null = never, ExtArgs extends run
   sentStaffInvites<T extends Prisma.AdminProfile$sentStaffInvitesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AdminProfile$sentStaffInvitesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StaffInvitePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   StaffRoleAssignment<T extends Prisma.AdminProfile$StaffRoleAssignmentArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AdminProfile$StaffRoleAssignmentArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StaffRoleAssignmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   managedGyms<T extends Prisma.AdminProfile$managedGymsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AdminProfile$managedGymsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$GymPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  whatsappTemplates<T extends Prisma.AdminProfile$whatsappTemplatesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AdminProfile$whatsappTemplatesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WhatsAppTemplatePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2256,6 +2819,11 @@ export interface AdminProfileFieldRefs {
   readonly userId: Prisma.FieldRef<"AdminProfile", 'String'>
   readonly unofficialWhatsappClientId: Prisma.FieldRef<"AdminProfile", 'String'>
   readonly unofficialWhatsappAPIKey: Prisma.FieldRef<"AdminProfile", 'String'>
+  readonly whatsappMethod: Prisma.FieldRef<"AdminProfile", 'WhatsAppMethod'>
+  readonly officialWhatsappWABAId: Prisma.FieldRef<"AdminProfile", 'String'>
+  readonly officialWhatsappPhoneId: Prisma.FieldRef<"AdminProfile", 'String'>
+  readonly officialWhatsappSystemToken: Prisma.FieldRef<"AdminProfile", 'String'>
+  readonly officialWhatsappConnectedAt: Prisma.FieldRef<"AdminProfile", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"AdminProfile", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"AdminProfile", 'DateTime'>
 }
@@ -2886,6 +3454,30 @@ export type AdminProfile$managedGymsArgs<ExtArgs extends runtime.Types.Extension
   take?: number
   skip?: number
   distinct?: Prisma.GymScalarFieldEnum | Prisma.GymScalarFieldEnum[]
+}
+
+/**
+ * AdminProfile.whatsappTemplates
+ */
+export type AdminProfile$whatsappTemplatesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the WhatsAppTemplate
+   */
+  select?: Prisma.WhatsAppTemplateSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the WhatsAppTemplate
+   */
+  omit?: Prisma.WhatsAppTemplateOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.WhatsAppTemplateInclude<ExtArgs> | null
+  where?: Prisma.WhatsAppTemplateWhereInput
+  orderBy?: Prisma.WhatsAppTemplateOrderByWithRelationInput | Prisma.WhatsAppTemplateOrderByWithRelationInput[]
+  cursor?: Prisma.WhatsAppTemplateWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.WhatsAppTemplateScalarFieldEnum | Prisma.WhatsAppTemplateScalarFieldEnum[]
 }
 
 /**

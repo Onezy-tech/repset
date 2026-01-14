@@ -1,10 +1,10 @@
 import { z } from 'zod';
 
 // Subscription Status Enum
-export type SubscriptionStatus = 'PENDING' | 'ACTIVE' | 'INACTIVE' | 'SUSPENDED' | 'CANCELLED' | 'EXPIRED';
+export type SubscriptionStatus = 'PENDING' | 'ACTIVE' | 'INACTIVE' | 'PAUSED' | 'SUSPENDED' | 'CANCELLED' | 'EXPIRED';
 
 // Zod schema for subscription status validation
-export const subscriptionStatusSchema = z.enum(['PENDING', 'ACTIVE', 'INACTIVE', 'SUSPENDED', 'CANCELLED', 'EXPIRED']);
+export const subscriptionStatusSchema = z.enum(['PENDING', 'ACTIVE', 'INACTIVE', 'PAUSED', 'SUSPENDED', 'CANCELLED', 'EXPIRED']);
 
 // Core subscription data interfaces
 export interface GymPlanDetails {
@@ -28,6 +28,9 @@ export interface GymSubscriptionWithDetails {
   startDate: Date;
   currentPeriodEnd: Date | null;
   nextBillingAt: Date | null;
+  pausedAt?: Date | null;
+  pauseReason?: string | null;
+  pauseEndDate?: Date | null;
   plan: GymPlanDetails;
   gym: GymDetails;
 }
@@ -54,6 +57,9 @@ export const gymSubscriptionWithDetailsSchema = z.object({
   startDate: z.date(),
   currentPeriodEnd: z.date().nullable(),
   nextBillingAt: z.date().nullable(),
+  pausedAt: z.date().nullable().optional(),
+  pauseReason: z.string().nullable().optional(),
+  pauseEndDate: z.date().nullable().optional(),
   plan: gymPlanDetailsSchema,
   gym: gymDetailsSchema,
 });
@@ -153,6 +159,12 @@ export interface StatusSpecificDisplay {
     showReactivationOptions: true;
     showInactiveExplanation: true;
     primaryAction: 'reactivate';
+  };
+  PAUSED: {
+    showPausedBanner: true;
+    showPauseReason: true;
+    showContactSupport: true;
+    primaryAction: 'contact';
   };
   SUSPENDED: {
     showSuspensionReason: true;

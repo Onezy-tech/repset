@@ -305,6 +305,11 @@ export const resendMemberInviteInput = z.object({
   inviteId: z.string(),
 });
 
+export const sendRequeryInput = z.object({
+  memberId: z.string(),
+  gymId: z.string(),
+});
+
 export const softDeleteMemberInput = z.object({
   memberId: z.string(),
   gymId: z.string(),

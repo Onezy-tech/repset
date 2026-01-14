@@ -180,6 +180,7 @@ export class WhatsAppService implements IWhatsAppService {
                 );
             }
 
+            // Disconnect from WhatsApp service (keeps credentials for reconnection)
             await this.apiClient.disconnect(credentials.apiKey, credentials.clientId);
         }, { operation: 'disconnect', adminId });
     }
