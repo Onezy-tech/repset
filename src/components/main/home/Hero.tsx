@@ -35,7 +35,7 @@ export default function Hero() {
   return (
     <section
       id="home"
-      className="relative header-offset min-h-screen-safe flex items-center justify-center overflow-hidden"
+      className="relative min-h-screen-safe flex items-center justify-center overflow-hidden"
     >
       {/* Background Image + Overlays */}
       <div className="absolute inset-0">

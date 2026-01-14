@@ -19,7 +19,7 @@ export default function AdminLayout({
 
       {/* Scrollable main content - accounts for header and safe areas */}
       <main
-        className="flex-1 overflow-auto scrollbar-thin scrollbar-track-gray-800 scrollbar-thumb-gray-600"
+        className="flex-1 overflow-auto scrollbar-thin scrollbar-track-gray-800 scrollbar-thumb-gray-600 pt-16"
       >
         {children}
       </main>

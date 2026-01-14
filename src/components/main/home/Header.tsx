@@ -31,14 +31,8 @@ export default function Header() {
   const router = useRouter();
   const scrollDirection = useScrollDirection();
 
-  const [isScrolled, setIsScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState("home");
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-
-  // Update isScrolled based on scroll direction
-  useEffect(() => {
-    setIsScrolled(scrollDirection !== "top");
-  }, [scrollDirection]);
 
   // track hash‐section navigation
   useEffect(() => {
@@ -89,10 +83,19 @@ export default function Header() {
     // Special styling for "Register You Gym" button
     const isRegisterButton = id === "explore";
 
+    const handleNavClick = () => {
+      setIsMobileMenuOpen(false);
+      if (href.startsWith("#")) {
+        setActiveSection(id);
+        document.querySelector(href)?.scrollIntoView({ behavior: "smooth" });
+      }
+    };
+
     if (href.startsWith("/")) {
       return (
         <Link
           href={href}
+          onClick={() => setIsMobileMenuOpen(false)}
           className={`relative font-medium transition-all duration-200 hover:scale-105 ${isRegisterButton
             ? "bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white px-4 py-2 rounded-lg shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 animate-pulse"
             : `px-1 py-0.5 ${isActive ? "text-red-400" : "text-gray-300 hover:text-red-400"
@@ -112,7 +115,7 @@ export default function Header() {
     } else {
       return (
         <button
-          onClick={() => handleClick(href, id)}
+          onClick={handleNavClick}
           className={`relative font-medium transition-all duration-200 hover:scale-105 ${isRegisterButton
             ? "bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white px-4 py-2 rounded-lg shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 animate-pulse"
             : `px-1 py-0.5 ${isActive ? "text-red-400" : "text-gray-300 hover:text-red-400"
@@ -138,14 +141,14 @@ export default function Header() {
       initial={{ y: -100, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.6 }}
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${isScrolled
+      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${scrollDirection === "top"
         ? "bg-gray-950/90 backdrop-blur-md border-b border-gray-800/50"
         : "bg-transparent"
         }`}
       style={{
-        backgroundColor: isScrolled ? 'rgba(3, 7, 18, 0.9)' : 'transparent',
-        backdropFilter: isScrolled ? 'blur(12px)' : 'none',
-        borderBottom: isScrolled ? '1px solid rgba(31, 41, 55, 0.5)' : 'none',
+        backgroundColor: scrollDirection === "top" ? 'rgba(3, 7, 18, 0.9)' : 'transparent',
+        backdropFilter: scrollDirection === "top" ? 'blur(12px)' : 'none',
+        borderBottom: scrollDirection === "top" ? '1px solid rgba(31, 41, 55, 0.5)' : 'none',
         paddingTop: 'env(safe-area-inset-top)',
         paddingLeft: 'env(safe-area-inset-left)',
         paddingRight: 'env(safe-area-inset-right)',
@@ -197,12 +200,13 @@ export default function Header() {
                         <motion.button
                           whileHover={{ scale: 1.05 }}
                           whileTap={{ scale: 0.95 }}
+                          onClick={() => setIsMobileMenuOpen(false)}
                           className="text-gray-300 hover:text-white px-4 py-2 rounded-lg transition-colors duration-200 font-medium whitespace-nowrap cursor-pointer"
                         >
                           Login
                         </motion.button>
                       </ClientOnlySignInButton>
-                      <Link href="/gym/register" >
+                      <Link href="/gym/register" onClick={() => setIsMobileMenuOpen(false)}>
                         <motion.button
                           whileHover={{
                             scale: 1.05,
@@ -217,7 +221,7 @@ export default function Header() {
                     </>
                   ) : isLoaded && isSignedIn ? (
                     <>
-                      <Link href="/gym/register" >
+                      <Link href="/gym/register" onClick={() => setIsMobileMenuOpen(false)}>
                         <motion.button
                           whileHover={{
                             scale: 1.05,
@@ -232,6 +236,7 @@ export default function Header() {
                       <Link
                         href="/redirect"
                         prefetch={true}
+                        onClick={() => setIsMobileMenuOpen(false)}
                         className="bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white px-6 py-2 rounded-lg font-bold transition-all duration-300 shadow-lg whitespace-nowrap"
                       >
                         Dashboard
@@ -261,71 +266,79 @@ export default function Header() {
         </div>
 
         {/* Mobile Menu */}
-        <motion.div
-          initial={false}
-          animate={{
-            height: isMobileMenuOpen ? "100%" : 0,
-            opacity: isMobileMenuOpen ? 1 : 0,
-          }}
-          transition={{ duration: 0.3 }}
-          className="lg:hidden overflow-hidden bg-gray-900/95 backdrop-blur-md border-t border-gray-800/50"
-        >
-          <div className="py-4 space-y-1">
-            {NAV_ITEMS.map(({ id, label, href }) => {
-              const isActive = href.startsWith("#")
-                ? activeSection === id
-                : isPathActive(href);
-              const isRegisterButton = id === "explore";
+        {isMobileMenuOpen && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.3 }}
+            className="lg:hidden overflow-hidden bg-gray-900/95 backdrop-blur-md border-t border-gray-800/50"
+          >
+            <div className="py-4 space-y-1">
+              {NAV_ITEMS.map(({ id, label, href }) => {
+                const isActive = href.startsWith("#")
+                  ? activeSection === id
+                  : isPathActive(href);
+                const isRegisterButton = id === "explore";
 
-              return (
-                <motion.button
-                  key={id}
-                  onClick={() => handleClick(href, id)}
-                  whileTap={{ scale: 0.95 }}
-                  className={`block w-full text-center px-4 py-3 rounded-lg transition-all duration-200 font-medium ${isRegisterButton
-                    ? "bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white shadow-lg animate-pulse"
-                    : isActive
-                      ? "text-red-400 bg-gray-800/50"
-                      : "text-gray-300 hover:text-red-400 hover:bg-gray-800/50"
-                    }`}
-                >
-                  {label}
-                </motion.button>
-              );
-            })}
-          </div>
-          <div className="p-4 space-y-2 border-t border-gray-800/50 ">
-            <ClientOnlyAuth>
-              {({ isSignedIn, isLoaded }: { isSignedIn: boolean; isLoaded: boolean }) => (
-                <>
-                  {isLoaded && !isSignedIn ? (
-                    <div className="flex flex-col items-center gap-5">
-                      <ClientOnlySignInButton>
-                        <button className="w-1/2 bg-gradient-to-r from-red-500 to-red-600 text-white py-3 rounded-lg font-bold transition-all duration-300 cursor-pointer">
-                          Login
-                        </button>
-                      </ClientOnlySignInButton>
-                      <Link className="w-1/2 text-center bg-gradient-to-r from-red-500 to-red-600 text-white py-3 rounded-lg font-bold transition-all duration-300 cursor-pointer" href="/gym/register">
-                        Free Trial
-                      </Link>
-                    </div>
-                  ) : isLoaded && isSignedIn ? (
-                    <div className="flex justify-between items-center" >
-                      <Link
-                        href="/redirect"
-                        prefetch={true}
-                        className="w-1/2 text-center bg-gradient-to-r from-red-500 to-red-600 text-white py-3 px-2 rounded-lg font-bold transition-all duration-300 cursor-pointer"
-                      >
-                        Dashboard
-                      </Link>
-                      <UserButton />
-                    </div>
-                  ) : null}
-                </>
-              )}
-            </ClientOnlyAuth>
-          </div>
-        </motion.div>
+                return (
+                  <motion.button
+                    key={id}
+                    onClick={() => handleClick(href, id)}
+                    whileTap={{ scale: 0.95 }}
+                    className={`block w-full text-center px-4 py-3 rounded-lg transition-all duration-200 font-medium ${isRegisterButton
+                      ? "bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white shadow-lg animate-pulse"
+                      : isActive
+                        ? "text-red-400 bg-gray-800/50"
+                        : "text-gray-300 hover:text-red-400 hover:bg-gray-800/50"
+                      }`}
+                  >
+                    {label}
+                  </motion.button>
+                );
+              })}
+            </div>
+            <div className="p-4 space-y-2 border-t border-gray-800/50 ">
+              <ClientOnlyAuth>
+                {({ isSignedIn, isLoaded }: { isSignedIn: boolean; isLoaded: boolean }) => (
+                  <>
+                    {isLoaded && !isSignedIn ? (
+                      <div className="flex flex-col items-center gap-5">
+                        <ClientOnlySignInButton>
+                          <button
+                            onClick={() => setIsMobileMenuOpen(false)}
+                            className="w-1/2 bg-gradient-to-r from-red-500 to-red-600 text-white py-3 rounded-lg font-bold transition-all duration-300 cursor-pointer"
+                          >
+                            Login
+                          </button>
+                        </ClientOnlySignInButton>
+                        <Link
+                          className="w-1/2 text-center bg-gradient-to-r from-red-500 to-red-600 text-white py-3 rounded-lg font-bold transition-all duration-300 cursor-pointer"
+                          href="/gym/register"
+                          onClick={() => setIsMobileMenuOpen(false)}
+                        >
+                          Free Trial
+                        </Link>
+                      </div>
+                    ) : isLoaded && isSignedIn ? (
+                      <div className="flex justify-between items-center" >
+                        <Link
+                          href="/redirect"
+                          prefetch={true}
+                          onClick={() => setIsMobileMenuOpen(false)}
+                          className="w-1/2 text-center bg-gradient-to-r from-red-500 to-red-600 text-white py-3 px-2 rounded-lg font-bold transition-all duration-300 cursor-pointer"
+                        >
+                          Dashboard
+                        </Link>
+                        <UserButton />
+                      </div>
+                    ) : null}
+                  </>
+                )}
+              </ClientOnlyAuth>
+            </div>
+          </motion.div>
+        )}
       </div>
     </ClientOnlyMotion>
   );
