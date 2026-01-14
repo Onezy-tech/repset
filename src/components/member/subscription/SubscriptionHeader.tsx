@@ -33,6 +33,8 @@ export default function SubscriptionHeader({
         return 'bg-green-500';
       case 'INACTIVE':
         return 'bg-yellow-500';
+      case 'PAUSED':
+        return 'bg-orange-500';
       case 'EXPIRED':
         return 'bg-red-500';
       case 'CANCELLED':
@@ -48,6 +50,8 @@ export default function SubscriptionHeader({
         return 'text-green-500';
       case 'INACTIVE':
         return 'text-yellow-500';
+      case 'PAUSED':
+        return 'text-orange-500';
       case 'EXPIRED':
         return 'text-red-500';
       case 'CANCELLED':
@@ -102,6 +106,37 @@ export default function SubscriptionHeader({
   return (
     <>
       <div className="bg-gray-800/50 backdrop-blur-xl rounded-2xl p-8 border border-gray-700/50">
+        {/* Paused Membership Banner */}
+        {subscription && subscription.status === 'PAUSED' && (
+          <div className="mb-6 bg-gradient-to-r from-orange-500/10 to-yellow-500/10 border border-orange-500/30 rounded-xl p-4">
+            <div className="flex items-start gap-4">
+              <div className="w-12 h-12 rounded-full bg-gradient-to-br from-orange-500 to-yellow-500 flex items-center justify-center flex-shrink-0">
+                <i className="ri-pause-circle-line text-white text-2xl"></i>
+              </div>
+              <div className="flex-1">
+                <h3 className="text-lg font-bold text-orange-400 mb-1">Membership Paused</h3>
+                <p className="text-gray-300 text-sm mb-2">
+                  Your membership is currently paused. You won't have access to gym facilities during this period.
+                </p>
+                {subscription.pauseReason && (
+                  <p className="text-gray-400 text-sm">
+                    <span className="font-medium">Reason:</span> {subscription.pauseReason}
+                  </p>
+                )}
+                {subscription.pauseEndDate && (
+                  <p className="text-gray-400 text-sm mt-1">
+                    <span className="font-medium">Scheduled to resume:</span> {formatDate(subscription.pauseEndDate)}
+                  </p>
+                )}
+                <div className="mt-3 flex items-center gap-2 text-orange-400">
+                  <i className="ri-information-line"></i>
+                  <span className="text-xs">Contact gym staff to resume your membership</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
           <div>
             <h1 className="text-3xl font-bold text-white mb-2">Membership & Billing</h1>
