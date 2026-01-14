@@ -430,10 +430,10 @@ export default function GymPendingClient() {
   // Loading state
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gray-950 text-white flex items-center justify-center">
+      <div className="min-h-screen bg-gray-950 text-white flex items-center justify-center px-4">
         <div className="text-center">
-          <div className="w-12 h-12 border-4 border-red-600 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-          <p className="text-gray-400">Loading gym information...</p>
+          <div className="w-10 h-10 md:w-12 md:h-12 border-4 border-red-600 border-t-transparent rounded-full animate-spin mx-auto mb-3 md:mb-4"></div>
+          <p className="text-gray-400 text-sm md:text-base">Loading gym information...</p>
         </div>
       </div>
     );
@@ -442,26 +442,26 @@ export default function GymPendingClient() {
   // Error state
   if (error || !gymData) {
     return (
-      <div className="min-h-screen bg-gray-950 text-white flex items-center justify-center">
-        <div className="text-center max-w-md">
-          <div className="w-16 h-16 bg-red-600/20 rounded-full flex items-center justify-center mx-auto mb-4">
-            <i className="ri-error-warning-line text-red-400 text-2xl"></i>
+      <div className="min-h-screen bg-gray-950 text-white flex items-center justify-center px-4">
+        <div className="text-center max-w-md w-full">
+          <div className="w-12 h-12 md:w-16 md:h-16 bg-red-600/20 rounded-full flex items-center justify-center mx-auto mb-3 md:mb-4">
+            <i className="ri-error-warning-line text-red-400 text-xl md:text-2xl"></i>
           </div>
-          <h1 className="text-2xl font-bold mb-2">Unable to Load Gym Data</h1>
-          <p className="text-gray-400 mb-6">
+          <h1 className="text-xl md:text-2xl font-bold mb-2">Unable to Load Gym Data</h1>
+          <p className="text-gray-400 mb-4 md:mb-6 text-sm md:text-base">
             {error?.message ||
               "We couldn't find information for this gym. Please check the URL or contact support."}
           </p>
           <div className="space-y-3">
             <button
               onClick={() => refetch()}
-              className="w-full bg-red-600 hover:bg-red-700 text-white py-2 px-4 rounded-lg font-medium transition-colors"
+              className="w-full bg-red-600 hover:bg-red-700 text-white py-2 px-4 rounded-lg font-medium transition-colors text-sm md:text-base"
             >
               Retry
             </button>
             <Link
               href="/"
-              className="block w-full bg-gray-800 hover:bg-gray-700 text-white py-2 px-4 rounded-lg font-medium transition-colors"
+              className="block w-full bg-gray-800 hover:bg-gray-700 text-white py-2 px-4 rounded-lg font-medium transition-colors text-sm md:text-base"
             >
               Go Home
             </Link>
@@ -479,14 +479,14 @@ export default function GymPendingClient() {
           initial={{ opacity: 0, y: -50 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -50 }}
-          className={`fixed top-4 right-4 z-50 px-6 py-3 rounded-lg border ${showToast.type === "success"
+          className={`fixed top-4 left-4 right-4 md:left-auto md:right-4 md:max-w-md z-50 px-4 md:px-6 py-3 rounded-lg border ${showToast.type === "success"
             ? "bg-green-500/20 text-green-400 border-green-500/30 backdrop:blur-2xl "
             : showToast.type === "error"
               ? "bg-red-500/20 text-red-400 border-red-500/30"
               : "bg-blue-500/20 text-blue-400 border-blue-500/30"
             }`}
         >
-          {showToast.message}
+          <p className="text-sm md:text-base break-words">{showToast.message}</p>
         </motion.div>
       )}
 
@@ -495,61 +495,61 @@ export default function GymPendingClient() {
         <motion.div
           initial={{ opacity: 0, y: -50 }}
           animate={{ opacity: 1, y: 0 }}
-          className="fixed top-4 right-4 z-50 px-6 py-3 rounded-lg bg-orange-500/20 text-orange-400 border border-orange-500/30 flex items-center gap-3"
+          className="fixed top-4 left-4 right-4 md:left-auto md:right-4 md:max-w-md z-50 px-4 md:px-6 py-3 rounded-lg bg-orange-500/20 text-orange-400 border border-orange-500/30 flex items-center gap-2 md:gap-3 text-sm md:text-base"
         >
-          <div className="w-4 h-4 flex items-center justify-center">
+          <div className="w-4 h-4 flex items-center justify-center flex-shrink-0">
             <i className="ri-wifi-off-line"></i>
           </div>
-          <span>Connection error</span>
+          <span className="flex-1">Connection error</span>
           <button
             onClick={handleRetryConnection}
-            className="text-orange-300 hover:text-orange-200 underline text-sm"
+            className="text-orange-300 hover:text-orange-200 underline text-sm flex-shrink-0"
           >
             Retry
           </button>
         </motion.div>
       )}
 
-      <div className="max-w-5xl mx-auto px-4 py-8">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6 md:py-8">
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="text-center mb-12"
+          className="text-center mb-8 md:mb-12"
         >
-          <div className="flex items-center justify-center gap-3 mb-4">
-            <div className="w-6 h-6 flex items-center justify-center">
-              <i className="ri-error-warning-line text-amber-400 text-xl"></i>
+          <div className="flex items-center justify-center gap-2 md:gap-3 mb-3 md:mb-4 flex-wrap">
+            <div className="w-5 h-5 md:w-6 md:h-6 flex items-center justify-center">
+              <i className="ri-error-warning-line text-amber-400 text-lg md:text-xl"></i>
             </div>
-            <h1 className="text-3xl md:text-4xl font-bold">
+            <h1 className="text-2xl md:text-3xl lg:text-4xl font-bold px-2">
               Your gym is {getStatusText(gymData.status)}
             </h1>
             <button
               onClick={() => refetch()}
-              className="ml-4 p-2 text-gray-400 hover:text-white transition-colors"
+              className="p-2 text-gray-400 hover:text-white transition-colors"
               title="Refresh status"
             >
-              <i className="ri-refresh-line text-lg"></i>
+              <i className="ri-refresh-line text-base md:text-lg"></i>
             </button>
           </div>
-          <p className="text-gray-400 text-lg mb-6 max-w-2xl mx-auto">
+          <p className="text-gray-400 text-sm md:text-base lg:text-lg mb-4 md:mb-6 max-w-2xl mx-auto px-4">
             {!gymData.hasActiveSubscription
               ? "Complete your subscription to move your gym to review."
               : "Your subscription is active. We’re reviewing your gym and will update you soon."}
           </p>
-          <div className="flex items-center justify-center gap-4 flex-wrap">
+          <div className="flex items-center justify-center gap-2 md:gap-4 flex-wrap px-4">
             <div
-              className={`px-4 py-2 rounded-full border ${getStatusBadgeColor(
+              className={`px-3 md:px-4 py-1.5 md:py-2 rounded-full border text-sm md:text-base ${getStatusBadgeColor(
                 gymData.status
               )}`}
             >
               {getStatusText(gymData.status)}
             </div>
-            <div className="text-gray-300">
+            <div className="text-gray-300 text-sm md:text-base">
               <span className="font-semibold">{gymData.name}</span> •{" "}
               {gymData.city}
             </div>
-            <div className="px-3 py-1 bg-gray-800 rounded-full text-sm">
+            <div className="px-2 md:px-3 py-1 bg-gray-800 rounded-full text-xs md:text-sm">
               {gymData.completeness}% Complete
             </div>
           </div>
@@ -564,24 +564,24 @@ export default function GymPendingClient() {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.1 }}
-                className="bg-gradient-to-r from-red-900/20 to-orange-900/20 rounded-xl p-6 border border-red-700/30"
+                className="bg-gradient-to-r from-red-900/20 to-orange-900/20 rounded-xl p-4 md:p-6 border border-red-700/30"
               >
-                <div className="flex items-center gap-3 mb-6">
-                  <div className="w-8 h-8 bg-red-600 rounded-full flex items-center justify-center text-sm font-bold">
+                <div className="flex items-center gap-2 md:gap-3 mb-4 md:mb-6 flex-wrap">
+                  <div className="w-6 h-6 md:w-8 md:h-8 bg-red-600 rounded-full flex items-center justify-center text-xs md:text-sm font-bold">
                     1
                   </div>
-                  <h2 className="text-xl font-bold">Choose Your Plan</h2>
-                  <div className="ml-auto px-3 py-1 bg-red-600/20 text-red-400 text-sm rounded-full border border-red-600/30">
+                  <h2 className="text-lg md:text-xl font-bold">Choose Your Plan</h2>
+                  <div className="ml-auto px-2 md:px-3 py-1 bg-red-600/20 text-red-400 text-xs md:text-sm rounded-full border border-red-600/30">
                     Required
                   </div>
                 </div>
 
                 {/* Billing Cycle Toggle */}
-                <div className="flex justify-center mb-6">
+                <div className="flex justify-center mb-4 md:mb-6">
                   <div className="bg-gray-800 rounded-lg p-1 flex">
                     <button
                       onClick={() => setBillingCycle("monthly")}
-                      className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${billingCycle === "monthly"
+                      className={`px-3 md:px-4 py-1.5 md:py-2 rounded-md text-xs md:text-sm font-medium transition-colors ${billingCycle === "monthly"
                         ? "bg-red-600 text-white"
                         : "text-gray-400 hover:text-white"
                         }`}
@@ -590,7 +590,7 @@ export default function GymPendingClient() {
                     </button>
                     <button
                       onClick={() => setBillingCycle("yearly")}
-                      className={`px-4 py-2 rounded-md text-sm font-medium transition-colors relative ${billingCycle === "yearly"
+                      className={`px-3 md:px-4 py-1.5 md:py-2 rounded-md text-xs md:text-sm font-medium transition-colors relative ${billingCycle === "yearly"
                         ? "bg-red-600 text-white"
                         : "text-gray-400 hover:text-white"
                         }`}
@@ -711,14 +711,14 @@ export default function GymPendingClient() {
                 </div>
 
                 {/* Payment Options Section */}
-                <div className="bg-gray-800/50 rounded-lg p-4 mb-6">
-                  <h4 className="font-semibold text-white mb-3 flex items-center gap-2">
-                    <div className="w-5 h-5 flex items-center justify-center">
+                <div className="bg-gray-800/50 rounded-lg p-3 md:p-4 mb-4 md:mb-6">
+                  <h4 className="font-semibold text-white mb-2 md:mb-3 flex items-center gap-2 text-sm md:text-base">
+                    <div className="w-4 h-4 md:w-5 md:h-5 flex items-center justify-center">
                       <i className="ri-payment-line text-blue-400"></i>
                     </div>
                     Payment Options
                   </h4>
-                  <p className="text-sm text-gray-400 mb-4">
+                  <p className="text-xs md:text-sm text-gray-400 mb-3 md:mb-4">
                     You always keep your trial days. Pay now for a discount, or start a
                     free trial and pay later.
                   </p>
@@ -727,7 +727,7 @@ export default function GymPendingClient() {
                   {selectedPlan &&
                     platformPlans?.success &&
                     platformPlans.data && (
-                      <div className="bg-gray-900/50 rounded-lg p-4 mb-4 border border-gray-700">
+                      <div className="bg-gray-900/50 rounded-lg p-3 md:p-4 mb-4 border border-gray-700">
                         {(() => {
                           const plan = platformPlans.data.find(
                             (p: any) => p.id === selectedPlan
@@ -758,12 +758,12 @@ export default function GymPendingClient() {
 
                           return (
                             <div className="text-center">
-                              <h5 className="font-semibold text-white mb-2">
+                              <h5 className="font-semibold text-white mb-2 text-sm md:text-base">
                                 {plan.name} –{" "}
                                 {billingCycle === "yearly" ? "Yearly" : "Monthly"}
                               </h5>
                               <div className="space-y-2">
-                                <div className="flex justify-between items-center">
+                                <div className="flex justify-between items-center text-xs md:text-sm">
                                   <span className="text-gray-400">
                                     {billingCycle === "yearly"
                                       ? "Yearly base price:"
@@ -774,27 +774,27 @@ export default function GymPendingClient() {
                                   </span>
                                 </div>
                                 {billingCycle === "yearly" && (
-                                  <div className="flex justify-between items-center text-green-400">
+                                  <div className="flex justify-between items-center text-green-400 text-xs md:text-sm">
                                     <span>Yearly discount (10%):</span>
                                     <span>
                                       -₹{Math.round(yearlyDiscount).toLocaleString()}
                                     </span>
                                   </div>
                                 )}
-                                <div className="flex justify-between items-center text-orange-400">
+                                <div className="flex justify-between items-center text-orange-400 text-xs md:text-sm">
                                   <span>Pay-now discount (10%):</span>
                                   <span>
                                     -₹{Math.round(immediateDiscount).toLocaleString()}
                                   </span>
                                 </div>
                                 <div className="border-t border-gray-600 pt-2">
-                                  <div className="flex justify-between items-center text-lg font-bold">
+                                  <div className="flex justify-between items-center text-base md:text-lg font-bold">
                                     <span className="text-white">Total:</span>
                                     <span className="text-green-400">
                                       ₹{Math.round(discountedPrice).toLocaleString()}
                                     </span>
                                   </div>
-                                  <div className="text-sm text-gray-400">
+                                  <div className="text-xs md:text-sm text-gray-400">
                                     {billingCycle === "yearly"
                                       ? `Total savings: ₹${Math.round(
                                         totalSavings
@@ -927,9 +927,9 @@ export default function GymPendingClient() {
                   </div>
                 </div>
 
-                <div className="flex items-center justify-center gap-4 pt-4 border-t border-gray-800">
-                  <div className="text-sm text-gray-400 flex items-center gap-2">
-                    <div className="w-4 h-4 flex items-center justify-center">
+                <div className="flex items-center justify-center gap-2 md:gap-4 pt-3 md:pt-4 border-t border-gray-800">
+                  <div className="text-xs md:text-sm text-gray-400 flex items-center gap-2">
+                    <div className="w-3 h-3 md:w-4 md:h-4 flex items-center justify-center">
                       <i className="ri-time-line"></i>
                     </div>
                     Review time: usually 24–48 hours
@@ -943,16 +943,16 @@ export default function GymPendingClient() {
               <motion.div
                 initial={{ opacity: 0, scale: 0.9 }}
                 animate={{ opacity: 1, scale: 1 }}
-                className="bg-green-500/20 border border-green-500/30 rounded-xl p-4 flex items-center gap-3"
+                className="bg-green-500/20 border border-green-500/30 rounded-xl p-3 md:p-4 flex items-center gap-2 md:gap-3"
               >
-                <div className="w-6 h-6 flex items-center justify-center">
-                  <i className="ri-check-circle-line text-green-400 text-xl"></i>
+                <div className="w-5 h-5 md:w-6 md:h-6 flex items-center justify-center flex-shrink-0">
+                  <i className="ri-check-circle-line text-green-400 text-lg md:text-xl"></i>
                 </div>
-                <div>
-                  <h3 className="font-semibold text-green-400">
+                <div className="min-w-0">
+                  <h3 className="font-semibold text-green-400 text-sm md:text-base">
                     Subscription Active
                   </h3>
-                  <p className="text-sm text-gray-400">
+                  <p className="text-xs md:text-sm text-gray-400 truncate">
                     {gymData.subscriptionPlan && gymData.subscriptionAmount
                       ? `${gymData.subscriptionPlan} – ₹${Number(
                         gymData.subscriptionAmount
@@ -970,15 +970,15 @@ export default function GymPendingClient() {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.2 }}
-                className="bg-gray-900 rounded-xl p-6 border border-gray-800"
+                className="bg-gray-900 rounded-xl p-4 md:p-6 border border-gray-800"
               >
-                <div className="flex items-center gap-3 mb-6">
-                  <div className="w-8 h-8 bg-red-600 rounded-full flex items-center justify-center text-sm font-bold">
+                <div className="flex items-center gap-2 md:gap-3 mb-4 md:mb-6 flex-wrap">
+                  <div className="w-6 h-6 md:w-8 md:h-8 bg-red-600 rounded-full flex items-center justify-center text-xs md:text-sm font-bold">
                     2
                   </div>
-                  <h2 className="text-xl font-bold">Verification Status</h2>
+                  <h2 className="text-lg md:text-xl font-bold">Verification Status</h2>
                   {isLoading && (
-                    <div className="flex items-center gap-2 text-sm text-gray-400">
+                    <div className="flex items-center gap-2 text-xs md:text-sm text-gray-400">
                       <div className="w-3 h-3 flex items-center justify-center">
                         <i className="ri-refresh-line animate-spin text-xs"></i>
                       </div>
@@ -987,17 +987,17 @@ export default function GymPendingClient() {
                   )}
                 </div>
 
-                <div className="space-y-4">
+                <div className="space-y-3 md:space-y-4">
                   {gymData.verificationSteps.map((step) => (
                     <motion.div
                       key={step.id}
                       initial={{ opacity: 0, x: -20 }}
                       animate={{ opacity: 1, x: 0 }}
                       transition={{ delay: 0.1 }}
-                      className="flex items-center gap-4"
+                      className="flex items-center gap-3 md:gap-4"
                     >
                       <div
-                        className={`w-8 h-8 rounded-full flex items-center justify-center ${step.status === "completed"
+                        className={`w-7 h-7 md:w-8 md:h-8 rounded-full flex items-center justify-center flex-shrink-0 ${step.status === "completed"
                           ? "bg-green-500 text-white"
                           : step.status === "current"
                             ? "bg-blue-500 text-white"
@@ -1005,17 +1005,17 @@ export default function GymPendingClient() {
                           }`}
                       >
                         {step.status === "completed" ? (
-                          <i className="ri-check-line text-sm"></i>
+                          <i className="ri-check-line text-xs md:text-sm"></i>
                         ) : step.status === "current" ? (
-                          <i className="ri-time-line text-sm"></i>
+                          <i className="ri-time-line text-xs md:text-sm"></i>
                         ) : (
                           <div className="w-2 h-2 bg-current rounded-full" />
                         )}
                       </div>
-                      <div className="flex-1">
-                        <div className="font-medium">{step.label}</div>
+                      <div className="flex-1 min-w-0">
+                        <div className="font-medium text-sm md:text-base">{step.label}</div>
                         {step.timestamp && (
-                          <div className="text-sm text-gray-400">
+                          <div className="text-xs md:text-sm text-gray-400 truncate">
                             {new Date(step.timestamp).toLocaleString()}
                           </div>
                         )}
