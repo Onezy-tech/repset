@@ -49,15 +49,15 @@ export type GymSubscriptionMinAggregateOutputType = {
   suspensionReason: string | null
   cancelledAt: Date | null
   cancellationReason: string | null
-  pausedAt: Date | null
-  pauseReason: string | null
-  pauseEndDate: Date | null
   lastStatusChange: Date | null
   statusChangedBy: string | null
   statusChangeReason: string | null
   lastPaymentDate: Date | null
   createdAt: Date | null
   updatedAt: Date | null
+  pausedAt: Date | null
+  pauseReason: string | null
+  pauseEndDate: Date | null
 }
 
 export type GymSubscriptionMaxAggregateOutputType = {
@@ -75,15 +75,15 @@ export type GymSubscriptionMaxAggregateOutputType = {
   suspensionReason: string | null
   cancelledAt: Date | null
   cancellationReason: string | null
-  pausedAt: Date | null
-  pauseReason: string | null
-  pauseEndDate: Date | null
   lastStatusChange: Date | null
   statusChangedBy: string | null
   statusChangeReason: string | null
   lastPaymentDate: Date | null
   createdAt: Date | null
   updatedAt: Date | null
+  pausedAt: Date | null
+  pauseReason: string | null
+  pauseEndDate: Date | null
 }
 
 export type GymSubscriptionCountAggregateOutputType = {
@@ -101,15 +101,15 @@ export type GymSubscriptionCountAggregateOutputType = {
   suspensionReason: number
   cancelledAt: number
   cancellationReason: number
-  pausedAt: number
-  pauseReason: number
-  pauseEndDate: number
   lastStatusChange: number
   statusChangedBy: number
   statusChangeReason: number
   lastPaymentDate: number
   createdAt: number
   updatedAt: number
+  pausedAt: number
+  pauseReason: number
+  pauseEndDate: number
   _all: number
 }
 
@@ -137,15 +137,15 @@ export type GymSubscriptionMinAggregateInputType = {
   suspensionReason?: true
   cancelledAt?: true
   cancellationReason?: true
-  pausedAt?: true
-  pauseReason?: true
-  pauseEndDate?: true
   lastStatusChange?: true
   statusChangedBy?: true
   statusChangeReason?: true
   lastPaymentDate?: true
   createdAt?: true
   updatedAt?: true
+  pausedAt?: true
+  pauseReason?: true
+  pauseEndDate?: true
 }
 
 export type GymSubscriptionMaxAggregateInputType = {
@@ -163,15 +163,15 @@ export type GymSubscriptionMaxAggregateInputType = {
   suspensionReason?: true
   cancelledAt?: true
   cancellationReason?: true
-  pausedAt?: true
-  pauseReason?: true
-  pauseEndDate?: true
   lastStatusChange?: true
   statusChangedBy?: true
   statusChangeReason?: true
   lastPaymentDate?: true
   createdAt?: true
   updatedAt?: true
+  pausedAt?: true
+  pauseReason?: true
+  pauseEndDate?: true
 }
 
 export type GymSubscriptionCountAggregateInputType = {
@@ -189,15 +189,15 @@ export type GymSubscriptionCountAggregateInputType = {
   suspensionReason?: true
   cancelledAt?: true
   cancellationReason?: true
-  pausedAt?: true
-  pauseReason?: true
-  pauseEndDate?: true
   lastStatusChange?: true
   statusChangedBy?: true
   statusChangeReason?: true
   lastPaymentDate?: true
   createdAt?: true
   updatedAt?: true
+  pausedAt?: true
+  pauseReason?: true
+  pauseEndDate?: true
   _all?: true
 }
 
@@ -302,15 +302,15 @@ export type GymSubscriptionGroupByOutputType = {
   suspensionReason: string | null
   cancelledAt: Date | null
   cancellationReason: string | null
-  pausedAt: Date | null
-  pauseReason: string | null
-  pauseEndDate: Date | null
   lastStatusChange: Date
   statusChangedBy: string | null
   statusChangeReason: string | null
   lastPaymentDate: Date | null
   createdAt: Date
   updatedAt: Date
+  pausedAt: Date | null
+  pauseReason: string | null
+  pauseEndDate: Date | null
   _count: GymSubscriptionCountAggregateOutputType | null
   _avg: GymSubscriptionAvgAggregateOutputType | null
   _sum: GymSubscriptionSumAggregateOutputType | null
@@ -351,15 +351,15 @@ export type GymSubscriptionWhereInput = {
   suspensionReason?: Prisma.StringNullableFilter<"GymSubscription"> | string | null
   cancelledAt?: Prisma.DateTimeNullableFilter<"GymSubscription"> | Date | string | null
   cancellationReason?: Prisma.StringNullableFilter<"GymSubscription"> | string | null
-  pausedAt?: Prisma.DateTimeNullableFilter<"GymSubscription"> | Date | string | null
-  pauseReason?: Prisma.StringNullableFilter<"GymSubscription"> | string | null
-  pauseEndDate?: Prisma.DateTimeNullableFilter<"GymSubscription"> | Date | string | null
   lastStatusChange?: Prisma.DateTimeFilter<"GymSubscription"> | Date | string
   statusChangedBy?: Prisma.StringNullableFilter<"GymSubscription"> | string | null
   statusChangeReason?: Prisma.StringNullableFilter<"GymSubscription"> | string | null
   lastPaymentDate?: Prisma.DateTimeNullableFilter<"GymSubscription"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"GymSubscription"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"GymSubscription"> | Date | string
+  pausedAt?: Prisma.DateTimeNullableFilter<"GymSubscription"> | Date | string | null
+  pauseReason?: Prisma.StringNullableFilter<"GymSubscription"> | string | null
+  pauseEndDate?: Prisma.DateTimeNullableFilter<"GymSubscription"> | Date | string | null
   memberProfile?: Prisma.XOR<Prisma.MemberProfileScalarRelationFilter, Prisma.MemberProfileWhereInput>
   plan?: Prisma.XOR<Prisma.GymPlanScalarRelationFilter, Prisma.GymPlanWhereInput>
   invoices?: Prisma.InvoiceListRelationFilter
@@ -383,15 +383,15 @@ export type GymSubscriptionOrderByWithRelationInput = {
   suspensionReason?: Prisma.SortOrderInput | Prisma.SortOrder
   cancelledAt?: Prisma.SortOrderInput | Prisma.SortOrder
   cancellationReason?: Prisma.SortOrderInput | Prisma.SortOrder
-  pausedAt?: Prisma.SortOrderInput | Prisma.SortOrder
-  pauseReason?: Prisma.SortOrderInput | Prisma.SortOrder
-  pauseEndDate?: Prisma.SortOrderInput | Prisma.SortOrder
   lastStatusChange?: Prisma.SortOrder
   statusChangedBy?: Prisma.SortOrderInput | Prisma.SortOrder
   statusChangeReason?: Prisma.SortOrderInput | Prisma.SortOrder
   lastPaymentDate?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  pausedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  pauseReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  pauseEndDate?: Prisma.SortOrderInput | Prisma.SortOrder
   memberProfile?: Prisma.MemberProfileOrderByWithRelationInput
   plan?: Prisma.GymPlanOrderByWithRelationInput
   invoices?: Prisma.InvoiceOrderByRelationAggregateInput
@@ -418,15 +418,15 @@ export type GymSubscriptionWhereUniqueInput = Prisma.AtLeast<{
   suspensionReason?: Prisma.StringNullableFilter<"GymSubscription"> | string | null
   cancelledAt?: Prisma.DateTimeNullableFilter<"GymSubscription"> | Date | string | null
   cancellationReason?: Prisma.StringNullableFilter<"GymSubscription"> | string | null
-  pausedAt?: Prisma.DateTimeNullableFilter<"GymSubscription"> | Date | string | null
-  pauseReason?: Prisma.StringNullableFilter<"GymSubscription"> | string | null
-  pauseEndDate?: Prisma.DateTimeNullableFilter<"GymSubscription"> | Date | string | null
   lastStatusChange?: Prisma.DateTimeFilter<"GymSubscription"> | Date | string
   statusChangedBy?: Prisma.StringNullableFilter<"GymSubscription"> | string | null
   statusChangeReason?: Prisma.StringNullableFilter<"GymSubscription"> | string | null
   lastPaymentDate?: Prisma.DateTimeNullableFilter<"GymSubscription"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"GymSubscription"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"GymSubscription"> | Date | string
+  pausedAt?: Prisma.DateTimeNullableFilter<"GymSubscription"> | Date | string | null
+  pauseReason?: Prisma.StringNullableFilter<"GymSubscription"> | string | null
+  pauseEndDate?: Prisma.DateTimeNullableFilter<"GymSubscription"> | Date | string | null
   memberProfile?: Prisma.XOR<Prisma.MemberProfileScalarRelationFilter, Prisma.MemberProfileWhereInput>
   plan?: Prisma.XOR<Prisma.GymPlanScalarRelationFilter, Prisma.GymPlanWhereInput>
   invoices?: Prisma.InvoiceListRelationFilter
@@ -450,15 +450,15 @@ export type GymSubscriptionOrderByWithAggregationInput = {
   suspensionReason?: Prisma.SortOrderInput | Prisma.SortOrder
   cancelledAt?: Prisma.SortOrderInput | Prisma.SortOrder
   cancellationReason?: Prisma.SortOrderInput | Prisma.SortOrder
-  pausedAt?: Prisma.SortOrderInput | Prisma.SortOrder
-  pauseReason?: Prisma.SortOrderInput | Prisma.SortOrder
-  pauseEndDate?: Prisma.SortOrderInput | Prisma.SortOrder
   lastStatusChange?: Prisma.SortOrder
   statusChangedBy?: Prisma.SortOrderInput | Prisma.SortOrder
   statusChangeReason?: Prisma.SortOrderInput | Prisma.SortOrder
   lastPaymentDate?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  pausedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  pauseReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  pauseEndDate?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.GymSubscriptionCountOrderByAggregateInput
   _avg?: Prisma.GymSubscriptionAvgOrderByAggregateInput
   _max?: Prisma.GymSubscriptionMaxOrderByAggregateInput
@@ -484,15 +484,15 @@ export type GymSubscriptionScalarWhereWithAggregatesInput = {
   suspensionReason?: Prisma.StringNullableWithAggregatesFilter<"GymSubscription"> | string | null
   cancelledAt?: Prisma.DateTimeNullableWithAggregatesFilter<"GymSubscription"> | Date | string | null
   cancellationReason?: Prisma.StringNullableWithAggregatesFilter<"GymSubscription"> | string | null
-  pausedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"GymSubscription"> | Date | string | null
-  pauseReason?: Prisma.StringNullableWithAggregatesFilter<"GymSubscription"> | string | null
-  pauseEndDate?: Prisma.DateTimeNullableWithAggregatesFilter<"GymSubscription"> | Date | string | null
   lastStatusChange?: Prisma.DateTimeWithAggregatesFilter<"GymSubscription"> | Date | string
   statusChangedBy?: Prisma.StringNullableWithAggregatesFilter<"GymSubscription"> | string | null
   statusChangeReason?: Prisma.StringNullableWithAggregatesFilter<"GymSubscription"> | string | null
   lastPaymentDate?: Prisma.DateTimeNullableWithAggregatesFilter<"GymSubscription"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"GymSubscription"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"GymSubscription"> | Date | string
+  pausedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"GymSubscription"> | Date | string | null
+  pauseReason?: Prisma.StringNullableWithAggregatesFilter<"GymSubscription"> | string | null
+  pauseEndDate?: Prisma.DateTimeNullableWithAggregatesFilter<"GymSubscription"> | Date | string | null
 }
 
 export type GymSubscriptionCreateInput = {
@@ -508,15 +508,15 @@ export type GymSubscriptionCreateInput = {
   suspensionReason?: string | null
   cancelledAt?: Date | string | null
   cancellationReason?: string | null
-  pausedAt?: Date | string | null
-  pauseReason?: string | null
-  pauseEndDate?: Date | string | null
   lastStatusChange?: Date | string
   statusChangedBy?: string | null
   statusChangeReason?: string | null
   lastPaymentDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  pausedAt?: Date | string | null
+  pauseReason?: string | null
+  pauseEndDate?: Date | string | null
   memberProfile: Prisma.MemberProfileCreateNestedOneWithoutGymSubscriptionsInput
   plan: Prisma.GymPlanCreateNestedOneWithoutSubscriptionsInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutGymSubscriptionInput
@@ -540,15 +540,15 @@ export type GymSubscriptionUncheckedCreateInput = {
   suspensionReason?: string | null
   cancelledAt?: Date | string | null
   cancellationReason?: string | null
-  pausedAt?: Date | string | null
-  pauseReason?: string | null
-  pauseEndDate?: Date | string | null
   lastStatusChange?: Date | string
   statusChangedBy?: string | null
   statusChangeReason?: string | null
   lastPaymentDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  pausedAt?: Date | string | null
+  pauseReason?: string | null
+  pauseEndDate?: Date | string | null
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutGymSubscriptionInput
   memberInvites?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutCreatedSubscriptionInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutGymSubscriptionInput
@@ -568,15 +568,15 @@ export type GymSubscriptionUpdateInput = {
   suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  pausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  pauseReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  pauseEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastStatusChange?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   statusChangedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   statusChangeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastPaymentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  pauseReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pauseEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   memberProfile?: Prisma.MemberProfileUpdateOneRequiredWithoutGymSubscriptionsNestedInput
   plan?: Prisma.GymPlanUpdateOneRequiredWithoutSubscriptionsNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutGymSubscriptionNestedInput
@@ -600,15 +600,15 @@ export type GymSubscriptionUncheckedUpdateInput = {
   suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  pausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  pauseReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  pauseEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastStatusChange?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   statusChangedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   statusChangeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastPaymentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  pauseReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pauseEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutGymSubscriptionNestedInput
   memberInvites?: Prisma.MemberInviteUncheckedUpdateManyWithoutCreatedSubscriptionNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutGymSubscriptionNestedInput
@@ -630,15 +630,15 @@ export type GymSubscriptionCreateManyInput = {
   suspensionReason?: string | null
   cancelledAt?: Date | string | null
   cancellationReason?: string | null
-  pausedAt?: Date | string | null
-  pauseReason?: string | null
-  pauseEndDate?: Date | string | null
   lastStatusChange?: Date | string
   statusChangedBy?: string | null
   statusChangeReason?: string | null
   lastPaymentDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  pausedAt?: Date | string | null
+  pauseReason?: string | null
+  pauseEndDate?: Date | string | null
 }
 
 export type GymSubscriptionUpdateManyMutationInput = {
@@ -654,15 +654,15 @@ export type GymSubscriptionUpdateManyMutationInput = {
   suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  pausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  pauseReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  pauseEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastStatusChange?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   statusChangedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   statusChangeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastPaymentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  pauseReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pauseEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type GymSubscriptionUncheckedUpdateManyInput = {
@@ -680,15 +680,15 @@ export type GymSubscriptionUncheckedUpdateManyInput = {
   suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  pausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  pauseReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  pauseEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastStatusChange?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   statusChangedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   statusChangeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastPaymentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  pauseReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pauseEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type GymSubscriptionListRelationFilter = {
@@ -716,15 +716,15 @@ export type GymSubscriptionCountOrderByAggregateInput = {
   suspensionReason?: Prisma.SortOrder
   cancelledAt?: Prisma.SortOrder
   cancellationReason?: Prisma.SortOrder
-  pausedAt?: Prisma.SortOrder
-  pauseReason?: Prisma.SortOrder
-  pauseEndDate?: Prisma.SortOrder
   lastStatusChange?: Prisma.SortOrder
   statusChangedBy?: Prisma.SortOrder
   statusChangeReason?: Prisma.SortOrder
   lastPaymentDate?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  pausedAt?: Prisma.SortOrder
+  pauseReason?: Prisma.SortOrder
+  pauseEndDate?: Prisma.SortOrder
 }
 
 export type GymSubscriptionAvgOrderByAggregateInput = {
@@ -746,15 +746,15 @@ export type GymSubscriptionMaxOrderByAggregateInput = {
   suspensionReason?: Prisma.SortOrder
   cancelledAt?: Prisma.SortOrder
   cancellationReason?: Prisma.SortOrder
-  pausedAt?: Prisma.SortOrder
-  pauseReason?: Prisma.SortOrder
-  pauseEndDate?: Prisma.SortOrder
   lastStatusChange?: Prisma.SortOrder
   statusChangedBy?: Prisma.SortOrder
   statusChangeReason?: Prisma.SortOrder
   lastPaymentDate?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  pausedAt?: Prisma.SortOrder
+  pauseReason?: Prisma.SortOrder
+  pauseEndDate?: Prisma.SortOrder
 }
 
 export type GymSubscriptionMinOrderByAggregateInput = {
@@ -772,15 +772,15 @@ export type GymSubscriptionMinOrderByAggregateInput = {
   suspensionReason?: Prisma.SortOrder
   cancelledAt?: Prisma.SortOrder
   cancellationReason?: Prisma.SortOrder
-  pausedAt?: Prisma.SortOrder
-  pauseReason?: Prisma.SortOrder
-  pauseEndDate?: Prisma.SortOrder
   lastStatusChange?: Prisma.SortOrder
   statusChangedBy?: Prisma.SortOrder
   statusChangeReason?: Prisma.SortOrder
   lastPaymentDate?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  pausedAt?: Prisma.SortOrder
+  pauseReason?: Prisma.SortOrder
+  pauseEndDate?: Prisma.SortOrder
 }
 
 export type GymSubscriptionSumOrderByAggregateInput = {
@@ -956,15 +956,15 @@ export type GymSubscriptionCreateWithoutMemberProfileInput = {
   suspensionReason?: string | null
   cancelledAt?: Date | string | null
   cancellationReason?: string | null
-  pausedAt?: Date | string | null
-  pauseReason?: string | null
-  pauseEndDate?: Date | string | null
   lastStatusChange?: Date | string
   statusChangedBy?: string | null
   statusChangeReason?: string | null
   lastPaymentDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  pausedAt?: Date | string | null
+  pauseReason?: string | null
+  pauseEndDate?: Date | string | null
   plan: Prisma.GymPlanCreateNestedOneWithoutSubscriptionsInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutGymSubscriptionInput
   memberInvites?: Prisma.MemberInviteCreateNestedManyWithoutCreatedSubscriptionInput
@@ -986,15 +986,15 @@ export type GymSubscriptionUncheckedCreateWithoutMemberProfileInput = {
   suspensionReason?: string | null
   cancelledAt?: Date | string | null
   cancellationReason?: string | null
-  pausedAt?: Date | string | null
-  pauseReason?: string | null
-  pauseEndDate?: Date | string | null
   lastStatusChange?: Date | string
   statusChangedBy?: string | null
   statusChangeReason?: string | null
   lastPaymentDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  pausedAt?: Date | string | null
+  pauseReason?: string | null
+  pauseEndDate?: Date | string | null
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutGymSubscriptionInput
   memberInvites?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutCreatedSubscriptionInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutGymSubscriptionInput
@@ -1045,15 +1045,15 @@ export type GymSubscriptionScalarWhereInput = {
   suspensionReason?: Prisma.StringNullableFilter<"GymSubscription"> | string | null
   cancelledAt?: Prisma.DateTimeNullableFilter<"GymSubscription"> | Date | string | null
   cancellationReason?: Prisma.StringNullableFilter<"GymSubscription"> | string | null
-  pausedAt?: Prisma.DateTimeNullableFilter<"GymSubscription"> | Date | string | null
-  pauseReason?: Prisma.StringNullableFilter<"GymSubscription"> | string | null
-  pauseEndDate?: Prisma.DateTimeNullableFilter<"GymSubscription"> | Date | string | null
   lastStatusChange?: Prisma.DateTimeFilter<"GymSubscription"> | Date | string
   statusChangedBy?: Prisma.StringNullableFilter<"GymSubscription"> | string | null
   statusChangeReason?: Prisma.StringNullableFilter<"GymSubscription"> | string | null
   lastPaymentDate?: Prisma.DateTimeNullableFilter<"GymSubscription"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"GymSubscription"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"GymSubscription"> | Date | string
+  pausedAt?: Prisma.DateTimeNullableFilter<"GymSubscription"> | Date | string | null
+  pauseReason?: Prisma.StringNullableFilter<"GymSubscription"> | string | null
+  pauseEndDate?: Prisma.DateTimeNullableFilter<"GymSubscription"> | Date | string | null
 }
 
 export type GymSubscriptionCreateWithoutPlanInput = {
@@ -1069,15 +1069,15 @@ export type GymSubscriptionCreateWithoutPlanInput = {
   suspensionReason?: string | null
   cancelledAt?: Date | string | null
   cancellationReason?: string | null
-  pausedAt?: Date | string | null
-  pauseReason?: string | null
-  pauseEndDate?: Date | string | null
   lastStatusChange?: Date | string
   statusChangedBy?: string | null
   statusChangeReason?: string | null
   lastPaymentDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  pausedAt?: Date | string | null
+  pauseReason?: string | null
+  pauseEndDate?: Date | string | null
   memberProfile: Prisma.MemberProfileCreateNestedOneWithoutGymSubscriptionsInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutGymSubscriptionInput
   memberInvites?: Prisma.MemberInviteCreateNestedManyWithoutCreatedSubscriptionInput
@@ -1099,15 +1099,15 @@ export type GymSubscriptionUncheckedCreateWithoutPlanInput = {
   suspensionReason?: string | null
   cancelledAt?: Date | string | null
   cancellationReason?: string | null
-  pausedAt?: Date | string | null
-  pauseReason?: string | null
-  pauseEndDate?: Date | string | null
   lastStatusChange?: Date | string
   statusChangedBy?: string | null
   statusChangeReason?: string | null
   lastPaymentDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  pausedAt?: Date | string | null
+  pauseReason?: string | null
+  pauseEndDate?: Date | string | null
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutGymSubscriptionInput
   memberInvites?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutCreatedSubscriptionInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutGymSubscriptionInput
@@ -1153,15 +1153,15 @@ export type GymSubscriptionCreateWithoutPaymentsInput = {
   suspensionReason?: string | null
   cancelledAt?: Date | string | null
   cancellationReason?: string | null
-  pausedAt?: Date | string | null
-  pauseReason?: string | null
-  pauseEndDate?: Date | string | null
   lastStatusChange?: Date | string
   statusChangedBy?: string | null
   statusChangeReason?: string | null
   lastPaymentDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  pausedAt?: Date | string | null
+  pauseReason?: string | null
+  pauseEndDate?: Date | string | null
   memberProfile: Prisma.MemberProfileCreateNestedOneWithoutGymSubscriptionsInput
   plan: Prisma.GymPlanCreateNestedOneWithoutSubscriptionsInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutGymSubscriptionInput
@@ -1184,15 +1184,15 @@ export type GymSubscriptionUncheckedCreateWithoutPaymentsInput = {
   suspensionReason?: string | null
   cancelledAt?: Date | string | null
   cancellationReason?: string | null
-  pausedAt?: Date | string | null
-  pauseReason?: string | null
-  pauseEndDate?: Date | string | null
   lastStatusChange?: Date | string
   statusChangedBy?: string | null
   statusChangeReason?: string | null
   lastPaymentDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  pausedAt?: Date | string | null
+  pauseReason?: string | null
+  pauseEndDate?: Date | string | null
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutGymSubscriptionInput
   memberInvites?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutCreatedSubscriptionInput
   auditLogs?: Prisma.SubscriptionAuditLogUncheckedCreateNestedManyWithoutSubscriptionInput
@@ -1227,15 +1227,15 @@ export type GymSubscriptionUpdateWithoutPaymentsInput = {
   suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  pausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  pauseReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  pauseEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastStatusChange?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   statusChangedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   statusChangeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastPaymentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  pauseReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pauseEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   memberProfile?: Prisma.MemberProfileUpdateOneRequiredWithoutGymSubscriptionsNestedInput
   plan?: Prisma.GymPlanUpdateOneRequiredWithoutSubscriptionsNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutGymSubscriptionNestedInput
@@ -1258,15 +1258,15 @@ export type GymSubscriptionUncheckedUpdateWithoutPaymentsInput = {
   suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  pausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  pauseReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  pauseEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastStatusChange?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   statusChangedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   statusChangeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastPaymentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  pauseReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pauseEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutGymSubscriptionNestedInput
   memberInvites?: Prisma.MemberInviteUncheckedUpdateManyWithoutCreatedSubscriptionNestedInput
   auditLogs?: Prisma.SubscriptionAuditLogUncheckedUpdateManyWithoutSubscriptionNestedInput
@@ -1285,15 +1285,15 @@ export type GymSubscriptionCreateWithoutInvoicesInput = {
   suspensionReason?: string | null
   cancelledAt?: Date | string | null
   cancellationReason?: string | null
-  pausedAt?: Date | string | null
-  pauseReason?: string | null
-  pauseEndDate?: Date | string | null
   lastStatusChange?: Date | string
   statusChangedBy?: string | null
   statusChangeReason?: string | null
   lastPaymentDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  pausedAt?: Date | string | null
+  pauseReason?: string | null
+  pauseEndDate?: Date | string | null
   memberProfile: Prisma.MemberProfileCreateNestedOneWithoutGymSubscriptionsInput
   plan: Prisma.GymPlanCreateNestedOneWithoutSubscriptionsInput
   memberInvites?: Prisma.MemberInviteCreateNestedManyWithoutCreatedSubscriptionInput
@@ -1316,15 +1316,15 @@ export type GymSubscriptionUncheckedCreateWithoutInvoicesInput = {
   suspensionReason?: string | null
   cancelledAt?: Date | string | null
   cancellationReason?: string | null
-  pausedAt?: Date | string | null
-  pauseReason?: string | null
-  pauseEndDate?: Date | string | null
   lastStatusChange?: Date | string
   statusChangedBy?: string | null
   statusChangeReason?: string | null
   lastPaymentDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  pausedAt?: Date | string | null
+  pauseReason?: string | null
+  pauseEndDate?: Date | string | null
   memberInvites?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutCreatedSubscriptionInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutGymSubscriptionInput
   auditLogs?: Prisma.SubscriptionAuditLogUncheckedCreateNestedManyWithoutSubscriptionInput
@@ -1359,15 +1359,15 @@ export type GymSubscriptionUpdateWithoutInvoicesInput = {
   suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  pausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  pauseReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  pauseEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastStatusChange?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   statusChangedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   statusChangeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastPaymentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  pauseReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pauseEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   memberProfile?: Prisma.MemberProfileUpdateOneRequiredWithoutGymSubscriptionsNestedInput
   plan?: Prisma.GymPlanUpdateOneRequiredWithoutSubscriptionsNestedInput
   memberInvites?: Prisma.MemberInviteUpdateManyWithoutCreatedSubscriptionNestedInput
@@ -1390,15 +1390,15 @@ export type GymSubscriptionUncheckedUpdateWithoutInvoicesInput = {
   suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  pausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  pauseReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  pauseEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastStatusChange?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   statusChangedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   statusChangeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastPaymentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  pauseReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pauseEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   memberInvites?: Prisma.MemberInviteUncheckedUpdateManyWithoutCreatedSubscriptionNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutGymSubscriptionNestedInput
   auditLogs?: Prisma.SubscriptionAuditLogUncheckedUpdateManyWithoutSubscriptionNestedInput
@@ -1417,15 +1417,15 @@ export type GymSubscriptionCreateWithoutMemberInvitesInput = {
   suspensionReason?: string | null
   cancelledAt?: Date | string | null
   cancellationReason?: string | null
-  pausedAt?: Date | string | null
-  pauseReason?: string | null
-  pauseEndDate?: Date | string | null
   lastStatusChange?: Date | string
   statusChangedBy?: string | null
   statusChangeReason?: string | null
   lastPaymentDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  pausedAt?: Date | string | null
+  pauseReason?: string | null
+  pauseEndDate?: Date | string | null
   memberProfile: Prisma.MemberProfileCreateNestedOneWithoutGymSubscriptionsInput
   plan: Prisma.GymPlanCreateNestedOneWithoutSubscriptionsInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutGymSubscriptionInput
@@ -1448,15 +1448,15 @@ export type GymSubscriptionUncheckedCreateWithoutMemberInvitesInput = {
   suspensionReason?: string | null
   cancelledAt?: Date | string | null
   cancellationReason?: string | null
-  pausedAt?: Date | string | null
-  pauseReason?: string | null
-  pauseEndDate?: Date | string | null
   lastStatusChange?: Date | string
   statusChangedBy?: string | null
   statusChangeReason?: string | null
   lastPaymentDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  pausedAt?: Date | string | null
+  pauseReason?: string | null
+  pauseEndDate?: Date | string | null
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutGymSubscriptionInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutGymSubscriptionInput
   auditLogs?: Prisma.SubscriptionAuditLogUncheckedCreateNestedManyWithoutSubscriptionInput
@@ -1491,15 +1491,15 @@ export type GymSubscriptionUpdateWithoutMemberInvitesInput = {
   suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  pausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  pauseReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  pauseEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastStatusChange?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   statusChangedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   statusChangeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastPaymentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  pauseReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pauseEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   memberProfile?: Prisma.MemberProfileUpdateOneRequiredWithoutGymSubscriptionsNestedInput
   plan?: Prisma.GymPlanUpdateOneRequiredWithoutSubscriptionsNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutGymSubscriptionNestedInput
@@ -1522,15 +1522,15 @@ export type GymSubscriptionUncheckedUpdateWithoutMemberInvitesInput = {
   suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  pausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  pauseReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  pauseEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastStatusChange?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   statusChangedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   statusChangeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastPaymentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  pauseReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pauseEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutGymSubscriptionNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutGymSubscriptionNestedInput
   auditLogs?: Prisma.SubscriptionAuditLogUncheckedUpdateManyWithoutSubscriptionNestedInput
@@ -1549,15 +1549,15 @@ export type GymSubscriptionCreateWithoutAuditLogsInput = {
   suspensionReason?: string | null
   cancelledAt?: Date | string | null
   cancellationReason?: string | null
-  pausedAt?: Date | string | null
-  pauseReason?: string | null
-  pauseEndDate?: Date | string | null
   lastStatusChange?: Date | string
   statusChangedBy?: string | null
   statusChangeReason?: string | null
   lastPaymentDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  pausedAt?: Date | string | null
+  pauseReason?: string | null
+  pauseEndDate?: Date | string | null
   memberProfile: Prisma.MemberProfileCreateNestedOneWithoutGymSubscriptionsInput
   plan: Prisma.GymPlanCreateNestedOneWithoutSubscriptionsInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutGymSubscriptionInput
@@ -1580,15 +1580,15 @@ export type GymSubscriptionUncheckedCreateWithoutAuditLogsInput = {
   suspensionReason?: string | null
   cancelledAt?: Date | string | null
   cancellationReason?: string | null
-  pausedAt?: Date | string | null
-  pauseReason?: string | null
-  pauseEndDate?: Date | string | null
   lastStatusChange?: Date | string
   statusChangedBy?: string | null
   statusChangeReason?: string | null
   lastPaymentDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  pausedAt?: Date | string | null
+  pauseReason?: string | null
+  pauseEndDate?: Date | string | null
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutGymSubscriptionInput
   memberInvites?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutCreatedSubscriptionInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutGymSubscriptionInput
@@ -1623,15 +1623,15 @@ export type GymSubscriptionUpdateWithoutAuditLogsInput = {
   suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  pausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  pauseReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  pauseEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastStatusChange?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   statusChangedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   statusChangeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastPaymentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  pauseReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pauseEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   memberProfile?: Prisma.MemberProfileUpdateOneRequiredWithoutGymSubscriptionsNestedInput
   plan?: Prisma.GymPlanUpdateOneRequiredWithoutSubscriptionsNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutGymSubscriptionNestedInput
@@ -1654,15 +1654,15 @@ export type GymSubscriptionUncheckedUpdateWithoutAuditLogsInput = {
   suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  pausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  pauseReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  pauseEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastStatusChange?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   statusChangedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   statusChangeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastPaymentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  pauseReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pauseEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutGymSubscriptionNestedInput
   memberInvites?: Prisma.MemberInviteUncheckedUpdateManyWithoutCreatedSubscriptionNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutGymSubscriptionNestedInput
@@ -1682,15 +1682,15 @@ export type GymSubscriptionCreateManyMemberProfileInput = {
   suspensionReason?: string | null
   cancelledAt?: Date | string | null
   cancellationReason?: string | null
-  pausedAt?: Date | string | null
-  pauseReason?: string | null
-  pauseEndDate?: Date | string | null
   lastStatusChange?: Date | string
   statusChangedBy?: string | null
   statusChangeReason?: string | null
   lastPaymentDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  pausedAt?: Date | string | null
+  pauseReason?: string | null
+  pauseEndDate?: Date | string | null
 }
 
 export type GymSubscriptionUpdateWithoutMemberProfileInput = {
@@ -1706,15 +1706,15 @@ export type GymSubscriptionUpdateWithoutMemberProfileInput = {
   suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  pausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  pauseReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  pauseEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastStatusChange?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   statusChangedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   statusChangeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastPaymentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  pauseReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pauseEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   plan?: Prisma.GymPlanUpdateOneRequiredWithoutSubscriptionsNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutGymSubscriptionNestedInput
   memberInvites?: Prisma.MemberInviteUpdateManyWithoutCreatedSubscriptionNestedInput
@@ -1736,15 +1736,15 @@ export type GymSubscriptionUncheckedUpdateWithoutMemberProfileInput = {
   suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  pausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  pauseReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  pauseEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastStatusChange?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   statusChangedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   statusChangeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastPaymentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  pauseReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pauseEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutGymSubscriptionNestedInput
   memberInvites?: Prisma.MemberInviteUncheckedUpdateManyWithoutCreatedSubscriptionNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutGymSubscriptionNestedInput
@@ -1765,15 +1765,15 @@ export type GymSubscriptionUncheckedUpdateManyWithoutMemberProfileInput = {
   suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  pausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  pauseReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  pauseEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastStatusChange?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   statusChangedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   statusChangeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastPaymentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  pauseReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pauseEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type GymSubscriptionCreateManyPlanInput = {
@@ -1790,15 +1790,15 @@ export type GymSubscriptionCreateManyPlanInput = {
   suspensionReason?: string | null
   cancelledAt?: Date | string | null
   cancellationReason?: string | null
-  pausedAt?: Date | string | null
-  pauseReason?: string | null
-  pauseEndDate?: Date | string | null
   lastStatusChange?: Date | string
   statusChangedBy?: string | null
   statusChangeReason?: string | null
   lastPaymentDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  pausedAt?: Date | string | null
+  pauseReason?: string | null
+  pauseEndDate?: Date | string | null
 }
 
 export type GymSubscriptionUpdateWithoutPlanInput = {
@@ -1814,15 +1814,15 @@ export type GymSubscriptionUpdateWithoutPlanInput = {
   suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  pausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  pauseReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  pauseEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastStatusChange?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   statusChangedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   statusChangeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastPaymentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  pauseReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pauseEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   memberProfile?: Prisma.MemberProfileUpdateOneRequiredWithoutGymSubscriptionsNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutGymSubscriptionNestedInput
   memberInvites?: Prisma.MemberInviteUpdateManyWithoutCreatedSubscriptionNestedInput
@@ -1844,15 +1844,15 @@ export type GymSubscriptionUncheckedUpdateWithoutPlanInput = {
   suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  pausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  pauseReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  pauseEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastStatusChange?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   statusChangedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   statusChangeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastPaymentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  pauseReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pauseEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutGymSubscriptionNestedInput
   memberInvites?: Prisma.MemberInviteUncheckedUpdateManyWithoutCreatedSubscriptionNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutGymSubscriptionNestedInput
@@ -1873,15 +1873,15 @@ export type GymSubscriptionUncheckedUpdateManyWithoutPlanInput = {
   suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  pausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  pauseReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  pauseEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastStatusChange?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   statusChangedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   statusChangeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastPaymentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  pauseReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pauseEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 
@@ -1957,15 +1957,15 @@ export type GymSubscriptionSelect<ExtArgs extends runtime.Types.Extensions.Inter
   suspensionReason?: boolean
   cancelledAt?: boolean
   cancellationReason?: boolean
-  pausedAt?: boolean
-  pauseReason?: boolean
-  pauseEndDate?: boolean
   lastStatusChange?: boolean
   statusChangedBy?: boolean
   statusChangeReason?: boolean
   lastPaymentDate?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  pausedAt?: boolean
+  pauseReason?: boolean
+  pauseEndDate?: boolean
   memberProfile?: boolean | Prisma.MemberProfileDefaultArgs<ExtArgs>
   plan?: boolean | Prisma.GymPlanDefaultArgs<ExtArgs>
   invoices?: boolean | Prisma.GymSubscription$invoicesArgs<ExtArgs>
@@ -1990,15 +1990,15 @@ export type GymSubscriptionSelectCreateManyAndReturn<ExtArgs extends runtime.Typ
   suspensionReason?: boolean
   cancelledAt?: boolean
   cancellationReason?: boolean
-  pausedAt?: boolean
-  pauseReason?: boolean
-  pauseEndDate?: boolean
   lastStatusChange?: boolean
   statusChangedBy?: boolean
   statusChangeReason?: boolean
   lastPaymentDate?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  pausedAt?: boolean
+  pauseReason?: boolean
+  pauseEndDate?: boolean
   memberProfile?: boolean | Prisma.MemberProfileDefaultArgs<ExtArgs>
   plan?: boolean | Prisma.GymPlanDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["gymSubscription"]>
@@ -2018,15 +2018,15 @@ export type GymSubscriptionSelectUpdateManyAndReturn<ExtArgs extends runtime.Typ
   suspensionReason?: boolean
   cancelledAt?: boolean
   cancellationReason?: boolean
-  pausedAt?: boolean
-  pauseReason?: boolean
-  pauseEndDate?: boolean
   lastStatusChange?: boolean
   statusChangedBy?: boolean
   statusChangeReason?: boolean
   lastPaymentDate?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  pausedAt?: boolean
+  pauseReason?: boolean
+  pauseEndDate?: boolean
   memberProfile?: boolean | Prisma.MemberProfileDefaultArgs<ExtArgs>
   plan?: boolean | Prisma.GymPlanDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["gymSubscription"]>
@@ -2046,18 +2046,18 @@ export type GymSubscriptionSelectScalar = {
   suspensionReason?: boolean
   cancelledAt?: boolean
   cancellationReason?: boolean
-  pausedAt?: boolean
-  pauseReason?: boolean
-  pauseEndDate?: boolean
   lastStatusChange?: boolean
   statusChangedBy?: boolean
   statusChangeReason?: boolean
   lastPaymentDate?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  pausedAt?: boolean
+  pauseReason?: boolean
+  pauseEndDate?: boolean
 }
 
-export type GymSubscriptionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "planId" | "memberProfileId" | "providerSubscriptionId" | "startDate" | "currentPeriodEnd" | "nextBillingAt" | "status" | "autoRenewal" | "gracePeriodDays" | "suspendedAt" | "suspensionReason" | "cancelledAt" | "cancellationReason" | "pausedAt" | "pauseReason" | "pauseEndDate" | "lastStatusChange" | "statusChangedBy" | "statusChangeReason" | "lastPaymentDate" | "createdAt" | "updatedAt", ExtArgs["result"]["gymSubscription"]>
+export type GymSubscriptionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "planId" | "memberProfileId" | "providerSubscriptionId" | "startDate" | "currentPeriodEnd" | "nextBillingAt" | "status" | "autoRenewal" | "gracePeriodDays" | "suspendedAt" | "suspensionReason" | "cancelledAt" | "cancellationReason" | "lastStatusChange" | "statusChangedBy" | "statusChangeReason" | "lastPaymentDate" | "createdAt" | "updatedAt" | "pausedAt" | "pauseReason" | "pauseEndDate", ExtArgs["result"]["gymSubscription"]>
 export type GymSubscriptionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   memberProfile?: boolean | Prisma.MemberProfileDefaultArgs<ExtArgs>
   plan?: boolean | Prisma.GymPlanDefaultArgs<ExtArgs>
@@ -2101,15 +2101,15 @@ export type $GymSubscriptionPayload<ExtArgs extends runtime.Types.Extensions.Int
     suspensionReason: string | null
     cancelledAt: Date | null
     cancellationReason: string | null
-    pausedAt: Date | null
-    pauseReason: string | null
-    pauseEndDate: Date | null
     lastStatusChange: Date
     statusChangedBy: string | null
     statusChangeReason: string | null
     lastPaymentDate: Date | null
     createdAt: Date
     updatedAt: Date
+    pausedAt: Date | null
+    pauseReason: string | null
+    pauseEndDate: Date | null
   }, ExtArgs["result"]["gymSubscription"]>
   composites: {}
 }
@@ -2553,15 +2553,15 @@ export interface GymSubscriptionFieldRefs {
   readonly suspensionReason: Prisma.FieldRef<"GymSubscription", 'String'>
   readonly cancelledAt: Prisma.FieldRef<"GymSubscription", 'DateTime'>
   readonly cancellationReason: Prisma.FieldRef<"GymSubscription", 'String'>
-  readonly pausedAt: Prisma.FieldRef<"GymSubscription", 'DateTime'>
-  readonly pauseReason: Prisma.FieldRef<"GymSubscription", 'String'>
-  readonly pauseEndDate: Prisma.FieldRef<"GymSubscription", 'DateTime'>
   readonly lastStatusChange: Prisma.FieldRef<"GymSubscription", 'DateTime'>
   readonly statusChangedBy: Prisma.FieldRef<"GymSubscription", 'String'>
   readonly statusChangeReason: Prisma.FieldRef<"GymSubscription", 'String'>
   readonly lastPaymentDate: Prisma.FieldRef<"GymSubscription", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"GymSubscription", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"GymSubscription", 'DateTime'>
+  readonly pausedAt: Prisma.FieldRef<"GymSubscription", 'DateTime'>
+  readonly pauseReason: Prisma.FieldRef<"GymSubscription", 'String'>
+  readonly pauseEndDate: Prisma.FieldRef<"GymSubscription", 'DateTime'>
 }
     
 

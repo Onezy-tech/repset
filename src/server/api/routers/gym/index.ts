@@ -1,4 +1,3 @@
-// src/server/routers/gym/index.ts
 import { router } from "../../trpc";
 import { amenitiesRouter } from "./amenities";
 import { attendanceStatsRouter } from "./attendance/attendanceStats";
