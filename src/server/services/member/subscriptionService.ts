@@ -1,4 +1,4 @@
-import {  PrismaClient, SubscriptionStatus  } from "@/lib/prisma/generated/client";
+import { PrismaClient, SubscriptionStatus } from "@/lib/prisma/generated/client";
 import { TRPCError } from "@trpc/server";
 import { GymSubscriptionWithDetails } from "../../../types/subscription";
 
@@ -31,7 +31,7 @@ export interface MemberSubscriptionWithPlan {
  * Handles subscription-related business logic and database operations
  */
 export class SubscriptionService {
-  constructor(private prisma: PrismaClient) {}
+  constructor(private prisma: PrismaClient) { }
 
   /**
    * Get current subscription for a member in a specific gym
@@ -49,7 +49,7 @@ export class SubscriptionService {
             gymId: gymId,
           },
           status: {
-            in: [SubscriptionStatus.ACTIVE, SubscriptionStatus.INACTIVE],
+            in: [SubscriptionStatus.ACTIVE, SubscriptionStatus.INACTIVE, SubscriptionStatus.PAUSED],
           },
         },
         include: {
@@ -87,6 +87,9 @@ export class SubscriptionService {
         startDate: subscription.startDate,
         currentPeriodEnd: subscription.currentPeriodEnd,
         nextBillingAt: subscription.nextBillingAt,
+        pausedAt: subscription.pausedAt,
+        pauseReason: subscription.pauseReason,
+        pauseEndDate: subscription.pauseEndDate,
         plan: {
           id: subscription.plan.id,
           name: subscription.plan.name,
@@ -123,13 +126,13 @@ export class SubscriptionService {
 
     const now = new Date();
     const endDate = new Date(subscription.currentPeriodEnd);
-    
+
     // Calculate the difference in milliseconds
     const timeDifference = endDate.getTime() - now.getTime();
-    
+
     // Convert to days and round down
     const daysRemaining = Math.floor(timeDifference / (1000 * 60 * 60 * 24));
-    
+
     // Return 0 if subscription has expired
     return Math.max(0, daysRemaining);
   }
@@ -283,12 +286,12 @@ export class SubscriptionService {
       if (process.env.NODE_ENV === 'development') {
         process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error("Error cancelling subscription:", error);
       }
-      
+
       // Re-throw TRPCError instances to preserve error codes
       if (error instanceof TRPCError) {
         throw error;
       }
-      
+
       throw new TRPCError({
         code: "INTERNAL_SERVER_ERROR",
         message: "Failed to cancel subscription",
@@ -359,7 +362,7 @@ export class SubscriptionService {
         },
       }));
     } catch (error) {
-      
+
       throw new TRPCError({
         code: "INTERNAL_SERVER_ERROR",
         message: "Failed to fetch subscription history",
@@ -598,7 +601,7 @@ export async function getAllMemberSubscriptions(
     }));
   } catch (error) {
     if (process.env.NODE_ENV === 'development') {
-      
+
     }
     throw new TRPCError({
       code: "INTERNAL_SERVER_ERROR",

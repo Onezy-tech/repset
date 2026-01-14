@@ -82,6 +82,8 @@ export default function SubscriptionCard({ gymId }: SubscriptionCardProps) {
         return 'text-green-400 bg-green-400/10 border-green-400/20';
       case 'INACTIVE':
         return 'text-yellow-400 bg-yellow-400/10 border-yellow-400/20';
+      case 'PAUSED':
+        return 'text-orange-400 bg-orange-400/10 border-orange-400/20';
       case 'EXPIRED':
         return 'text-red-400 bg-red-400/10 border-red-400/20';
       case 'CANCELLED':
@@ -107,6 +109,8 @@ export default function SubscriptionCard({ gymId }: SubscriptionCardProps) {
         return 'from-green-600/20 to-green-800/20';
       case 'INACTIVE':
         return 'from-yellow-600/20 to-yellow-800/20';
+      case 'PAUSED':
+        return 'from-orange-600/20 to-orange-800/20';
       case 'EXPIRED':
         return 'from-red-600/20 to-red-800/20';
       case 'CANCELLED':
@@ -138,6 +142,7 @@ export default function SubscriptionCard({ gymId }: SubscriptionCardProps) {
             <div className={`px-3 py-1 rounded-full text-sm font-medium border flex items-center space-x-1 ${getStatusColor(subscription.status)}`}>
               {subscription.status === 'ACTIVE' && <i className="ri-check-circle-fill text-sm"></i>}
               {subscription.status === 'INACTIVE' && <i className="ri-pause-circle-fill text-sm"></i>}
+              {subscription.status === 'PAUSED' && <i className="ri-pause-circle-fill text-sm"></i>}
               {subscription.status === 'EXPIRED' && <i className="ri-close-circle-fill text-sm"></i>}
               {subscription.status === 'CANCELLED' && <i className="ri-stop-circle-fill text-sm"></i>}
               <span>{subscription.status}</span>
@@ -203,18 +208,18 @@ export default function SubscriptionCard({ gymId }: SubscriptionCardProps) {
               <div className="text-lg font-semibold text-white">{formatDate(subscription.startDate)}</div>
             </div>
             <div className={`text-center p-3 rounded-lg border ${subscriptionProgress.isExpired
-                ? 'bg-red-900/20 border-red-600/30'
-                : subscriptionProgress.isNearExpiry
-                  ? 'bg-yellow-900/20 border-yellow-600/30'
-                  : 'bg-gray-800/50 border-gray-700/50'
+              ? 'bg-red-900/20 border-red-600/30'
+              : subscriptionProgress.isNearExpiry
+                ? 'bg-yellow-900/20 border-yellow-600/30'
+                : 'bg-gray-800/50 border-gray-700/50'
               }`}>
               <div className="text-sm text-gray-400 mb-1">Current Period Ends</div>
               <div className="text-lg font-semibold text-white">{formatDate(subscription.currentPeriodEnd)}</div>
               <div className={`text-sm mt-1 font-medium flex items-center justify-center space-x-1 ${subscriptionProgress.isExpired
-                  ? 'text-red-400'
-                  : subscriptionProgress.isNearExpiry
-                    ? 'text-yellow-400'
-                    : 'text-green-400'
+                ? 'text-red-400'
+                : subscriptionProgress.isNearExpiry
+                  ? 'text-yellow-400'
+                  : 'text-green-400'
                 }`}>
                 {subscriptionProgress.isExpired && <i className="ri-close-circle-line"></i>}
                 {subscriptionProgress.isNearExpiry && !subscriptionProgress.isExpired && <i className="ri-alarm-warning-line"></i>}
@@ -243,10 +248,10 @@ export default function SubscriptionCard({ gymId }: SubscriptionCardProps) {
             <div className="flex justify-between text-base text-gray-400 mb-2">
               <span>Subscription Progress</span>
               <span className={`font-medium ${subscriptionProgress.isExpired
-                  ? 'text-red-400'
-                  : subscriptionProgress.isNearExpiry
-                    ? 'text-yellow-400'
-                    : 'text-green-400'
+                ? 'text-red-400'
+                : subscriptionProgress.isNearExpiry
+                  ? 'text-yellow-400'
+                  : 'text-green-400'
                 }`}>
                 {subscriptionProgress.isExpired ? '100%' : `${Math.round(subscriptionProgress.progressPercentage)}%`}
               </span>
@@ -263,10 +268,10 @@ export default function SubscriptionCard({ gymId }: SubscriptionCardProps) {
                   ease: "easeOut"
                 }}
                 className={`h-full rounded-full relative ${subscriptionProgress.isExpired
-                    ? 'bg-gradient-to-r from-red-600 via-red-500 to-red-400'
-                    : subscriptionProgress.isNearExpiry
-                      ? 'bg-gradient-to-r from-yellow-600 via-yellow-500 to-yellow-400'
-                      : 'bg-gradient-to-r from-green-600 via-green-500 to-green-400'
+                  ? 'bg-gradient-to-r from-red-600 via-red-500 to-red-400'
+                  : subscriptionProgress.isNearExpiry
+                    ? 'bg-gradient-to-r from-yellow-600 via-yellow-500 to-yellow-400'
+                    : 'bg-gradient-to-r from-green-600 via-green-500 to-green-400'
                   }`}
               >
                 {/* Progress bar shine effect */}
@@ -276,10 +281,10 @@ export default function SubscriptionCard({ gymId }: SubscriptionCardProps) {
             <div className="flex justify-between text-sm text-gray-500 mt-1">
               <span>Started: {formatDate(subscription.startDate)}</span>
               <span className={`${subscriptionProgress.isExpired
-                  ? 'text-red-400 font-medium'
-                  : subscriptionProgress.isNearExpiry
-                    ? 'text-yellow-400 font-medium'
-                    : 'text-gray-400'
+                ? 'text-red-400 font-medium'
+                : subscriptionProgress.isNearExpiry
+                  ? 'text-yellow-400 font-medium'
+                  : 'text-gray-400'
                 }`}>
                 {subscriptionProgress.isExpired
                   ? 'Subscription ended'

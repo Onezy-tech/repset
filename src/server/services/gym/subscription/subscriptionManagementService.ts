@@ -677,6 +677,163 @@ export class SubscriptionManagementService {
     }
 
     /**
+     * Pauses a subscription with optional end date
+     */
+    async pauseSubscription(subscriptionId: string, reason: string, pauseEndDate?: Date) {
+        const subscription = await this.prisma.gymSubscription.findUnique({
+            where: { id: subscriptionId },
+            include: {
+                plan: { include: { gym: true } },
+                memberProfile: { include: { user: true } }
+            }
+        });
+
+        if (!subscription) {
+            throw new TRPCError({
+                code: "NOT_FOUND",
+                message: "Subscription not found"
+            });
+        }
+
+        // Only allow pausing ACTIVE subscriptions
+        if (subscription.status !== 'ACTIVE') {
+            throw new TRPCError({
+                code: "BAD_REQUEST",
+                message: `Can only pause ACTIVE subscriptions. Current status: ${subscription.status}`
+            });
+        }
+
+        // Validate pause end date if provided
+        if (pauseEndDate && pauseEndDate <= new Date()) {
+            throw new TRPCError({
+                code: "BAD_REQUEST",
+                message: "Pause end date must be in the future"
+            });
+        }
+
+        const oldValue = {
+            status: subscription.status,
+            pausedAt: subscription.pausedAt,
+            pauseReason: subscription.pauseReason,
+            pauseEndDate: subscription.pauseEndDate
+        };
+
+        // Update subscription to PAUSED status
+        const updatedSubscription = await this.prisma.gymSubscription.update({
+            where: { id: subscriptionId },
+            data: {
+                status: 'PAUSED',
+                pausedAt: new Date(),
+                pauseReason: reason,
+                pauseEndDate: pauseEndDate || null,
+                lastStatusChange: new Date(),
+                statusChangedBy: this.userId,
+                statusChangeReason: `Subscription paused: ${reason}`
+            },
+            include: {
+                plan: { include: { gym: true } },
+                memberProfile: { include: { user: true } }
+            }
+        });
+
+        // Create audit log for pause action
+        await this.auditTrailService.logSubscriptionStatusChange({
+            subscriptionId: subscription.id,
+            oldStatus: subscription.status,
+            newStatus: 'PAUSED',
+            reason: `Subscription paused: ${reason}${pauseEndDate ? ` until ${pauseEndDate.toISOString()}` : ''}`
+        });
+
+        return updatedSubscription;
+    }
+
+    /**
+     * Resumes a paused subscription
+     */
+    async resumeSubscription(subscriptionId: string, extendByPausedDays: boolean = true) {
+        const subscription = await this.prisma.gymSubscription.findUnique({
+            where: { id: subscriptionId },
+            include: {
+                plan: { include: { gym: true } },
+                memberProfile: { include: { user: true } }
+            }
+        });
+
+        if (!subscription) {
+            throw new TRPCError({
+                code: "NOT_FOUND",
+                message: "Subscription not found"
+            });
+        }
+
+        // Only allow resuming PAUSED subscriptions
+        if (subscription.status !== 'PAUSED') {
+            throw new TRPCError({
+                code: "BAD_REQUEST",
+                message: `Can only resume PAUSED subscriptions. Current status: ${subscription.status}`
+            });
+        }
+
+        if (!subscription.pausedAt) {
+            throw new TRPCError({
+                code: "BAD_REQUEST",
+                message: "Subscription pause date not found"
+            });
+        }
+
+        const oldValue = {
+            status: subscription.status,
+            pausedAt: subscription.pausedAt,
+            pauseReason: subscription.pauseReason,
+            pauseEndDate: subscription.pauseEndDate,
+            currentPeriodEnd: subscription.currentPeriodEnd
+        };
+
+        // Calculate days paused
+        const pausedDays = Math.floor(
+            (new Date().getTime() - subscription.pausedAt.getTime()) / (1000 * 60 * 60 * 24)
+        );
+
+        // Prepare update data
+        const updateData: any = {
+            status: 'ACTIVE',
+            pausedAt: null,
+            pauseReason: null,
+            pauseEndDate: null,
+            lastStatusChange: new Date(),
+            statusChangedBy: this.userId,
+            statusChangeReason: `Subscription resumed after ${pausedDays} days`
+        };
+
+        // Extend subscription by paused days if requested
+        if (extendByPausedDays && subscription.currentPeriodEnd) {
+            const newEndDate = new Date(subscription.currentPeriodEnd);
+            newEndDate.setDate(newEndDate.getDate() + pausedDays);
+            updateData.currentPeriodEnd = newEndDate;
+        }
+
+        // Update subscription to ACTIVE status
+        const updatedSubscription = await this.prisma.gymSubscription.update({
+            where: { id: subscriptionId },
+            data: updateData,
+            include: {
+                plan: { include: { gym: true } },
+                memberProfile: { include: { user: true } }
+            }
+        });
+
+        // Create audit log for resume action
+        await this.auditTrailService.logSubscriptionStatusChange({
+            subscriptionId: subscription.id,
+            oldStatus: subscription.status,
+            newStatus: 'ACTIVE',
+            reason: `Subscription resumed after ${pausedDays} days${extendByPausedDays ? ' (extended by paused duration)' : ''}`
+        });
+
+        return updatedSubscription;
+    }
+
+    /**
      * Gets subscriptions for a gym with filtering and pagination
      */
     async getSubscriptionsByGym(
@@ -813,8 +970,9 @@ export class SubscriptionManagementService {
 
         // Define valid transitions
         const validTransitions: Record<SubscriptionStatus, SubscriptionStatus[]> = {
-            ACTIVE: ['INACTIVE', 'CANCELLED', 'EXPIRED'],
+            ACTIVE: ['INACTIVE', 'PAUSED', 'CANCELLED', 'EXPIRED'],
             INACTIVE: ['ACTIVE', 'CANCELLED', 'EXPIRED'],
+            PAUSED: ['ACTIVE', 'CANCELLED', 'EXPIRED'],
             CANCELLED: [], // Cannot transition from cancelled (Requirement 5.11)
             EXPIRED: ['ACTIVE', 'INACTIVE'] // Can reactivate expired subscriptions (Requirement 5.10)
         };

@@ -365,6 +365,86 @@ export const subscriptionManagementRouter = router({
     }),
 
   /**
+   * Pause a subscription
+   * Admin only - pauses subscription with optional end date
+   */
+  pauseSubscription: adminProcedure
+    .input(z.object({
+      gymId: z.string().min(1, "Gym ID is required"),
+      subscriptionId: z.string().min(1, "Subscription ID is required"),
+      reason: z.string().min(1, "Pause reason is required"),
+      pauseEndDate: z.date().optional(),
+    }))
+    .mutation(async ({ ctx, input }) => {
+      try {
+        const service = createSubscriptionManagementService(createServiceContext(ctx));
+
+        // Verify admin has access to this subscription
+        await verifyAdminSubscriptionAccess(ctx, input.subscriptionId);
+
+        const pausedSubscription = await service.pauseSubscription(
+          input.subscriptionId,
+          input.reason,
+          input.pauseEndDate
+        );
+
+        return {
+          success: true,
+          data: pausedSubscription,
+          message: "Subscription paused successfully"
+        };
+      } catch (error) {
+        if (error instanceof TRPCError) {
+          throw error;
+        }
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Failed to pause subscription",
+          cause: error
+        });
+      }
+    }),
+
+  /**
+   * Resume a paused subscription
+   * Admin only - resumes subscription with optional extension
+   */
+  resumeSubscription: adminProcedure
+    .input(z.object({
+      gymId: z.string().min(1, "Gym ID is required"),
+      subscriptionId: z.string().min(1, "Subscription ID is required"),
+      extendByPausedDays: z.boolean().default(true),
+    }))
+    .mutation(async ({ ctx, input }) => {
+      try {
+        const service = createSubscriptionManagementService(createServiceContext(ctx));
+
+        // Verify admin has access to this subscription
+        await verifyAdminSubscriptionAccess(ctx, input.subscriptionId);
+
+        const resumedSubscription = await service.resumeSubscription(
+          input.subscriptionId,
+          input.extendByPausedDays
+        );
+
+        return {
+          success: true,
+          data: resumedSubscription,
+          message: "Subscription resumed successfully"
+        };
+      } catch (error) {
+        if (error instanceof TRPCError) {
+          throw error;
+        }
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Failed to resume subscription",
+          cause: error
+        });
+      }
+    }),
+
+  /**
    * Get all subscriptions for a gym with filtering and pagination
    * Admin only - returns comprehensive subscription data with member info
    */
