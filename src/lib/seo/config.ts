@@ -49,7 +49,7 @@ export const SEO_CONFIG = {
         'fitness business software',
         'gym CRM',
         'member management system',
-    ],
-} as const;
+    ] as string[],
+};
 
 export type SEOConfig = typeof SEO_CONFIG;

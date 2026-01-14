@@ -6,7 +6,7 @@
 import { SEO_CONFIG } from './config';
 
 export interface StructuredDataProps {
-    type: string;
+    '@type': string;
     [key: string]: any;
 }
 
