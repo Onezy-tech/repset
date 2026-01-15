@@ -342,8 +342,15 @@ export default function Header() {
                           <i className="ri-dashboard-line text-lg" />
                           Dashboard
                         </Link>
-                        <div className="flex items-center justify-center gap-3 p-3 bg-gray-800/30 rounded-lg border border-gray-700/50">
-                          <div className="flex justify-center items-center shrink-0" >
+                        <button
+                          onClick={() => {
+                            // Trigger the UserButton click
+                            const userButton = document.querySelector('[data-clerk-component="UserButton"] button') as HTMLButtonElement;
+                            userButton?.click();
+                          }}
+                          className="w-full flex items-center justify-start gap-3 p-3 bg-gray-800/30 rounded-lg border border-gray-700/50 hover:bg-gray-800/50 transition-all duration-200 cursor-pointer"
+                        >
+                          <div className="flex items-center justify-center shrink-0 w-10 h-10" >
                             <UserButton
                               appearance={{
                                 elements: {
@@ -359,8 +366,8 @@ export default function Header() {
                               }}
                             />
                           </div>
-                          <span className="text-gray-300 text-sm font-medium">Your Account</span>
-                        </div>
+                          <span className="text-gray-300 text-base font-medium flex-1 text-left leading-10">Your Account</span>
+                        </button>
                       </div>
                     ) : null}
                   </>

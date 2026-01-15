@@ -3103,3 +3103,32 @@ body:has([data-clerk-component="UserButton"][data-open="true"]) {
     width: 100% !important;
   }
 }
+
+/* Fix alignment for UserButton in mobile navbar */
+@media (max-width: 768px) {
+  /* Ensure UserButton container is properly aligned */
+  [data-clerk-component="UserButton"] {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    height: 2.5rem !important;
+    width: 2.5rem !important;
+  }
+
+  /* Ensure the trigger button is centered */
+  [data-clerk-component="UserButton"] > button {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    height: 100% !important;
+    width: 100% !important;
+  }
+
+  /* Ensure avatar box is centered */
+  [data-clerk-component="UserButton"] .cl-avatarBox {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    margin: 0 !important;
+  }
+}
