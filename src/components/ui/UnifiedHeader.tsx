@@ -487,17 +487,54 @@ export default function UnifiedHeader({ role, gymId, userId, onMobileMenuToggle 
                         {user?.primaryEmailAddress?.emailAddress}
                       </p>
                     </div>
-                    <UserButton />
+                    <UserButton
+                      appearance={{
+                        elements: {
+                          avatarBox: "w-9 h-9",
+                          userButtonPopoverCard: "bg-gray-900 border border-gray-800 rounded-xl shadow-xl",
+                          userButtonPopoverActionButton: "hover:bg-gray-800 !min-h-[44px]",
+                          userButtonPopoverActionButtonText: "text-gray-300",
+                          userButtonPopoverActionButtonIcon: "!w-5 !h-5",
+                          userButtonPopoverFooter: "hidden"
+                        }
+                      }}
+                    />
                   </div>
                 )}
 
                 {role !== 'superadmin' && (
-                  <UserButton />
+                  <UserButton
+                    appearance={{
+                      elements: {
+                        avatarBox: "w-9 h-9",
+                        userButtonPopoverCard: "!fixed !inset-x-4 !bottom-4 !top-auto !left-auto !right-auto !transform-none sm:!fixed sm:!inset-auto sm:!transform-none bg-gray-900 border border-gray-800 !max-w-none !w-auto sm:!w-auto rounded-xl shadow-2xl !z-[60]",
+                        userButtonPopoverActionButton: "hover:bg-gray-800 !min-h-[48px]",
+                        userButtonPopoverActionButtonText: "text-gray-300 !text-base",
+                        userButtonPopoverActionButtonIcon: "!w-5 !h-5",
+                        userButtonPopoverFooter: "hidden",
+                        userPreviewMainIdentifier: "!text-base",
+                        userPreviewSecondaryIdentifier: "!text-sm"
+                      }
+                    }}
+                  />
                 )}
 
                 {role === 'superadmin' && (
                   <div className="sm:hidden">
-                    <UserButton />
+                    <UserButton
+                      appearance={{
+                        elements: {
+                          avatarBox: "w-9 h-9",
+                          userButtonPopoverCard: "!fixed !inset-x-4 !bottom-4 !top-auto !left-auto !right-auto !transform-none bg-gray-900 border border-gray-800 !max-w-none !w-auto rounded-xl shadow-2xl !z-[60]",
+                          userButtonPopoverActionButton: "hover:bg-gray-800 !min-h-[48px]",
+                          userButtonPopoverActionButtonText: "text-gray-300 !text-base",
+                          userButtonPopoverActionButtonIcon: "!w-5 !h-5",
+                          userButtonPopoverFooter: "hidden",
+                          userPreviewMainIdentifier: "!text-base",
+                          userPreviewSecondaryIdentifier: "!text-sm"
+                        }
+                      }}
+                    />
                   </div>
                 )}
               </SignedIn>

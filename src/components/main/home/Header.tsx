@@ -244,9 +244,10 @@ export default function Header() {
                           appearance={{
                             elements: {
                               avatarBox: "w-9 h-9 ring-2 ring-gray-800 hover:ring-red-500/50 transition-all duration-300",
-                              userButtonPopoverCard: "bg-gray-900 border border-gray-800",
-                              userButtonPopoverActionButton: "hover:bg-gray-800",
+                              userButtonPopoverCard: "bg-gray-900 border border-gray-800 rounded-xl shadow-xl",
+                              userButtonPopoverActionButton: "hover:bg-gray-800 !min-h-[44px]",
                               userButtonPopoverActionButtonText: "text-gray-300",
+                              userButtonPopoverActionButtonIcon: "!w-5 !h-5",
                               userButtonPopoverFooter: "hidden"
                             }
                           }}
@@ -347,10 +348,13 @@ export default function Header() {
                               appearance={{
                                 elements: {
                                   avatarBox: "w-10 h-10 ring-2 ring-gray-800",
-                                  userButtonPopoverCard: "bg-gray-900 border border-gray-800",
-                                  userButtonPopoverActionButton: "hover:bg-gray-800",
-                                  userButtonPopoverActionButtonText: "text-gray-300",
-                                  userButtonPopoverFooter: "hidden"
+                                  userButtonPopoverCard: "!fixed !inset-x-4 !bottom-4 !top-auto !left-auto !right-auto !transform-none bg-gray-900 border border-gray-800 !max-w-none !w-auto rounded-xl shadow-2xl",
+                                  userButtonPopoverActionButton: "hover:bg-gray-800 !min-h-[48px]",
+                                  userButtonPopoverActionButtonText: "text-gray-300 !text-base",
+                                  userButtonPopoverActionButtonIcon: "!w-5 !h-5",
+                                  userButtonPopoverFooter: "hidden",
+                                  userPreviewMainIdentifier: "!text-base",
+                                  userPreviewSecondaryIdentifier: "!text-sm"
                                 }
                               }}
                             />
