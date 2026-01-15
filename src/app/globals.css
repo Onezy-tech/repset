@@ -3004,19 +3004,19 @@ ADDITIONAL RESPONSIVE FIXES ===== */
 
 /* ===== MOBILE-SPECIFIC FIXES FOR CLERK USER BUTTON POPOVER ===== */
 
-/* Fix for mobile devices - position popover at bottom of screen */
+/* Fix for mobile devices - position popover below the user button */
 @media (max-width: 768px) {
-  /* Force popover to bottom on mobile */
-  div[data-clerk-component="UserButton"] .cl-userButtonPopoverCard,
-  .cl-userButtonPopoverCard {
+  /* Position popover below user button on mobile in header */
+  header div[data-clerk-component="UserButton"] .cl-userButtonPopoverCard,
+  header .cl-userButtonPopoverCard {
     position: fixed !important;
-    bottom: 1rem !important;
-    left: 1rem !important;
+    top: 4.5rem !important;
     right: 1rem !important;
-    top: auto !important;
+    left: auto !important;
+    bottom: auto !important;
     transform: none !important;
-    max-width: none !important;
-    width: calc(100% - 2rem) !important;
+    max-width: 320px !important;
+    width: calc(100vw - 2rem) !important;
     margin: 0 !important;
     z-index: 99999 !important;
   }

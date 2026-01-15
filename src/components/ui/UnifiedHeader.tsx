@@ -507,7 +507,7 @@ export default function UnifiedHeader({ role, gymId, userId, onMobileMenuToggle 
                     appearance={{
                       elements: {
                         avatarBox: "w-9 h-9",
-                        userButtonPopoverCard: "!fixed !inset-x-4 !bottom-4 !top-auto !left-auto !right-auto !transform-none sm:!fixed sm:!inset-auto sm:!transform-none bg-gray-900 border border-gray-800 !max-w-none !w-auto sm:!w-auto rounded-xl shadow-2xl !z-[60]",
+                        userButtonPopoverCard: "bg-gray-900 border border-gray-800 rounded-xl shadow-2xl",
                         userButtonPopoverActionButton: "hover:bg-gray-800 !min-h-[48px]",
                         userButtonPopoverActionButtonText: "text-gray-300 !text-base",
                         userButtonPopoverActionButtonIcon: "!w-5 !h-5",
@@ -525,7 +525,7 @@ export default function UnifiedHeader({ role, gymId, userId, onMobileMenuToggle 
                       appearance={{
                         elements: {
                           avatarBox: "w-9 h-9",
-                          userButtonPopoverCard: "!fixed !inset-x-4 !bottom-4 !top-auto !left-auto !right-auto !transform-none bg-gray-900 border border-gray-800 !max-w-none !w-auto rounded-xl shadow-2xl !z-[60]",
+                          userButtonPopoverCard: "bg-gray-900 border border-gray-800 rounded-xl shadow-2xl",
                           userButtonPopoverActionButton: "hover:bg-gray-800 !min-h-[48px]",
                           userButtonPopoverActionButtonText: "text-gray-300 !text-base",
                           userButtonPopoverActionButtonIcon: "!w-5 !h-5",

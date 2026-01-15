@@ -39,7 +39,6 @@ import {
   Zap
 } from "lucide-react";
 
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -658,16 +657,13 @@ export default function UnifiedSidebar({
                 <div
                   className={cn(
                     "relative overflow-hidden rounded-lg transition-transform duration-200 group-hover:scale-105",
-                    "p-1.5 sm:p-2 h-8 w-8 sm:h-10 sm:w-10 bg-white border border-gray-700"
+                    "p-1.5 sm:p-2 h-8 w-8 sm:h-10 sm:w-10 bg-white border border-gray-700 flex items-center justify-center"
                   )}
                 >
-                  <Image
-                    src={logo}
+                  <img
+                    src="/Logo_No_Bg.png"
                     alt="Repset Logo"
-                    className="absolute inset-0 object-contain"
-                    width={40}
-                    height={40}
-                    priority
+                    className="w-full h-full object-contain"
                   />
                 </div>
                 {(isMobile || !collapsed) && (
