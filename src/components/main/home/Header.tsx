@@ -244,9 +244,10 @@ export default function Header() {
                           appearance={{
                             elements: {
                               avatarBox: "w-9 h-9 ring-2 ring-gray-800 hover:ring-red-500/50 transition-all duration-300",
-                              userButtonPopoverCard: "bg-gray-900 border border-gray-800",
-                              userButtonPopoverActionButton: "hover:bg-gray-800",
+                              userButtonPopoverCard: "bg-gray-900 border border-gray-800 rounded-xl shadow-xl",
+                              userButtonPopoverActionButton: "hover:bg-gray-800 !min-h-[44px]",
                               userButtonPopoverActionButtonText: "text-gray-300",
+                              userButtonPopoverActionButtonIcon: "!w-5 !h-5",
                               userButtonPopoverFooter: "hidden"
                             }
                           }}
@@ -341,22 +342,32 @@ export default function Header() {
                           <i className="ri-dashboard-line text-lg" />
                           Dashboard
                         </Link>
-                        <div className="flex h-full items-center justify-center gap-3 p-3 bg-gray-800/30 rounded-lg border border-gray-700/50">
-                          <div className="flex justify-center items-center" >
+                        <button
+                          onClick={() => {
+                            // Trigger the UserButton click
+                            const userButton = document.querySelector('[data-clerk-component="UserButton"] button') as HTMLButtonElement;
+                            userButton?.click();
+                          }}
+                          className="w-full flex items-center justify-start gap-3 p-3 bg-gray-800/30 rounded-lg border border-gray-700/50 hover:bg-gray-800/50 transition-all duration-200 cursor-pointer"
+                        >
+                          <div className="flex items-center justify-center shrink-0 w-10 h-10" >
                             <UserButton
                               appearance={{
                                 elements: {
                                   avatarBox: "w-10 h-10 ring-2 ring-gray-800",
-                                  userButtonPopoverCard: "bg-gray-900 border border-gray-800",
-                                  userButtonPopoverActionButton: "hover:bg-gray-800",
-                                  userButtonPopoverActionButtonText: "text-gray-300",
-                                  userButtonPopoverFooter: "hidden"
+                                  userButtonPopoverCard: "!fixed !inset-x-4 !bottom-4 !top-auto !left-auto !right-auto !transform-none bg-gray-900 border border-gray-800 !max-w-none !w-auto rounded-xl shadow-2xl",
+                                  userButtonPopoverActionButton: "hover:bg-gray-800 !min-h-[48px]",
+                                  userButtonPopoverActionButtonText: "text-gray-300 !text-base",
+                                  userButtonPopoverActionButtonIcon: "!w-5 !h-5",
+                                  userButtonPopoverFooter: "hidden",
+                                  userPreviewMainIdentifier: "!text-base",
+                                  userPreviewSecondaryIdentifier: "!text-sm"
                                 }
                               }}
                             />
                           </div>
-                          <span className="text-gray-300 text-sm font-medium">Your Account</span>
-                        </div>
+                          <span className="text-gray-300 text-base font-medium flex-1 text-left leading-10">Your Account</span>
+                        </button>
                       </div>
                     ) : null}
                   </>

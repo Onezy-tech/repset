@@ -39,7 +39,6 @@ import {
   Zap
 } from "lucide-react";
 
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -606,7 +605,7 @@ export default function UnifiedSidebar({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
-            className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm md:hidden"
+            className="fixed inset-0 z-[60] bg-black/50 backdrop-blur-sm md:hidden"
             onClick={() => setMobileOpen(false)}
           />
         )}
@@ -622,7 +621,7 @@ export default function UnifiedSidebar({
               x: mobileOpen ? 0 : "-100%",
             }
             : {
-              width: collapsed ? "7vw" : "18vw",
+              width: collapsed ? "7vw" : "",
             }
         }
         transition={{
@@ -635,7 +634,7 @@ export default function UnifiedSidebar({
           "flex flex-col bg-gray-900/95 backdrop-blur-xl border-r border-gray-800 transition-all duration-300",
           // Mobile: Fixed overlay sidebar
           isMobile
-            ? "fixed top-0 left-0 z-50 h-full w-80 shadow-2xl"
+            ? "fixed top-0 left-0 z-[70] h-full w-[85vw] max-w-sm shadow-2xl"
             : // Desktop: Responsive width with smooth transitions
             "relative z-40 h-full shadow-sm",
           !collapsed && "px-5"
@@ -648,29 +647,26 @@ export default function UnifiedSidebar({
           {/* Top branding & controls */}
           <motion.div
             className={cn(
-              "sticky top-0 z-30 border-b border-gray-800 bg-gray-900/95 backdrop-blur-sm"
+              "sticky top-0 z-30 border-b border-gray-800 bg-gray-900/95 backdrop-blur-sm pb-3"
             )}
             layout
           >
-            {/* Brand Section */}
-            <div className={cn("flex items-center justify-between mb-3 py-4", collapsed && "pl-5")}>
+            {/* Brand Section - Always visible on mobile */}
+            <div className={cn("flex items-center justify-between py-4", collapsed && !isMobile && "pl-5")}>
               <Link href={branding.logoHref} className="group flex items-center gap-2 sm:gap-3 flex-shrink-0">
                 <div
                   className={cn(
                     "relative overflow-hidden rounded-lg transition-transform duration-200 group-hover:scale-105",
-                    "p-1.5 sm:p-2 h-8 w-8 sm:h-10 sm:w-10 bg-white border border-gray-700"
+                    "p-1.5 sm:p-2 h-8 w-8 sm:h-10 sm:w-10 bg-white border border-gray-700 flex items-center justify-center"
                   )}
                 >
-                  <Image
-                    src={logo}
+                  <img
+                    src="/Logo_No_Bg.png"
                     alt="Repset Logo"
-                    className="absolute inset-0 object-contain"
-                    width={40}
-                    height={40}
-                    priority
+                    className="w-full h-full object-contain"
                   />
                 </div>
-                {!collapsed && (
+                {(isMobile || !collapsed) && (
                   <div className="flex-shrink-0">
                     <div className="text-white font-bold text-base sm:text-lg font-['Pacifico']">Repset</div>
                     <div className="text-xs text-gray-400 font-medium uppercase tracking-wide">
@@ -709,9 +705,9 @@ export default function UnifiedSidebar({
               </Tooltip>
             </div>
 
-            {/* Gym Switcher Section - Stacked below brand */}
+            {/* Gym Switcher Section - Below brand */}
             {gymId && (isMobile || !collapsed) && (
-              <div className="w-full">
+              <div className="w-full px-0 mt-2 relative z-[100]">
                 <GymSwitcherWrapper currentGymId={gymId} />
               </div>
             )}
