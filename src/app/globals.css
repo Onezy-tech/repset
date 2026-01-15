@@ -928,6 +928,7 @@ div[data-clerk-component*="SignUp"],
   z-index: 10001 !important;
   position: relative !important;
   margin: 0 !important;
+  height: 100% !important;
 }
 
 /* Force visibility for any hidden Clerk elements */
@@ -1775,6 +1776,7 @@ input[data-input-otp="true"] {
     width: auto !important;
     margin: 12px !important;
     padding: 20px !important;
+    height: 100% !important;
   }
   
   .cl-otpCodeFieldInputs {
@@ -3180,4 +3182,252 @@ aside[role="navigation"] [data-radix-popper-content-wrapper] {
 [role="menu"],
 [role="listbox"] {
   z-index: 200 !important;
+}
+
+
+/* ===== SIGN-IN PAGE RESPONSIVE IMPROVEMENTS ===== */
+
+/* Ensure proper spacing and sizing on all screens */
+@media (max-width: 640px) {
+  /* Sign-in page main container */
+  main[role="main"] {
+    padding: 0.75rem !important;
+    min-height: 100dvh !important;
+  }
+  
+  /* Clerk sign-in card on mobile */
+  .cl-signIn-root,
+  .cl-signUp-root {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+  }
+  
+  .cl-card {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 1.25rem !important;
+    border-radius: 1rem !important;
+  }
+  
+  /* Adjust header spacing */
+  .cl-header {
+    padding: 1rem 0.75rem 0.75rem !important;
+    margin-bottom: 1rem !important;
+  }
+  
+  .cl-headerTitle {
+    font-size: 1.25rem !important;
+    line-height: 1.75rem !important;
+  }
+  
+  .cl-headerSubtitle {
+    font-size: 0.875rem !important;
+    line-height: 1.25rem !important;
+  }
+  
+  /* Logo sizing */
+  .cl-logoBox {
+    width: 2.5rem !important;
+    height: 2.5rem !important;
+  }
+  
+  .cl-logoImage {
+    width: 100% !important;
+    height: 100% !important;
+  }
+  
+  /* Form inputs */
+  .cl-formFieldInput,
+  .cl-input {
+    height: 2.75rem !important;
+    font-size: 0.875rem !important;
+    padding: 0 0.875rem !important;
+  }
+  
+  /* Buttons */
+  .cl-formButtonPrimary,
+  .cl-socialButtonsBlockButton {
+    height: 2.75rem !important;
+    font-size: 0.875rem !important;
+    padding: 0 1rem !important;
+  }
+  
+  /* Footer links */
+  .cl-footer {
+    padding: 0.75rem 0 !important;
+  }
+  
+  .cl-footerActionText,
+  .cl-footerActionLink {
+    font-size: 0.8125rem !important;
+  }
+}
+
+/* Extra small screens (iPhone SE, small Android phones) */
+@media (max-width: 375px) {
+  main[role="main"] {
+    padding: 0.5rem !important;
+  }
+  
+  .cl-card {
+    padding: 1rem !important;
+    border-radius: 0.875rem !important;
+  }
+  
+  .cl-header {
+    padding: 0.875rem 0.625rem 0.625rem !important;
+  }
+  
+  .cl-headerTitle {
+    font-size: 1.125rem !important;
+  }
+  
+  .cl-headerSubtitle {
+    font-size: 0.8125rem !important;
+  }
+  
+  .cl-logoBox {
+    width: 2.25rem !important;
+    height: 2.25rem !important;
+  }
+  
+  .cl-formFieldInput,
+  .cl-input,
+  .cl-formButtonPrimary,
+  .cl-socialButtonsBlockButton {
+    height: 2.5rem !important;
+    font-size: 0.8125rem !important;
+  }
+  
+  .cl-formFieldLabel {
+    font-size: 0.75rem !important;
+  }
+}
+
+/* Tablet screens */
+@media (min-width: 641px) and (max-width: 1023px) {
+  .cl-card {
+    max-width: 28rem !important;
+    margin: 0 auto !important;
+    padding: 1.75rem !important;
+  }
+  
+  .cl-headerTitle {
+    font-size: 1.5rem !important;
+  }
+  
+  .cl-headerSubtitle {
+    font-size: 0.9375rem !important;
+  }
+  
+  .cl-formFieldInput,
+  .cl-input,
+  .cl-formButtonPrimary,
+  .cl-socialButtonsBlockButton {
+    height: 3rem !important;
+  }
+}
+
+/* Desktop screens */
+@media (min-width: 1024px) {
+  .cl-card {
+    max-width: 100% !important;
+    padding: 2rem !important;
+  }
+}
+
+/* Landscape orientation on mobile */
+@media (max-height: 600px) and (orientation: landscape) {
+  main[role="main"] {
+    padding: 0.5rem !important;
+  }
+  
+  .cl-card {
+    max-height: calc(100vh - 1rem) !important;
+    overflow-y: auto !important;
+    padding: 1rem !important;
+  }
+  
+  .cl-header {
+    padding: 0.75rem 1rem 0.5rem !important;
+    margin-bottom: 0.75rem !important;
+  }
+  
+  .cl-headerTitle {
+    font-size: 1.125rem !important;
+  }
+  
+  .cl-headerSubtitle {
+    font-size: 0.8125rem !important;
+    margin-bottom: 0.75rem !important;
+  }
+  
+  .cl-main {
+    padding: 0 1rem 1rem !important;
+  }
+  
+  .cl-formFieldInput,
+  .cl-input,
+  .cl-formButtonPrimary,
+  .cl-socialButtonsBlockButton {
+    height: 2.5rem !important;
+    margin-bottom: 0.75rem !important;
+  }
+  
+  .cl-dividerLine {
+    margin: 0.75rem 0 !important;
+  }
+}
+
+/* Fix for touch devices - ensure proper tap targets */
+@media (pointer: coarse) {
+  .cl-formButtonPrimary,
+  .cl-socialButtonsBlockButton,
+  .cl-footerActionLink,
+  .cl-formResendCodeLink {
+    min-height: 44px !important;
+    min-width: 44px !important;
+  }
+}
+
+/* High DPI displays */
+@media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+  .cl-card {
+    border-width: 0.5px !important;
+  }
+}
+
+/* Ensure proper scrolling on small screens */
+@media (max-height: 700px) {
+  .cl-modalBackdrop {
+    overflow-y: auto !important;
+    align-items: flex-start !important;
+    padding-top: 1rem !important;
+    padding-bottom: 1rem !important;
+  }
+  
+  .cl-card {
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+  }
+}
+
+/* Fix for iOS Safari bottom bar */
+@supports (-webkit-touch-callout: none) {
+  main[role="main"] {
+    min-height: -webkit-fill-available !important;
+  }
+}
+
+/* Prevent horizontal scroll on small screens */
+@media (max-width: 640px) {
+  body,
+  html,
+  #__next,
+  main[role="main"] {
+    overflow-x: hidden !important;
+    max-width: 100vw !important;
+  }
 }
