@@ -132,7 +132,8 @@ export default function GymSwitcher({
 
       <DropdownMenuContent
         align="start"
-        className="w-80 sm:w-96 bg-gray-900 border-gray-700"
+        className="w-80 sm:w-96 bg-gray-900 border-gray-700 z-[200]"
+        sideOffset={5}
       >
         <DropdownMenuLabel className="text-gray-300 text-base sm:text-lg font-semibold px-3 sm:px-4 py-3">
           Switch Gym ({gyms.length} available)

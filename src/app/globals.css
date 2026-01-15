@@ -428,13 +428,14 @@ img {
 .cl-avatarBox,
 .cl-avatarImage {
   border-radius: 0.5rem !important;
-  overflow: hidden !important;
+  overflow: visible !important;
 }
 
 .cl-userButton-root {
   width: 2.5rem !important;
   height: 2.5rem !important;
   transition: all 0.2s ease !important;
+  overflow: visible !important;
 }
 
 .cl-userButton-root:hover {
@@ -445,13 +446,13 @@ img {
   width: 2.5rem !important;
   height: 2.5rem !important;
   border-radius: 0.5rem !important;
+  overflow: visible !important;
 }
 
 .cl-avatarBox {
  display: flex !important;
  justify-content: center;
-
-
+ overflow: visible !important;
 }
 
 
@@ -2999,4 +3000,184 @@ ADDITIONAL RESPONSIVE FIXES ===== */
 
 .min-h-screen-safe {
   min-height: calc(100vh - var(--header-height));
+}
+
+/* ===== MOBILE-SPECIFIC FIXES FOR CLERK USER BUTTON POPOVER ===== */
+
+/* Fix for mobile devices - position popover below the navbar */
+@media (max-width: 768px) {
+  /* Position popover below navbar on mobile */
+  header div[data-clerk-component="UserButton"] .cl-userButtonPopoverCard,
+  header .cl-userButtonPopoverCard,
+  div[data-clerk-component="UserButton"] .cl-userButtonPopoverCard,
+  .cl-userButtonPopoverCard {
+    position: fixed !important;
+    top: 4.5rem !important;
+    right: 1rem !important;
+    left: 1rem !important;
+    bottom: auto !important;
+    transform: none !important;
+    max-width: none !important;
+    width: auto !important;
+    margin: 0 !important;
+    z-index: 99999 !important;
+  }
+
+  /* Ensure proper touch targets on mobile */
+  div[data-clerk-component="UserButton"] .cl-userButtonPopoverActionButton,
+  .cl-userButtonPopoverActionButton {
+    min-height: 48px !important;
+    padding: 14px 16px !important;
+    font-size: 15px !important;
+    touch-action: manipulation !important;
+  }
+
+  /* Larger icons for better visibility */
+  div[data-clerk-component="UserButton"] .cl-userButtonPopoverActionButtonIcon,
+  .cl-userButtonPopoverActionButtonIcon {
+    width: 20px !important;
+    height: 20px !important;
+  }
+
+  /* Better text sizing */
+  div[data-clerk-component="UserButton"] .cl-userPreviewMainIdentifier,
+  .cl-userPreviewMainIdentifier {
+    font-size: 16px !important;
+  }
+
+  div[data-clerk-component="UserButton"] .cl-userPreviewSecondaryIdentifier,
+  .cl-userPreviewSecondaryIdentifier {
+    font-size: 13px !important;
+  }
+
+  /* Ensure backdrop covers entire screen */
+  div[data-clerk-component="UserButton"] ~ div[data-floating-ui-portal] {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 99998 !important;
+  }
+
+  /* Override any floating-ui positioning */
+  [data-floating-ui-portal] [data-side],
+  [data-floating-ui-portal] [data-align] {
+    position: fixed !important;
+    top: 4.5rem !important;
+    left: 1rem !important;
+    right: 1rem !important;
+    bottom: auto !important;
+    transform: none !important;
+  }
+}
+
+/* Ensure popover is always visible and not cut off */
+[data-floating-ui-portal] {
+  position: fixed !important;
+  z-index: 99999 !important;
+  pointer-events: none !important;
+}
+
+[data-floating-ui-portal] > * {
+  pointer-events: auto !important;
+}
+
+/* Prevent body scroll when popover is open on mobile */
+body:has([data-clerk-component="UserButton"][data-open="true"]) {
+  overflow: hidden !important;
+}
+
+@media (max-width: 768px) {
+  body:has([data-clerk-component="UserButton"][data-open="true"]) {
+    position: fixed !important;
+    width: 100% !important;
+  }
+}
+
+/* Fix alignment for UserButton in mobile navbar */
+@media (max-width: 768px) {
+  /* Ensure UserButton container is properly aligned */
+  [data-clerk-component="UserButton"] {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    height: 2.5rem !important;
+    width: 2.5rem !important;
+  }
+
+  /* Ensure the trigger button is centered */
+  [data-clerk-component="UserButton"] > button {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    height: 100% !important;
+    width: 100% !important;
+  }
+
+  /* Ensure avatar box is centered */
+  [data-clerk-component="UserButton"] .cl-avatarBox {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    margin: 0 !important;
+  }
+}
+
+/* Ensure mobile menu button is always clickable */
+@media (max-width: 768px) {
+  header button[aria-label="Open navigation menu"] {
+    position: relative !important;
+    z-index: 9999 !important;
+    pointer-events: auto !important;
+    touch-action: manipulation !important;
+    min-width: 44px !important;
+    min-height: 44px !important;
+  }
+
+  /* Ensure header is above all content */
+  header {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 100 !important;
+  }
+}
+
+/* Ensure mobile sidebar is always visible when open */
+@media (max-width: 768px) {
+  aside[role="navigation"] {
+    will-change: transform !important;
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  }
+
+  /* Ensure sidebar backdrop is clickable */
+  aside[role="navigation"] ~ div {
+    pointer-events: auto !important;
+  }
+
+  /* Force sidebar to be visible when not hidden */
+  aside[role="navigation"]:not([aria-hidden="true"]) {
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    transform: translateX(0) !important;
+  }
+
+  /* Ensure sidebar is fully off-screen when closed */
+  aside[role="navigation"][aria-hidden="true"] {
+    transform: translateX(-100%) !important;
+  }
+}
+
+/* Ensure dropdown menus in sidebar appear above everything */
+[data-radix-popper-content-wrapper] {
+  z-index: 200 !important;
+}
+
+/* Specifically for gym switcher dropdown */
+aside[role="navigation"] [data-radix-popper-content-wrapper] {
+  z-index: 200 !important;
+}
+
+/* Ensure dropdown content is above sidebar */
+[role="menu"],
+[role="listbox"] {
+  z-index: 200 !important;
 }
