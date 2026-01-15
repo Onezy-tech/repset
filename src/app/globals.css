@@ -428,13 +428,14 @@ img {
 .cl-avatarBox,
 .cl-avatarImage {
   border-radius: 0.5rem !important;
-  overflow: hidden !important;
+  overflow: visible !important;
 }
 
 .cl-userButton-root {
   width: 2.5rem !important;
   height: 2.5rem !important;
   transition: all 0.2s ease !important;
+  overflow: visible !important;
 }
 
 .cl-userButton-root:hover {
@@ -445,13 +446,13 @@ img {
   width: 2.5rem !important;
   height: 2.5rem !important;
   border-radius: 0.5rem !important;
+  overflow: visible !important;
 }
 
 .cl-avatarBox {
  display: flex !important;
  justify-content: center;
-
-
+ overflow: visible !important;
 }
 
 

@@ -342,8 +342,8 @@ export default function Header() {
                           <i className="ri-dashboard-line text-lg" />
                           Dashboard
                         </Link>
-                        <div className="flex h-full items-center justify-center gap-3 p-3 bg-gray-800/30 rounded-lg border border-gray-700/50">
-                          <div className="flex justify-center items-center" >
+                        <div className="flex items-center justify-center gap-3 p-3 bg-gray-800/30 rounded-lg border border-gray-700/50">
+                          <div className="flex justify-center items-center shrink-0" >
                             <UserButton
                               appearance={{
                                 elements: {
