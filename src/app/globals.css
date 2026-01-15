@@ -3004,19 +3004,21 @@ ADDITIONAL RESPONSIVE FIXES ===== */
 
 /* ===== MOBILE-SPECIFIC FIXES FOR CLERK USER BUTTON POPOVER ===== */
 
-/* Fix for mobile devices - position popover below the user button */
+/* Fix for mobile devices - position popover below the navbar */
 @media (max-width: 768px) {
-  /* Position popover below user button on mobile in header */
+  /* Position popover below navbar on mobile */
   header div[data-clerk-component="UserButton"] .cl-userButtonPopoverCard,
-  header .cl-userButtonPopoverCard {
+  header .cl-userButtonPopoverCard,
+  div[data-clerk-component="UserButton"] .cl-userButtonPopoverCard,
+  .cl-userButtonPopoverCard {
     position: fixed !important;
     top: 4.5rem !important;
     right: 1rem !important;
-    left: auto !important;
+    left: 1rem !important;
     bottom: auto !important;
     transform: none !important;
-    max-width: 320px !important;
-    width: calc(100vw - 2rem) !important;
+    max-width: none !important;
+    width: auto !important;
     margin: 0 !important;
     z-index: 99999 !important;
   }
@@ -3054,17 +3056,16 @@ ADDITIONAL RESPONSIVE FIXES ===== */
     inset: 0 !important;
     z-index: 99998 !important;
   }
-}
 
-/* Fix for very small mobile screens */
-@media (max-width: 375px) {
-  div[data-clerk-component="UserButton"] .cl-userButtonPopoverCard,
-  .cl-userButtonPopoverCard {
-    bottom: 0.5rem !important;
-    left: 0.5rem !important;
-    right: 0.5rem !important;
-    top: auto !important;
-    width: calc(100% - 1rem) !important;
+  /* Override any floating-ui positioning */
+  [data-floating-ui-portal] [data-side],
+  [data-floating-ui-portal] [data-align] {
+    position: fixed !important;
+    top: 4.5rem !important;
+    left: 1rem !important;
+    right: 1rem !important;
+    bottom: auto !important;
+    transform: none !important;
   }
 }
 
@@ -3077,19 +3078,6 @@ ADDITIONAL RESPONSIVE FIXES ===== */
 
 [data-floating-ui-portal] > * {
   pointer-events: auto !important;
-}
-
-/* Override any transform that might position it off-screen */
-@media (max-width: 768px) {
-  [data-floating-ui-portal] [data-side],
-  [data-floating-ui-portal] [data-align] {
-    position: fixed !important;
-    bottom: 1rem !important;
-    left: 1rem !important;
-    right: 1rem !important;
-    top: auto !important;
-    transform: none !important;
-  }
 }
 
 /* Prevent body scroll when popover is open on mobile */
