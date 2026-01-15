@@ -351,7 +351,7 @@ export default function UnifiedHeader({ role, gymId, userId, onMobileMenuToggle 
     <>
       <header
         className={cn(
-          "sticky top-0 h-16 w-full border-b z-10",
+          "sticky top-0 h-16 w-full border-b z-50",
           "bg-gray-900/95 backdrop-blur-xl border-gray-800 text-white"
         )}
       >
@@ -359,15 +359,15 @@ export default function UnifiedHeader({ role, gymId, userId, onMobileMenuToggle 
           <div className="flex h-16 items-center justify-between gap-2 sm:gap-3">
 
             {/* Left: Mobile Menu Button */}
-            <div className="flex items-center md:hidden">
+            <div className="flex items-center md:hidden z-50">
               <Button
                 variant="ghost"
                 size="icon"
                 onClick={onMobileMenuToggle}
-                className="w-9 h-9 hover:bg-gray-800"
+                className="w-10 h-10 hover:bg-gray-800 flex items-center justify-center"
                 aria-label="Open navigation menu"
               >
-                <Menu className="w-5 h-5 text-gray-300 hover:text-white" />
+                <Menu className="w-6 h-6 text-gray-300 hover:text-white" />
               </Button>
             </div>
 

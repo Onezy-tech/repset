@@ -3132,3 +3132,64 @@ body:has([data-clerk-component="UserButton"][data-open="true"]) {
     margin: 0 !important;
   }
 }
+
+/* Ensure mobile menu button is always clickable */
+@media (max-width: 768px) {
+  header button[aria-label="Open navigation menu"] {
+    position: relative !important;
+    z-index: 9999 !important;
+    pointer-events: auto !important;
+    touch-action: manipulation !important;
+    min-width: 44px !important;
+    min-height: 44px !important;
+  }
+
+  /* Ensure header is above all content */
+  header {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 100 !important;
+  }
+}
+
+/* Ensure mobile sidebar is always visible when open */
+@media (max-width: 768px) {
+  aside[role="navigation"] {
+    will-change: transform !important;
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  }
+
+  /* Ensure sidebar backdrop is clickable */
+  aside[role="navigation"] ~ div {
+    pointer-events: auto !important;
+  }
+
+  /* Force sidebar to be visible when not hidden */
+  aside[role="navigation"]:not([aria-hidden="true"]) {
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    transform: translateX(0) !important;
+  }
+
+  /* Ensure sidebar is fully off-screen when closed */
+  aside[role="navigation"][aria-hidden="true"] {
+    transform: translateX(-100%) !important;
+  }
+}
+
+/* Ensure dropdown menus in sidebar appear above everything */
+[data-radix-popper-content-wrapper] {
+  z-index: 200 !important;
+}
+
+/* Specifically for gym switcher dropdown */
+aside[role="navigation"] [data-radix-popper-content-wrapper] {
+  z-index: 200 !important;
+}
+
+/* Ensure dropdown content is above sidebar */
+[role="menu"],
+[role="listbox"] {
+  z-index: 200 !important;
+}
