@@ -74,6 +74,7 @@ export async function getStaff(
                   endDate: true,
                   employmentDetails: true,
                   activatedAt: true,
+                  biometricId: true,
                   createdAt: true,
                   updatedAt: true
                 }
@@ -102,6 +103,7 @@ export async function getStaff(
               endDate: true,
               employmentDetails: true,
               activatedAt: true,
+              biometricId: true,
               createdAt: true,
               updatedAt: true
             }
@@ -135,6 +137,9 @@ export async function getStaff(
             imageUrl: userRole.user.imageUrl,
             createdAt: userRole.user.createdAt,
             updatedAt: userRole.user.updatedAt,
+            staffProfile: {
+              biometricId: staffProfile?.biometricId || null,
+            },
           },
           gymId: gymId,
           role: userRole.role,
@@ -175,6 +180,9 @@ export async function getStaff(
             imageUrl: null,
             createdAt: invite.createdAt,
             updatedAt: invite.updatedAt,
+            staffProfile: {
+              biometricId: staffProfile?.biometricId || null,
+            },
           },
           gymId: gymId,
           role: invite.role,

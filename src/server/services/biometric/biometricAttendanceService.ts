@@ -98,16 +98,47 @@ export class BiometricAttendanceService {
                 },
             });
 
+            // If not found in member profile, check staff profile
+            let staffProfile = null;
             if (!memberProfile) {
-                // Log unauthorized access
-                await this.logUnauthorizedAccess(biometricId, gymId, timestamp);
-                throw new Error(`Member not found for biometric ID: ${biometricId}`);
+                staffProfile = await this.prisma.staffProfile.findUnique({
+                    where: { biometricId: biometricId },
+                    select: {
+                        id: true,
+                        userId: true,
+                        status: true,
+                        user: {
+                            select: {
+                                id: true,
+                                name: true,
+                                email: true,
+                                userRoles: {
+                                    where: {
+                                        gymId: gymId,
+                                    },
+                                    select: {
+                                        id: true,
+                                        role: true,
+                                    },
+                                },
+                            },
+                        },
+                    },
+                });
             }
 
-            const user = memberProfile.user;
+            if (!memberProfile && !staffProfile) {
+                // Log unauthorized access
+                await this.logUnauthorizedAccess(biometricId, gymId, timestamp);
+                throw new Error(`User not found for biometric ID: ${biometricId}`);
+            }
+
+            const user = memberProfile ? memberProfile.user : staffProfile!.user;
 
             // Determine user type (staff or member)
-            const { userType, userIdentifier } = this.determineUserType(user, memberProfile, gymId);
+            const { userType, userIdentifier } = staffProfile
+                ? this.determineStaffUserType(staffProfile, gymId)
+                : this.determineUserType(user, memberProfile, gymId);
 
             if (!userType) {
                 // User has no valid membership or staff profile
@@ -238,13 +269,34 @@ export class BiometricAttendanceService {
                 },
             });
 
-            if (!memberProfile?.user) {
+            // If not found in member profile, check staff profile
+            let staffProfile = null;
+            if (!memberProfile) {
+                staffProfile = await this.prisma.staffProfile.findUnique({
+                    where: { biometricId: biometricId },
+                    select: {
+                        id: true,
+                        userId: true,
+                        status: true,
+                        user: {
+                            select: {
+                                id: true,
+                                name: true,
+                                email: true,
+                            },
+                        },
+                    },
+                });
+            }
+
+            if (!memberProfile && !staffProfile) {
                 throw new Error("User not found for biometric ID");
             }
 
-            const user = memberProfile.user;
+            const user = memberProfile ? memberProfile.user : staffProfile!.user;
+            const staffProfileData = memberProfile?.user.staffProfile || staffProfile;
 
-            if (!user.staffProfile) {
+            if (!staffProfileData) {
                 throw new Error("Staff profile not found for biometric ID");
             }
 
@@ -254,7 +306,7 @@ export class BiometricAttendanceService {
 
             const activeAttendance = await this.prisma.staffAttendance.findFirst({
                 where: {
-                    staffId: user.staffProfile.id,
+                    staffId: staffProfileData.id,
                     gymId: gymId,
                     date: {
                         gte: today,
@@ -308,6 +360,31 @@ export class BiometricAttendanceService {
             console.error("Error processing biometric check-out:", error);
             throw error;
         }
+    }
+
+    /**
+     * Determine user type for staff profile
+     */
+    private determineStaffUserType(
+        staffProfile: any,
+        gymId: string
+    ): { userType: UserType | null; userIdentifier: string } {
+        // Check if staff profile is active and has gym access
+        const hasStaffAccess =
+            staffProfile.status === "ACTIVE" &&
+            staffProfile.user.userRoles.length > 0;
+
+        if (hasStaffAccess) {
+            return {
+                userType: "staff",
+                userIdentifier: staffProfile.id,
+            };
+        }
+
+        return {
+            userType: null,
+            userIdentifier: staffProfile.userId,
+        };
     }
 
     /**
