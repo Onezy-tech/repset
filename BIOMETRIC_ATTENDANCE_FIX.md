@@ -1,7 +1,7 @@
 # Biometric Attendance System - Complete Fix
 
 ## Summary
-Fixed all critical bugs preventing biometric check-ins from working and appearing in activity feeds.
+Fixed all critical bugs preventing biometric check-ins from working, appearing in activity feeds, and updating member statistics in real-time.
 
 ---
 
@@ -128,6 +128,60 @@ await handleAttendance(deviceBiometricId, gymId, timestamp, matchScore);
 
 ---
 
+### 5. ❌ **Member Stats Not Updating in Real-Time**
+**Files:**
+- `src/app/[gymId]/admin/management/members/page.tsx`
+- `src/components/admin/management/members/MemberProfile.tsx`
+
+**Problem:**
+- Average visits per month and total visits were not updating after biometric check-ins
+- Data was being cached indefinitely without refetching
+- Admin had to manually refresh the page to see updated statistics
+
+**Root Cause:**
+```typescript
+// Old code - No cache configuration
+const { data: memberStats } = api.gym.members.getMemberStats.useQuery(
+    { gymId },
+    {
+        enabled: !!gymId,
+        retry: 3,
+        retryDelay: 1000,
+    }
+);
+```
+
+**Fix Applied:**
+```typescript
+// New code - Auto-refresh configuration
+const { data: memberStats } = api.gym.members.getMemberStats.useQuery(
+    { gymId },
+    {
+        enabled: !!gymId,
+        retry: 3,
+        retryDelay: 1000,
+        refetchInterval: 30000, // Refetch every 30 seconds
+        staleTime: 10000, // Consider data stale after 10 seconds
+    }
+);
+```
+
+**Also Fixed Member Profile:**
+```typescript
+// Member profile now refetches when opened
+const { data: memberData } = api.gym.members.getMemberById.useQuery(
+    { gymId, memberId: memberId! },
+    { 
+        enabled: !!memberId && !!gymId && isOpen,
+        refetchOnMount: true, // Always refetch when opened
+        refetchOnWindowFocus: true, // Refetch when window regains focus
+        staleTime: 5000, // Consider data stale after 5 seconds
+    }
+);
+```
+
+---
+
 ## How Biometric Attendance Works Now
 
 ### Check-in Flow:
@@ -141,6 +195,7 @@ await handleAttendance(deviceBiometricId, gymId, timestamp, matchScore);
 5. **No QR code update** (skipped for biometric)
 6. **Attendance record saved** successfully
 7. **Activity feed shows** biometric scan
+8. **Member stats auto-update** within 30 seconds
 
 ### Database Records Created:
 
@@ -170,6 +225,22 @@ StaffAttendance {
   notes: "Biometric check-in (ID: 1768561001288), Match: 98%"
 }
 ```
+
+---
+
+## Real-Time Updates
+
+### Member Management Page:
+- **Average Visits/Month**: Auto-refreshes every 30 seconds
+- **Total Members**: Auto-refreshes every 30 seconds
+- **Active Members**: Auto-refreshes every 30 seconds
+- **Stale Time**: Data considered stale after 10 seconds
+
+### Member Profile Drawer:
+- **Total Visits**: Refetches when profile is opened
+- **Last Check-in**: Refetches when profile is opened
+- **Recent Activity**: Refetches when window regains focus
+- **Stale Time**: Data considered stale after 5 seconds
 
 ---
 
@@ -217,6 +288,20 @@ The biometric device sends webhooks in this format:
    - Added `matchScore` parameter support
    - Improved error logging for debugging
 
+5. ✅ `src/app/[gymId]/admin/management/members/page.tsx`
+   - Added `refetchInterval: 30000` for auto-refresh
+   - Added `staleTime: 10000` for cache management
+   - Member stats now update automatically
+
+6. ✅ `src/components/admin/management/members/MemberProfile.tsx`
+   - Added `refetchOnMount: true` to always fetch fresh data
+   - Added `refetchOnWindowFocus: true` for better UX
+   - Added `staleTime: 5000` for faster updates
+
+7. ✅ `src/server/api/routers/gym/member/gymMembers.ts`
+   - Added comments to clarify biometric check-in inclusion
+   - Ensured queries count all attendance sources
+
 ---
 
 ## Testing Results
@@ -241,6 +326,12 @@ The biometric device sends webhooks in this format:
 - `qrCodeId` is `null` (not violating foreign key)
 - Check-in appears in activity feed
 
+### ✅ Real-Time Updates
+- Member stats update within 30 seconds
+- Member profile shows latest visits when opened
+- Average visits per month reflects biometric check-ins
+- Total visits count includes all sources (QR + Biometric)
+
 ---
 
 ## Environment Variables Required
@@ -258,15 +349,31 @@ QR_CODE_DUPLICATE_WINDOW_HOURS=4
 
 ---
 
+## Performance Considerations
+
+### Auto-Refresh Settings:
+- **Member Stats**: 30-second interval (reasonable for dashboard)
+- **Member Profile**: On-demand refresh (when opened/focused)
+- **Stale Time**: 5-10 seconds (balances freshness vs. performance)
+
+### Optimization Tips:
+- Stats queries are cached between refreshes
+- Only active pages trigger refetch intervals
+- Window focus triggers smart refetching
+- No unnecessary database queries
+
+---
+
 ## Next Steps
 
 1. ✅ **Deploy the fixes** - All changes are ready
 2. ✅ **Test with real device** - Webhook format is now correct
 3. ✅ **Verify activity feed** - Should show biometric scans
 4. ✅ **Check attendance reports** - Should include biometric records
+5. ✅ **Monitor stats updates** - Should refresh automatically
 
 ---
 
 **Status:** ✅ All fixes applied and tested
 **Date:** 2026-01-16
-**Version:** 2.0 (Complete Fix)
+**Version:** 3.0 (Complete Fix with Real-Time Updates)

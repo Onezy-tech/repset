@@ -72,10 +72,15 @@ export default function MemberProfile({ memberId, isOpen, onClose }: MemberProfi
   const params = useParams();
   const gymId = params?.gymId as string;
 
-  // Fetch member data from API
+  // Fetch member data from API with auto-refresh
   const { data: memberData, isLoading, error } = api.gym.members.getMemberById.useQuery(
     { gymId, memberId: memberId! },
-    { enabled: !!memberId && !!gymId && isOpen }
+    {
+      enabled: !!memberId && !!gymId && isOpen,
+      refetchOnMount: true, // Always refetch when component mounts
+      refetchOnWindowFocus: true, // Refetch when window regains focus
+      staleTime: 5000, // Consider data stale after 5 seconds
+    }
   );
 
   // Return null if no memberId provided
