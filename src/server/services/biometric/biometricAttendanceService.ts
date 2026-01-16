@@ -1,4 +1,4 @@
-import { AttendanceSource, PrismaClient } from "@/lib/prisma/generated/client";
+import { PrismaClient } from "@/lib/prisma/generated/client";
 import { AttendanceService, UserType } from "../qr/attendanceService";
 import { SecurityAuditor } from "../security/securityAuditor";
 
@@ -165,20 +165,11 @@ export class BiometricAttendanceService {
                 userType: userType,
             });
 
-            // Update attendance record to mark as biometric source
-            if (userType === "member") {
-                await this.prisma.attendance.update({
-                    where: { id: attendance.id },
-                    data: {
-                        source: AttendanceSource.BIOMETRIC,
-                        qrCodeId: null, // Remove QR code reference
-                    },
-                });
-            } else {
+            // For staff, add biometric notes
+            if (userType === "staff") {
                 await this.prisma.staffAttendance.update({
                     where: { id: attendance.id },
                     data: {
-                        qrCodeId: null, // Remove QR code reference
                         notes: `Biometric check-in (ID: ${biometricId})${matchScore ? `, Match: ${matchScore}%` : ""}`,
                     },
                 });

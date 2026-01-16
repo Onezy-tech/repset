@@ -47,12 +47,15 @@ export async function POST(req: NextRequest) {
         console.log('✅ Webhook secret verified successfully');
 
         const body = await req.json();
-        const { type, userId, biometricId, fingerprintId, gymId, timestamp } = body;
+        const { type, userId, biometricId, fingerprintId, gymId, timestamp, matchScore } = body;
 
         // Log the full request body for debugging
         console.log('🔔 Webhook received:', JSON.stringify(body, null, 2));
 
-        console.log(`✅ Biometric webhook received: ${type} for user ${userId} at gym ${gymId}`);
+        // Use fingerprintId or biometricId (webhook sends fingerprintId)
+        const deviceBiometricId = fingerprintId || biometricId;
+
+        console.log(`✅ Biometric webhook received: ${type} for user ${userId || deviceBiometricId} at gym ${gymId}`);
 
         // Handle different event types
         switch (type) {
@@ -60,8 +63,7 @@ export async function POST(req: NextRequest) {
             case 'ENROLL_FINGERPRINT_SUCCESS':
             case 'ENROLL_FACE_SUCCESS':
                 // For enrollment, we need both userId and biometricId/fingerprintId
-                const deviceId = biometricId || fingerprintId;
-                const result = await handleEnrollmentSuccess(userId, deviceId, gymId, type, timestamp);
+                const result = await handleEnrollmentSuccess(userId, deviceBiometricId, gymId, type, timestamp);
 
                 if (result && !result.success) {
                     return NextResponse.json(
@@ -76,8 +78,8 @@ export async function POST(req: NextRequest) {
                 break;
 
             case 'ATTENDANCE':
-                // For attendance, biometricId is the device ID used to identify the user
-                await handleAttendance(biometricId || fingerprintId, gymId, timestamp);
+                // For attendance, fingerprintId/biometricId is the device ID used to identify the user
+                await handleAttendance(deviceBiometricId, gymId, timestamp, matchScore);
                 break;
 
             case 'ENROLL_FINGERPRINT_FAILED':
@@ -86,7 +88,7 @@ export async function POST(req: NextRequest) {
                 break;
 
             case 'UNAUTHORIZED_ACCESS':
-                await handleUnauthorizedAccess(biometricId || fingerprintId, gymId, timestamp);
+                await handleUnauthorizedAccess(deviceBiometricId, gymId, timestamp);
                 break;
 
             default:
@@ -184,14 +186,14 @@ async function handleEnrollmentSuccess(userId: string, deviceBiometricId: string
     }
 }
 
-async function handleAttendance(userId: string, gymId: string, timestamp?: string) {
+async function handleAttendance(biometricId: string, gymId: string, timestamp?: string, matchScore?: number) {
     try {
-        const biometricId = userId;
-
         if (!biometricId || biometricId.trim() === '') {
-            console.error('Invalid biometric ID:', userId);
+            console.error('❌ Invalid biometric ID:', biometricId);
             return;
         }
+
+        console.log(`🔍 Processing attendance for biometric ID: ${biometricId}`);
 
         // Initialize BiometricAttendanceService
         const biometricService = new BiometricAttendanceService(prisma);
@@ -201,6 +203,7 @@ async function handleAttendance(userId: string, gymId: string, timestamp?: strin
             biometricId,
             gymId,
             timestamp: timestamp ? new Date(timestamp) : undefined,
+            matchScore,
         });
 
         if (result.success) {
@@ -209,7 +212,12 @@ async function handleAttendance(userId: string, gymId: string, timestamp?: strin
             console.log(`⚠️ Duplicate check-in detected for ${result.user.name}, skipping`);
         }
     } catch (error) {
-        console.error('Error handling biometric attendance:', error);
+        console.error('❌ Error handling biometric attendance:', error);
+        // Log the full error for debugging
+        if (error instanceof Error) {
+            console.error('Error details:', error.message);
+            console.error('Stack trace:', error.stack);
+        }
     }
 }
 

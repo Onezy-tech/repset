@@ -140,7 +140,7 @@ export const gymMembersRouter = router({
             throw new Error("Member not found");
           }
 
-          // Get attendance data
+          // Get attendance data (including biometric check-ins)
           const attendanceData = await ctx.prisma.attendance.findMany({
             where: {
               userId: memberProfile.user.id,
@@ -152,6 +152,7 @@ export const gymMembersRouter = router({
             take: 10,
           });
 
+          // Count total visits (including biometric)
           const totalVisits = await ctx.prisma.attendance.count({
             where: {
               userId: memberProfile.user.id,
