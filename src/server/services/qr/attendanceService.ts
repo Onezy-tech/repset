@@ -201,14 +201,19 @@ export class AttendanceService {
                 );
             }
 
-            // Update QR code scan count
-            await this.prisma.gymQRCode.update({
-                where: { id: qrCodeId },
-                data: {
-                    scanCount: { increment: 1 },
-                    lastScannedAt: new Date(),
-                },
-            });
+            // Update QR code scan count (skip for biometric check-ins)
+            if (qrCodeId && qrCodeId !== "BIOMETRIC") {
+                await this.prisma.gymQRCode.update({
+                    where: { id: qrCodeId },
+                    data: {
+                        scanCount: { increment: 1 },
+                        lastScannedAt: new Date(),
+                    },
+                }).catch((error) => {
+                    // Log error but don't fail the check-in
+                    console.error("Failed to update QR code scan count:", error);
+                });
+            }
 
             // Create attendance record based on user type
             let attendance: AttendanceRecord | StaffAttendanceRecord;
