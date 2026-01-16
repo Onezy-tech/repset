@@ -351,3 +351,8 @@ export const updateQueriedMemberInput = z.object({
 export const deleteQueriedMemberInput = z.object({
   id: z.string(),
 });
+
+export const requeryQueriedMemberInput = z.object({
+  id: z.string(),
+  gymId: z.string(),
+});

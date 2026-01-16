@@ -51,6 +51,19 @@ export default function QueriedMembersTab() {
         },
     });
 
+    const requeryMutation = api.gym.queriedMembers.requery.useMutation({
+        onSuccess: () => {
+            toast.success('Requery sent successfully via email and WhatsApp');
+        },
+        onError: (error) => {
+            toast.error(error.message || 'Failed to send requery');
+        },
+    });
+
+    const handleRequery = (id: string) => {
+        requeryMutation.mutate({ id, gymId });
+    };
+
     const handleDelete = (id: string) => {
         if (confirm('Are you sure you want to delete this queried member?')) {
             deleteMutation.mutate({ id });
@@ -131,6 +144,15 @@ export default function QueriedMembersTab() {
                                 </div>
 
                                 <div className="flex items-center gap-2">
+                                    <button
+                                        onClick={() => handleRequery(member.id)}
+                                        disabled={requeryMutation.isPending}
+                                        className="p-2 bg-green-500/20 hover:bg-green-500/30 text-green-400 rounded-lg transition-colors disabled:opacity-50"
+                                        title="Send Requery"
+                                    >
+                                        <i className="ri-mail-send-line"></i>
+                                    </button>
+
                                     <button
                                         onClick={() => handleEdit(member)}
                                         className="p-2 bg-blue-500/20 hover:bg-blue-500/30 text-blue-400 rounded-lg transition-colors"

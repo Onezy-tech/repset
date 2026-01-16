@@ -64,7 +64,10 @@ export default function QueryMemberModal({
         onSuccess: () => {
             setIsSuccess(true);
             toast.success("Query member added successfully!");
-            onSuccess?.();
+            setTimeout(() => {
+                onSuccess?.();
+                onClose();
+            }, 1500);
         },
         onError: (error: any) => {
             toast.error(error.message || "Failed to add query member");

@@ -3,6 +3,7 @@ import {
     createQueriedMember,
     deleteQueriedMember,
     getQueriedMembers,
+    requeryQueriedMember,
     updateQueriedMember,
 } from "@/server/services/gym/member/queriedMembers";
 import { createApiResponse, withServiceErrorHandling } from "@/server/utils/errorHandling";
@@ -11,6 +12,7 @@ import {
     createQueriedMemberInput,
     deleteQueriedMemberInput,
     getQueriedMembersInput,
+    requeryQueriedMemberInput,
     updateQueriedMemberInput,
 } from "../gymSchema";
 
@@ -118,6 +120,30 @@ export const queriedMembersRouter = router({
                     return createApiResponse(result, "Queried member deleted successfully");
                 },
                 { operationName: "deleteQueriedMember", userId: ctx.user?.id, requestId: ctx.requestId }
+            );
+        }),
+
+    requery: protectedProcedure
+        .input(requeryQueriedMemberInput)
+        .mutation(async ({ ctx, input }) => {
+            return await withServiceErrorHandling(
+                async () => {
+                    if (!ctx.user) {
+                        throw new AuthenticationError("User not authenticated", {
+                            requestId: ctx.requestId,
+                            context: { operation: "requeryQueriedMember" }
+                        });
+                    }
+
+                    const result = await requeryQueriedMember(
+                        { prisma: ctx.prisma, user: { id: ctx.user.id } },
+                        String(input.id),
+                        String(input.gymId)
+                    );
+
+                    return createApiResponse(result, "Requery sent successfully");
+                },
+                { operationName: "requeryQueriedMember", userId: ctx.user?.id, requestId: ctx.requestId }
             );
         }),
 });
