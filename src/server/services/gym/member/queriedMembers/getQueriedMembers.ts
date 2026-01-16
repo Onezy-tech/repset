@@ -10,6 +10,8 @@ interface GetQueriedMembersOptions {
     search?: string;
     startDate?: Date;
     endDate?: Date;
+    page?: number;
+    limit?: number;
     sortBy?: "createdAt" | "updatedAt" | "name";
     sortOrder?: "asc" | "desc";
 }
@@ -21,7 +23,7 @@ export async function getQueriedMembers(
 ) {
     return withServiceErrorHandling(
         async () => {
-            const { search, startDate, endDate, sortBy = "createdAt", sortOrder = "desc" } = options;
+            const { search, startDate, endDate, page = 1, limit = 12, sortBy = "createdAt", sortOrder = "desc" } = options;
 
             const adminProfile = await ctx.prisma.adminProfile.findFirst({
                 where: { userId: ctx.user.id },
@@ -71,12 +73,31 @@ export async function getQueriedMembers(
                 }
             }
 
+            // Get total count for pagination
+            const total = await ctx.prisma.queriedMember.count({
+                where: whereClause,
+            });
+
+            // Calculate pagination
+            const skip = (page - 1) * limit;
+            const totalPages = Math.ceil(total / limit);
+
             const queriedMembers = await ctx.prisma.queriedMember.findMany({
                 where: whereClause,
                 orderBy: { [sortBy]: sortOrder },
+                skip,
+                take: limit,
             });
 
-            return queriedMembers;
+            return {
+                data: queriedMembers,
+                pagination: {
+                    page,
+                    limit,
+                    total,
+                    totalPages,
+                },
+            };
         },
         { operationName: "getQueriedMembers", userId: ctx.user.id }
     );

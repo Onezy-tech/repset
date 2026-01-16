@@ -66,6 +66,8 @@ export const queriedMembersRouter = router({
                             search: input.search,
                             startDate: input.startDate,
                             endDate: input.endDate,
+                            page: input.page,
+                            limit: input.limit,
                             sortBy: input.sortBy,
                             sortOrder: input.sortOrder
                         }

@@ -24,6 +24,8 @@ export default function QueriedMembersTab() {
     const [search, setSearch] = useState('');
     const [startDate, setStartDate] = useState('');
     const [endDate, setEndDate] = useState('');
+    const [page, setPage] = useState(1);
+    const limit = 12;
 
     const { data: queriedMembersData, isLoading, refetch } = api.gym.queriedMembers.getAll.useQuery(
         {
@@ -31,11 +33,14 @@ export default function QueriedMembersTab() {
             search: search || undefined,
             startDate: startDate ? new Date(startDate) : undefined,
             endDate: endDate ? new Date(endDate) : undefined,
+            page,
+            limit,
         },
         { enabled: !!gymId }
     );
 
-    const queriedMembers = queriedMembersData?.data || [];
+    const queriedMembers = queriedMembersData?.data?.data || [];
+    const pagination = queriedMembersData?.data?.pagination;
 
     const updateMutation = api.gym.queriedMembers.update.useMutation({
         onSuccess: () => {
@@ -153,6 +158,7 @@ export default function QueriedMembersTab() {
                                 setSearch('');
                                 setStartDate('');
                                 setEndDate('');
+                                setPage(1);
                             }}
                             className="px-4 py-2 bg-gray-800 hover:bg-gray-700 text-gray-300 rounded-lg text-sm transition-colors"
                         >
@@ -163,13 +169,20 @@ export default function QueriedMembersTab() {
                 )}
             </div>
 
-            <div className="text-gray-400 text-sm">
-                {queriedMembers.length} queried member{queriedMembers.length !== 1 ? 's' : ''}
+            <div className="flex items-center justify-between">
+                <div className="text-gray-400 text-sm">
+                    {pagination ? `${pagination.total} total queried member${pagination.total !== 1 ? 's' : ''}` : `${queriedMembers.length} queried member${queriedMembers.length !== 1 ? 's' : ''}`}
+                </div>
+                {pagination && (
+                    <div className="text-gray-500 text-sm">
+                        Page {pagination.page} of {pagination.totalPages}
+                    </div>
+                )}
             </div>
 
-            <div className="grid gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {queriedMembers.length === 0 ? (
-                    <div className="text-center py-12 bg-gray-900/50 rounded-2xl border border-gray-800">
+                    <div className="col-span-full text-center py-12 bg-gray-900/50 rounded-2xl border border-gray-800">
                         <i className="ri-user-search-line text-5xl text-gray-600 mb-4"></i>
                         <p className="text-gray-400">No queried members found</p>
                     </div>
@@ -240,6 +253,60 @@ export default function QueriedMembersTab() {
                     ))
                 )}
             </div>
+
+            {/* Pagination */}
+            {pagination && pagination.totalPages > 1 && (
+                <div className="flex items-center justify-between bg-gray-900/50 backdrop-blur-xl border border-gray-800/50 rounded-2xl p-4">
+                    <div className="text-sm text-gray-400">
+                        Showing {((pagination.page - 1) * pagination.limit) + 1} to {Math.min(pagination.page * pagination.limit, pagination.total)} of {pagination.total} results
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                        <button
+                            onClick={() => setPage(page - 1)}
+                            disabled={page === 1}
+                            className="px-4 py-2 bg-gray-800 hover:bg-gray-700 text-white rounded-lg disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                        >
+                            <i className="ri-arrow-left-line"></i>
+                        </button>
+
+                        <div className="flex items-center gap-1">
+                            {Array.from({ length: pagination.totalPages }, (_, i) => i + 1)
+                                .filter(p => {
+                                    // Show first page, last page, current page, and pages around current
+                                    return p === 1 ||
+                                        p === pagination.totalPages ||
+                                        (p >= page - 1 && p <= page + 1);
+                                })
+                                .map((p, idx, arr) => (
+                                    <>
+                                        {idx > 0 && arr[idx - 1] !== p - 1 && (
+                                            <span key={`ellipsis-${p}`} className="px-2 text-gray-500">...</span>
+                                        )}
+                                        <button
+                                            key={p}
+                                            onClick={() => setPage(p)}
+                                            className={`px-4 py-2 rounded-lg transition-colors ${p === page
+                                                ? 'bg-red-500 text-white'
+                                                : 'bg-gray-800 hover:bg-gray-700 text-white'
+                                                }`}
+                                        >
+                                            {p}
+                                        </button>
+                                    </>
+                                ))}
+                        </div>
+
+                        <button
+                            onClick={() => setPage(page + 1)}
+                            disabled={page === pagination.totalPages}
+                            className="px-4 py-2 bg-gray-800 hover:bg-gray-700 text-white rounded-lg disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                        >
+                            <i className="ri-arrow-right-line"></i>
+                        </button>
+                    </div>
+                </div>
+            )}
 
             {showEditModal && editingMember && (
                 <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50">

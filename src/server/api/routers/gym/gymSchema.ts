@@ -339,6 +339,8 @@ export const getQueriedMembersInput = z.object({
   search: z.string().optional(),
   startDate: z.date().optional(),
   endDate: z.date().optional(),
+  page: z.number().min(1).default(1),
+  limit: z.number().min(1).max(100).default(12),
   sortBy: z.enum(["createdAt", "updatedAt", "name"]).default("createdAt"),
   sortOrder: z.enum(["asc", "desc"]).default("desc"),
 });
