@@ -38,6 +38,7 @@ export default function QueryMemberModal({
     onSuccess,
 }: QueryMemberModalProps) {
     const { user } = useUser();
+    const utils = api.useUtils();
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [isSuccess, setIsSuccess] = useState(false);
     const [errors, setErrors] = useState<ValidationErrors>({});
@@ -64,6 +65,8 @@ export default function QueryMemberModal({
         onSuccess: () => {
             setIsSuccess(true);
             toast.success("Query member added successfully!");
+            // Invalidate the queried members query to refetch
+            utils.gym.queriedMembers.getAll.invalidate();
             setTimeout(() => {
                 onSuccess?.();
                 onClose();

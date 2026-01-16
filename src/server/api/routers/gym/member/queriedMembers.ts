@@ -62,7 +62,13 @@ export const queriedMembersRouter = router({
                     const queriedMembers = await getQueriedMembers(
                         { prisma: ctx.prisma, user: { id: ctx.user.id } },
                         input.gymId,
-                        { sortBy: input.sortBy, sortOrder: input.sortOrder }
+                        {
+                            search: input.search,
+                            startDate: input.startDate,
+                            endDate: input.endDate,
+                            sortBy: input.sortBy,
+                            sortOrder: input.sortOrder
+                        }
                     );
 
                     return createApiResponse(queriedMembers, "Queried members retrieved successfully");

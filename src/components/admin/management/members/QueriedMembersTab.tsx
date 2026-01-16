@@ -21,9 +21,17 @@ export default function QueriedMembersTab() {
     const gymId = params?.gymId as string;
     const [editingMember, setEditingMember] = useState<QueriedMember | null>(null);
     const [showEditModal, setShowEditModal] = useState(false);
+    const [search, setSearch] = useState('');
+    const [startDate, setStartDate] = useState('');
+    const [endDate, setEndDate] = useState('');
 
     const { data: queriedMembersData, isLoading, refetch } = api.gym.queriedMembers.getAll.useQuery(
-        { gymId },
+        {
+            gymId,
+            search: search || undefined,
+            startDate: startDate ? new Date(startDate) : undefined,
+            endDate: endDate ? new Date(endDate) : undefined,
+        },
         { enabled: !!gymId }
     );
 
@@ -97,6 +105,64 @@ export default function QueriedMembersTab() {
 
     return (
         <div className="space-y-6">
+            {/* Search and Filters */}
+            <div className="bg-gray-900/50 backdrop-blur-xl border border-gray-800/50 rounded-2xl p-4">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    {/* Search */}
+                    <div>
+                        <label className="block text-sm font-medium text-gray-400 mb-2">Search</label>
+                        <div className="relative">
+                            <input
+                                type="text"
+                                value={search}
+                                onChange={(e) => setSearch(e.target.value)}
+                                placeholder="Search by name, phone, or email..."
+                                className="w-full pl-10 pr-4 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-red-500"
+                            />
+                        </div>
+                    </div>
+
+                    {/* Start Date */}
+                    <div>
+                        <label className="block text-sm font-medium text-gray-400 mb-2">From Date</label>
+                        <input
+                            type="date"
+                            value={startDate}
+                            onChange={(e) => setStartDate(e.target.value)}
+                            className="w-full px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-red-500"
+                        />
+                    </div>
+
+                    {/* End Date */}
+                    <div>
+                        <label className="block text-sm font-medium text-gray-400 mb-2">To Date</label>
+                        <input
+                            type="date"
+                            value={endDate}
+                            onChange={(e) => setEndDate(e.target.value)}
+                            className="w-full px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-red-500"
+                        />
+                    </div>
+                </div>
+
+                {/* Clear Filters */}
+                {(search || startDate || endDate) && (
+                    <div className="mt-4">
+                        <button
+                            onClick={() => {
+                                setSearch('');
+                                setStartDate('');
+                                setEndDate('');
+                            }}
+                            className="px-4 py-2 bg-gray-800 hover:bg-gray-700 text-gray-300 rounded-lg text-sm transition-colors"
+                        >
+                            <i className="ri-close-line mr-2"></i>
+                            Clear Filters
+                        </button>
+                    </div>
+                )}
+            </div>
+
             <div className="text-gray-400 text-sm">
                 {queriedMembers.length} queried member{queriedMembers.length !== 1 ? 's' : ''}
             </div>

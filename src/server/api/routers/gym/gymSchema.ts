@@ -336,6 +336,9 @@ export const createQueriedMemberInput = z.object({
 
 export const getQueriedMembersInput = z.object({
   gymId: z.string(),
+  search: z.string().optional(),
+  startDate: z.date().optional(),
+  endDate: z.date().optional(),
   sortBy: z.enum(["createdAt", "updatedAt", "name"]).default("createdAt"),
   sortOrder: z.enum(["asc", "desc"]).default("desc"),
 });
