@@ -22,6 +22,7 @@ interface FormData {
     email: string;
     phone: string;
     gymId: string;
+    notes: string;
 }
 
 interface ValidationErrors {
@@ -37,6 +38,7 @@ export default function QueryMemberModal({
     onSuccess,
 }: QueryMemberModalProps) {
     const { user } = useUser();
+    const utils = api.useUtils();
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [isSuccess, setIsSuccess] = useState(false);
     const [errors, setErrors] = useState<ValidationErrors>({});
@@ -46,6 +48,7 @@ export default function QueryMemberModal({
         email: "",
         phone: "",
         gymId: "",
+        notes: "",
     });
 
     // Fetch user's gyms
@@ -58,11 +61,16 @@ export default function QueryMemberModal({
     });
 
     // Create query member mutation
-    const createQueryMutation = api.gym.memberInvites.createQueryMember.useMutation({
+    const createQueryMutation = api.gym.queriedMembers.create.useMutation({
         onSuccess: () => {
             setIsSuccess(true);
             toast.success("Query member added successfully!");
-            onSuccess?.();
+            // Invalidate the queried members query to refetch
+            utils.gym.queriedMembers.getAll.invalidate();
+            setTimeout(() => {
+                onSuccess?.();
+                onClose();
+            }, 1500);
         },
         onError: (error: any) => {
             toast.error(error.message || "Failed to add query member");
@@ -80,6 +88,7 @@ export default function QueryMemberModal({
                 email: "",
                 phone: "",
                 gymId: "",
+                notes: "",
             });
             document.body.style.overflow = "hidden";
         } else {
@@ -115,9 +124,7 @@ export default function QueryMemberModal({
         const newErrors: ValidationErrors = {};
 
         if (!formData.name.trim()) newErrors.name = "Name is required";
-        if (!formData.email.trim()) {
-            newErrors.email = "Email is required";
-        } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+        if (formData.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
             newErrors.email = "Please enter a valid email";
         }
         if (!formData.phone.trim()) {
@@ -144,9 +151,10 @@ export default function QueryMemberModal({
             await createQueryMutation.mutateAsync({
                 gymId: formData.gymId,
                 name: formData.name,
-                email: formData.email,
                 phone: formData.phone,
-                invitedByAdminProfileId: adminProfileId,
+                email: formData.email || undefined,
+                notes: formData.notes || undefined,
+                addedByAdminProfileId: adminProfileId,
             });
         } catch (error) {
             // Error handled by mutation
@@ -239,7 +247,7 @@ export default function QueryMemberModal({
 
                                         <div>
                                             <label className="block text-white font-medium mb-2 text-sm">
-                                                Email Address <span className="text-red-400">*</span>
+                                                Email Address (Optional)
                                             </label>
                                             <input
                                                 type="email"

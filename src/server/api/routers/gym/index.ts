@@ -11,6 +11,7 @@ import { gymImagesRouter } from "./images";
 import { invitesRouter } from "./invites";
 import { gymMembersRouter } from "./member/gymMembers";
 import { memberInvitesRouter } from "./member/memberInvites";
+import { queriedMembersRouter } from "./member/queriedMembers";
 import { myGymsRouter } from "./myGyms";
 import { gymPaymentsRouter } from "./payments/gymPayments";
 import { createPlanRouter } from "./plans/createPlan";
@@ -42,6 +43,7 @@ export const gymRouter = router({
   gymPlan: createPlanRouter,
   plans: getGymPlansRouter,
   memberInvites: memberInvitesRouter,
+  queriedMembers: queriedMembersRouter,
   members: gymMembersRouter,
   staff: gymStaffRouter,
   staffInvites: staffInvitesRouter,
