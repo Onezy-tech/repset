@@ -69,7 +69,7 @@ export default function BiometricPanel({ gymId, gymName, isModal = false, preSel
             limit: 20,
         },
         {
-            enabled: !!gymId && searchQuery.length >= 2,
+            enabled: !!gymId && searchQuery.length >= 2 && !selectedUser,
         }
     );
 

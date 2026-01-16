@@ -1,5 +1,6 @@
 'use client';
 
+import BiometricEnrollmentModal from '@/components/admin/dashboard/modals/BiometricEnrollmentModal';
 import { api } from '@/trpc';
 import {
     EmploymentDetails,
@@ -44,6 +45,7 @@ export default function EnhancedStaffProfileDrawer({
     const [activeTab, setActiveTab] = useState('overview');
     const [isEditing, setIsEditing] = useState(false);
     const [editedStaff, setEditedStaff] = useState<Partial<ExtendedStaffProfileUpdateData>>({});
+    const [showBiometricModal, setShowBiometricModal] = useState(false);
 
     // Check if a staff member is the gym creator/owner
     const isGymCreator = (staff: any) => {
@@ -1056,6 +1058,18 @@ export default function EnhancedStaffProfileDrawer({
                             <p className="text-gray-400">Employee #{staff.employeeId} • {staff.department}</p>
                         </div>
                         <div className="flex items-center gap-3">
+                            {/* Biometric Enrollment Button */}
+                            {!isPendingInvite && (
+                                <button
+                                    onClick={() => setShowBiometricModal(true)}
+                                    className="px-4 py-2 bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-400 border border-indigo-500/30 rounded-lg transition-colors flex items-center gap-2"
+                                    title="Enroll biometric for staff"
+                                >
+                                    <i className="ri-fingerprint-line"></i>
+                                    <span className="hidden sm:inline">Biometric</span>
+                                </button>
+                            )}
+
                             {isEditing ? (
                                 <>
                                     <button
@@ -1147,6 +1161,16 @@ export default function EnhancedStaffProfileDrawer({
                     </div>
                 </motion.div>
             </motion.div>
+
+            {/* Biometric Enrollment Modal */}
+            {staff.userId && staff.gymId && (
+                <BiometricEnrollmentModal
+                    isOpen={showBiometricModal}
+                    onClose={() => setShowBiometricModal(false)}
+                    gymId={staff.gymId}
+                    preSelectedUserId={staff.userId}
+                />
+            )}
         </AnimatePresence>
     );
 }
