@@ -148,10 +148,8 @@ async function getRecentAttendanceCheckIns(
                 gte: sevenDaysAgo,
             },
             // Exclude biometric check-ins to avoid duplicates
-            user: {
-                memberProfile: {
-                    biometricId: null,
-                },
+            source: {
+                not: 'BIOMETRIC',
             },
         },
         select: {
@@ -205,13 +203,7 @@ async function getRecentBiometricScans(
             checkInAt: {
                 gte: sevenDaysAgo,
             },
-            user: {
-                memberProfile: {
-                    biometricId: {
-                        not: null,
-                    },
-                },
-            },
+            source: 'BIOMETRIC', // Filter by biometric source
         },
         select: {
             id: true,
