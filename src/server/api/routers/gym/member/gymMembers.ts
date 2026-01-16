@@ -1,7 +1,6 @@
 import { AuthenticationError } from "@/lib/errors";
 import { getMembers } from "@/server/services/gym/member/getMembers";
 
-import { InviteStatus } from "@/lib/prisma/generated/client";
 import { protectedProcedure, router } from "@/server/trpc";
 import { withServiceErrorHandling } from "@/server/utils/errorHandling";
 import { z } from "zod";
@@ -325,11 +324,10 @@ export const gymMembersRouter = router({
           const totalDiscountAmount = members.reduce((sum, m) => sum + (m.discountAmount || 0), 0);
           const averageDiscount = membersWithDiscounts > 0 ? totalDiscountAmount / membersWithDiscounts : 0;
 
-          // Query member statistics (this month)
-          const queriesThisMonth = await ctx.prisma.memberInvite.count({
+          // Query member statistics (this month) - from QueriedMember table
+          const queriesThisMonth = await ctx.prisma.queriedMember.count({
             where: {
               gymId: input.gymId,
-              inviteStatus: InviteStatus.QUERIED,
               createdAt: {
                 gte: monthStart,
                 lte: monthEnd,
