@@ -155,6 +155,11 @@ export type PaymentMethod = Prisma.PaymentMethodModel
  */
 export type MemberInvite = Prisma.MemberInviteModel
 /**
+ * Model QueriedMember
+ * 
+ */
+export type QueriedMember = Prisma.QueriedMemberModel
+/**
  * Model StaffInvite
  * 
  */

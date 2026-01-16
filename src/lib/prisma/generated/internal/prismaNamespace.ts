@@ -411,6 +411,7 @@ export const ModelName = {
   Invoice: 'Invoice',
   PaymentMethod: 'PaymentMethod',
   MemberInvite: 'MemberInvite',
+  QueriedMember: 'QueriedMember',
   StaffInvite: 'StaffInvite',
   SecurityAuditLog: 'SecurityAuditLog',
   SubscriptionAuditLog: 'SubscriptionAuditLog',
@@ -439,7 +440,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "userRole" | "adminProfile" | "memberProfile" | "measurementType" | "measurement" | "staffProfile" | "staffAttendance" | "staffLeaveRequest" | "staffPayroll" | "staffPaymentRecord" | "staffRoleDefinition" | "staffRoleAssignment" | "notification" | "platformPlan" | "platformSubscription" | "featureDefinition" | "platformPlanFeature" | "gym" | "gymImage" | "gymQRCode" | "gymPlan" | "gymSubscription" | "payment" | "invoice" | "paymentMethod" | "memberInvite" | "staffInvite" | "securityAuditLog" | "subscriptionAuditLog" | "paymentMethodConfig" | "supportTicket" | "supportMessage" | "classCategory" | "gymClass" | "classEnrollment" | "attendance" | "migrationRequest" | "migrationNotification" | "notificationPreference"
+    modelProps: "user" | "userRole" | "adminProfile" | "memberProfile" | "measurementType" | "measurement" | "staffProfile" | "staffAttendance" | "staffLeaveRequest" | "staffPayroll" | "staffPaymentRecord" | "staffRoleDefinition" | "staffRoleAssignment" | "notification" | "platformPlan" | "platformSubscription" | "featureDefinition" | "platformPlanFeature" | "gym" | "gymImage" | "gymQRCode" | "gymPlan" | "gymSubscription" | "payment" | "invoice" | "paymentMethod" | "memberInvite" | "queriedMember" | "staffInvite" | "securityAuditLog" | "subscriptionAuditLog" | "paymentMethodConfig" | "supportTicket" | "supportMessage" | "classCategory" | "gymClass" | "classEnrollment" | "attendance" | "migrationRequest" | "migrationNotification" | "notificationPreference"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2441,6 +2442,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    QueriedMember: {
+      payload: Prisma.$QueriedMemberPayload<ExtArgs>
+      fields: Prisma.QueriedMemberFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.QueriedMemberFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QueriedMemberPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.QueriedMemberFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QueriedMemberPayload>
+        }
+        findFirst: {
+          args: Prisma.QueriedMemberFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QueriedMemberPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.QueriedMemberFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QueriedMemberPayload>
+        }
+        findMany: {
+          args: Prisma.QueriedMemberFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QueriedMemberPayload>[]
+        }
+        create: {
+          args: Prisma.QueriedMemberCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QueriedMemberPayload>
+        }
+        createMany: {
+          args: Prisma.QueriedMemberCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.QueriedMemberCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QueriedMemberPayload>[]
+        }
+        delete: {
+          args: Prisma.QueriedMemberDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QueriedMemberPayload>
+        }
+        update: {
+          args: Prisma.QueriedMemberUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QueriedMemberPayload>
+        }
+        deleteMany: {
+          args: Prisma.QueriedMemberDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.QueriedMemberUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.QueriedMemberUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QueriedMemberPayload>[]
+        }
+        upsert: {
+          args: Prisma.QueriedMemberUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QueriedMemberPayload>
+        }
+        aggregate: {
+          args: Prisma.QueriedMemberAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateQueriedMember>
+        }
+        groupBy: {
+          args: Prisma.QueriedMemberGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.QueriedMemberGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.QueriedMemberCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.QueriedMemberCountAggregateOutputType> | number
+        }
+      }
+    }
     StaffInvite: {
       payload: Prisma.$StaffInvitePayload<ExtArgs>
       fields: Prisma.StaffInviteFieldRefs
@@ -3978,6 +4053,21 @@ export const MemberInviteScalarFieldEnum = {
 export type MemberInviteScalarFieldEnum = (typeof MemberInviteScalarFieldEnum)[keyof typeof MemberInviteScalarFieldEnum]
 
 
+export const QueriedMemberScalarFieldEnum = {
+  id: 'id',
+  gymId: 'gymId',
+  name: 'name',
+  phone: 'phone',
+  email: 'email',
+  notes: 'notes',
+  addedByAdminProfileId: 'addedByAdminProfileId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type QueriedMemberScalarFieldEnum = (typeof QueriedMemberScalarFieldEnum)[keyof typeof QueriedMemberScalarFieldEnum]
+
+
 export const StaffInviteScalarFieldEnum = {
   id: 'id',
   gymId: 'gymId',
@@ -4923,6 +5013,7 @@ export type GlobalOmitConfig = {
   invoice?: Prisma.InvoiceOmit
   paymentMethod?: Prisma.PaymentMethodOmit
   memberInvite?: Prisma.MemberInviteOmit
+  queriedMember?: Prisma.QueriedMemberOmit
   staffInvite?: Prisma.StaffInviteOmit
   securityAuditLog?: Prisma.SecurityAuditLogOmit
   subscriptionAuditLog?: Prisma.SubscriptionAuditLogOmit

@@ -357,6 +357,7 @@ export type GymWhereInput = {
   qrCodes?: Prisma.GymQRCodeListRelationFilter
   invoices?: Prisma.InvoiceListRelationFilter
   MemberInvite?: Prisma.MemberInviteListRelationFilter
+  QueriedMember?: Prisma.QueriedMemberListRelationFilter
   migrationRequests?: Prisma.MigrationRequestListRelationFilter
   Notification?: Prisma.NotificationListRelationFilter
   Payment?: Prisma.PaymentListRelationFilter
@@ -404,6 +405,7 @@ export type GymOrderByWithRelationInput = {
   qrCodes?: Prisma.GymQRCodeOrderByRelationAggregateInput
   invoices?: Prisma.InvoiceOrderByRelationAggregateInput
   MemberInvite?: Prisma.MemberInviteOrderByRelationAggregateInput
+  QueriedMember?: Prisma.QueriedMemberOrderByRelationAggregateInput
   migrationRequests?: Prisma.MigrationRequestOrderByRelationAggregateInput
   Notification?: Prisma.NotificationOrderByRelationAggregateInput
   Payment?: Prisma.PaymentOrderByRelationAggregateInput
@@ -454,6 +456,7 @@ export type GymWhereUniqueInput = Prisma.AtLeast<{
   qrCodes?: Prisma.GymQRCodeListRelationFilter
   invoices?: Prisma.InvoiceListRelationFilter
   MemberInvite?: Prisma.MemberInviteListRelationFilter
+  QueriedMember?: Prisma.QueriedMemberListRelationFilter
   migrationRequests?: Prisma.MigrationRequestListRelationFilter
   Notification?: Prisma.NotificationListRelationFilter
   Payment?: Prisma.PaymentListRelationFilter
@@ -558,6 +561,7 @@ export type GymCreateInput = {
   qrCodes?: Prisma.GymQRCodeCreateNestedManyWithoutGymInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutGymInput
   MemberInvite?: Prisma.MemberInviteCreateNestedManyWithoutGymInput
+  QueriedMember?: Prisma.QueriedMemberCreateNestedManyWithoutGymInput
   migrationRequests?: Prisma.MigrationRequestCreateNestedManyWithoutGymInput
   Notification?: Prisma.NotificationCreateNestedManyWithoutGymInput
   Payment?: Prisma.PaymentCreateNestedManyWithoutGymInput
@@ -604,6 +608,7 @@ export type GymUncheckedCreateInput = {
   qrCodes?: Prisma.GymQRCodeUncheckedCreateNestedManyWithoutGymInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutGymInput
   MemberInvite?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutGymInput
+  QueriedMember?: Prisma.QueriedMemberUncheckedCreateNestedManyWithoutGymInput
   migrationRequests?: Prisma.MigrationRequestUncheckedCreateNestedManyWithoutGymInput
   Notification?: Prisma.NotificationUncheckedCreateNestedManyWithoutGymInput
   Payment?: Prisma.PaymentUncheckedCreateNestedManyWithoutGymInput
@@ -650,6 +655,7 @@ export type GymUpdateInput = {
   qrCodes?: Prisma.GymQRCodeUpdateManyWithoutGymNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutGymNestedInput
   MemberInvite?: Prisma.MemberInviteUpdateManyWithoutGymNestedInput
+  QueriedMember?: Prisma.QueriedMemberUpdateManyWithoutGymNestedInput
   migrationRequests?: Prisma.MigrationRequestUpdateManyWithoutGymNestedInput
   Notification?: Prisma.NotificationUpdateManyWithoutGymNestedInput
   Payment?: Prisma.PaymentUpdateManyWithoutGymNestedInput
@@ -696,6 +702,7 @@ export type GymUncheckedUpdateInput = {
   qrCodes?: Prisma.GymQRCodeUncheckedUpdateManyWithoutGymNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutGymNestedInput
   MemberInvite?: Prisma.MemberInviteUncheckedUpdateManyWithoutGymNestedInput
+  QueriedMember?: Prisma.QueriedMemberUncheckedUpdateManyWithoutGymNestedInput
   migrationRequests?: Prisma.MigrationRequestUncheckedUpdateManyWithoutGymNestedInput
   Notification?: Prisma.NotificationUncheckedUpdateManyWithoutGymNestedInput
   Payment?: Prisma.PaymentUncheckedUpdateManyWithoutGymNestedInput
@@ -1144,6 +1151,20 @@ export type GymUpdateOneRequiredWithoutMemberInviteNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.GymUpdateToOneWithWhereWithoutMemberInviteInput, Prisma.GymUpdateWithoutMemberInviteInput>, Prisma.GymUncheckedUpdateWithoutMemberInviteInput>
 }
 
+export type GymCreateNestedOneWithoutQueriedMemberInput = {
+  create?: Prisma.XOR<Prisma.GymCreateWithoutQueriedMemberInput, Prisma.GymUncheckedCreateWithoutQueriedMemberInput>
+  connectOrCreate?: Prisma.GymCreateOrConnectWithoutQueriedMemberInput
+  connect?: Prisma.GymWhereUniqueInput
+}
+
+export type GymUpdateOneRequiredWithoutQueriedMemberNestedInput = {
+  create?: Prisma.XOR<Prisma.GymCreateWithoutQueriedMemberInput, Prisma.GymUncheckedCreateWithoutQueriedMemberInput>
+  connectOrCreate?: Prisma.GymCreateOrConnectWithoutQueriedMemberInput
+  upsert?: Prisma.GymUpsertWithoutQueriedMemberInput
+  connect?: Prisma.GymWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.GymUpdateToOneWithWhereWithoutQueriedMemberInput, Prisma.GymUpdateWithoutQueriedMemberInput>, Prisma.GymUncheckedUpdateWithoutQueriedMemberInput>
+}
+
 export type GymCreateNestedOneWithoutStaffInviteInput = {
   create?: Prisma.XOR<Prisma.GymCreateWithoutStaffInviteInput, Prisma.GymUncheckedCreateWithoutStaffInviteInput>
   connectOrCreate?: Prisma.GymCreateOrConnectWithoutStaffInviteInput
@@ -1293,6 +1314,7 @@ export type GymCreateWithoutUserRolesInput = {
   qrCodes?: Prisma.GymQRCodeCreateNestedManyWithoutGymInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutGymInput
   MemberInvite?: Prisma.MemberInviteCreateNestedManyWithoutGymInput
+  QueriedMember?: Prisma.QueriedMemberCreateNestedManyWithoutGymInput
   migrationRequests?: Prisma.MigrationRequestCreateNestedManyWithoutGymInput
   Notification?: Prisma.NotificationCreateNestedManyWithoutGymInput
   Payment?: Prisma.PaymentCreateNestedManyWithoutGymInput
@@ -1338,6 +1360,7 @@ export type GymUncheckedCreateWithoutUserRolesInput = {
   qrCodes?: Prisma.GymQRCodeUncheckedCreateNestedManyWithoutGymInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutGymInput
   MemberInvite?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutGymInput
+  QueriedMember?: Prisma.QueriedMemberUncheckedCreateNestedManyWithoutGymInput
   migrationRequests?: Prisma.MigrationRequestUncheckedCreateNestedManyWithoutGymInput
   Notification?: Prisma.NotificationUncheckedCreateNestedManyWithoutGymInput
   Payment?: Prisma.PaymentUncheckedCreateNestedManyWithoutGymInput
@@ -1399,6 +1422,7 @@ export type GymUpdateWithoutUserRolesInput = {
   qrCodes?: Prisma.GymQRCodeUpdateManyWithoutGymNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutGymNestedInput
   MemberInvite?: Prisma.MemberInviteUpdateManyWithoutGymNestedInput
+  QueriedMember?: Prisma.QueriedMemberUpdateManyWithoutGymNestedInput
   migrationRequests?: Prisma.MigrationRequestUpdateManyWithoutGymNestedInput
   Notification?: Prisma.NotificationUpdateManyWithoutGymNestedInput
   Payment?: Prisma.PaymentUpdateManyWithoutGymNestedInput
@@ -1444,6 +1468,7 @@ export type GymUncheckedUpdateWithoutUserRolesInput = {
   qrCodes?: Prisma.GymQRCodeUncheckedUpdateManyWithoutGymNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutGymNestedInput
   MemberInvite?: Prisma.MemberInviteUncheckedUpdateManyWithoutGymNestedInput
+  QueriedMember?: Prisma.QueriedMemberUncheckedUpdateManyWithoutGymNestedInput
   migrationRequests?: Prisma.MigrationRequestUncheckedUpdateManyWithoutGymNestedInput
   Notification?: Prisma.NotificationUncheckedUpdateManyWithoutGymNestedInput
   Payment?: Prisma.PaymentUncheckedUpdateManyWithoutGymNestedInput
@@ -1488,6 +1513,7 @@ export type GymCreateWithoutCreatorInput = {
   qrCodes?: Prisma.GymQRCodeCreateNestedManyWithoutGymInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutGymInput
   MemberInvite?: Prisma.MemberInviteCreateNestedManyWithoutGymInput
+  QueriedMember?: Prisma.QueriedMemberCreateNestedManyWithoutGymInput
   migrationRequests?: Prisma.MigrationRequestCreateNestedManyWithoutGymInput
   Notification?: Prisma.NotificationCreateNestedManyWithoutGymInput
   Payment?: Prisma.PaymentCreateNestedManyWithoutGymInput
@@ -1533,6 +1559,7 @@ export type GymUncheckedCreateWithoutCreatorInput = {
   qrCodes?: Prisma.GymQRCodeUncheckedCreateNestedManyWithoutGymInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutGymInput
   MemberInvite?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutGymInput
+  QueriedMember?: Prisma.QueriedMemberUncheckedCreateNestedManyWithoutGymInput
   migrationRequests?: Prisma.MigrationRequestUncheckedCreateNestedManyWithoutGymInput
   Notification?: Prisma.NotificationUncheckedCreateNestedManyWithoutGymInput
   Payment?: Prisma.PaymentUncheckedCreateNestedManyWithoutGymInput
@@ -1589,6 +1616,7 @@ export type GymCreateWithoutAdminsInput = {
   qrCodes?: Prisma.GymQRCodeCreateNestedManyWithoutGymInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutGymInput
   MemberInvite?: Prisma.MemberInviteCreateNestedManyWithoutGymInput
+  QueriedMember?: Prisma.QueriedMemberCreateNestedManyWithoutGymInput
   migrationRequests?: Prisma.MigrationRequestCreateNestedManyWithoutGymInput
   Notification?: Prisma.NotificationCreateNestedManyWithoutGymInput
   Payment?: Prisma.PaymentCreateNestedManyWithoutGymInput
@@ -1634,6 +1662,7 @@ export type GymUncheckedCreateWithoutAdminsInput = {
   qrCodes?: Prisma.GymQRCodeUncheckedCreateNestedManyWithoutGymInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutGymInput
   MemberInvite?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutGymInput
+  QueriedMember?: Prisma.QueriedMemberUncheckedCreateNestedManyWithoutGymInput
   migrationRequests?: Prisma.MigrationRequestUncheckedCreateNestedManyWithoutGymInput
   Notification?: Prisma.NotificationUncheckedCreateNestedManyWithoutGymInput
   Payment?: Prisma.PaymentUncheckedCreateNestedManyWithoutGymInput
@@ -1744,6 +1773,7 @@ export type GymCreateWithoutStaffAttendanceInput = {
   qrCodes?: Prisma.GymQRCodeCreateNestedManyWithoutGymInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutGymInput
   MemberInvite?: Prisma.MemberInviteCreateNestedManyWithoutGymInput
+  QueriedMember?: Prisma.QueriedMemberCreateNestedManyWithoutGymInput
   migrationRequests?: Prisma.MigrationRequestCreateNestedManyWithoutGymInput
   Notification?: Prisma.NotificationCreateNestedManyWithoutGymInput
   Payment?: Prisma.PaymentCreateNestedManyWithoutGymInput
@@ -1789,6 +1819,7 @@ export type GymUncheckedCreateWithoutStaffAttendanceInput = {
   qrCodes?: Prisma.GymQRCodeUncheckedCreateNestedManyWithoutGymInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutGymInput
   MemberInvite?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutGymInput
+  QueriedMember?: Prisma.QueriedMemberUncheckedCreateNestedManyWithoutGymInput
   migrationRequests?: Prisma.MigrationRequestUncheckedCreateNestedManyWithoutGymInput
   Notification?: Prisma.NotificationUncheckedCreateNestedManyWithoutGymInput
   Payment?: Prisma.PaymentUncheckedCreateNestedManyWithoutGymInput
@@ -1850,6 +1881,7 @@ export type GymUpdateWithoutStaffAttendanceInput = {
   qrCodes?: Prisma.GymQRCodeUpdateManyWithoutGymNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutGymNestedInput
   MemberInvite?: Prisma.MemberInviteUpdateManyWithoutGymNestedInput
+  QueriedMember?: Prisma.QueriedMemberUpdateManyWithoutGymNestedInput
   migrationRequests?: Prisma.MigrationRequestUpdateManyWithoutGymNestedInput
   Notification?: Prisma.NotificationUpdateManyWithoutGymNestedInput
   Payment?: Prisma.PaymentUpdateManyWithoutGymNestedInput
@@ -1895,6 +1927,7 @@ export type GymUncheckedUpdateWithoutStaffAttendanceInput = {
   qrCodes?: Prisma.GymQRCodeUncheckedUpdateManyWithoutGymNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutGymNestedInput
   MemberInvite?: Prisma.MemberInviteUncheckedUpdateManyWithoutGymNestedInput
+  QueriedMember?: Prisma.QueriedMemberUncheckedUpdateManyWithoutGymNestedInput
   migrationRequests?: Prisma.MigrationRequestUncheckedUpdateManyWithoutGymNestedInput
   Notification?: Prisma.NotificationUncheckedUpdateManyWithoutGymNestedInput
   Payment?: Prisma.PaymentUncheckedUpdateManyWithoutGymNestedInput
@@ -1940,6 +1973,7 @@ export type GymCreateWithoutStaffPayrollInput = {
   qrCodes?: Prisma.GymQRCodeCreateNestedManyWithoutGymInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutGymInput
   MemberInvite?: Prisma.MemberInviteCreateNestedManyWithoutGymInput
+  QueriedMember?: Prisma.QueriedMemberCreateNestedManyWithoutGymInput
   migrationRequests?: Prisma.MigrationRequestCreateNestedManyWithoutGymInput
   Notification?: Prisma.NotificationCreateNestedManyWithoutGymInput
   Payment?: Prisma.PaymentCreateNestedManyWithoutGymInput
@@ -1985,6 +2019,7 @@ export type GymUncheckedCreateWithoutStaffPayrollInput = {
   qrCodes?: Prisma.GymQRCodeUncheckedCreateNestedManyWithoutGymInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutGymInput
   MemberInvite?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutGymInput
+  QueriedMember?: Prisma.QueriedMemberUncheckedCreateNestedManyWithoutGymInput
   migrationRequests?: Prisma.MigrationRequestUncheckedCreateNestedManyWithoutGymInput
   Notification?: Prisma.NotificationUncheckedCreateNestedManyWithoutGymInput
   Payment?: Prisma.PaymentUncheckedCreateNestedManyWithoutGymInput
@@ -2046,6 +2081,7 @@ export type GymUpdateWithoutStaffPayrollInput = {
   qrCodes?: Prisma.GymQRCodeUpdateManyWithoutGymNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutGymNestedInput
   MemberInvite?: Prisma.MemberInviteUpdateManyWithoutGymNestedInput
+  QueriedMember?: Prisma.QueriedMemberUpdateManyWithoutGymNestedInput
   migrationRequests?: Prisma.MigrationRequestUpdateManyWithoutGymNestedInput
   Notification?: Prisma.NotificationUpdateManyWithoutGymNestedInput
   Payment?: Prisma.PaymentUpdateManyWithoutGymNestedInput
@@ -2091,6 +2127,7 @@ export type GymUncheckedUpdateWithoutStaffPayrollInput = {
   qrCodes?: Prisma.GymQRCodeUncheckedUpdateManyWithoutGymNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutGymNestedInput
   MemberInvite?: Prisma.MemberInviteUncheckedUpdateManyWithoutGymNestedInput
+  QueriedMember?: Prisma.QueriedMemberUncheckedUpdateManyWithoutGymNestedInput
   migrationRequests?: Prisma.MigrationRequestUncheckedUpdateManyWithoutGymNestedInput
   Notification?: Prisma.NotificationUncheckedUpdateManyWithoutGymNestedInput
   Payment?: Prisma.PaymentUncheckedUpdateManyWithoutGymNestedInput
@@ -2136,6 +2173,7 @@ export type GymCreateWithoutStaffPaymentRecordInput = {
   qrCodes?: Prisma.GymQRCodeCreateNestedManyWithoutGymInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutGymInput
   MemberInvite?: Prisma.MemberInviteCreateNestedManyWithoutGymInput
+  QueriedMember?: Prisma.QueriedMemberCreateNestedManyWithoutGymInput
   migrationRequests?: Prisma.MigrationRequestCreateNestedManyWithoutGymInput
   Notification?: Prisma.NotificationCreateNestedManyWithoutGymInput
   Payment?: Prisma.PaymentCreateNestedManyWithoutGymInput
@@ -2181,6 +2219,7 @@ export type GymUncheckedCreateWithoutStaffPaymentRecordInput = {
   qrCodes?: Prisma.GymQRCodeUncheckedCreateNestedManyWithoutGymInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutGymInput
   MemberInvite?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutGymInput
+  QueriedMember?: Prisma.QueriedMemberUncheckedCreateNestedManyWithoutGymInput
   migrationRequests?: Prisma.MigrationRequestUncheckedCreateNestedManyWithoutGymInput
   Notification?: Prisma.NotificationUncheckedCreateNestedManyWithoutGymInput
   Payment?: Prisma.PaymentUncheckedCreateNestedManyWithoutGymInput
@@ -2242,6 +2281,7 @@ export type GymUpdateWithoutStaffPaymentRecordInput = {
   qrCodes?: Prisma.GymQRCodeUpdateManyWithoutGymNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutGymNestedInput
   MemberInvite?: Prisma.MemberInviteUpdateManyWithoutGymNestedInput
+  QueriedMember?: Prisma.QueriedMemberUpdateManyWithoutGymNestedInput
   migrationRequests?: Prisma.MigrationRequestUpdateManyWithoutGymNestedInput
   Notification?: Prisma.NotificationUpdateManyWithoutGymNestedInput
   Payment?: Prisma.PaymentUpdateManyWithoutGymNestedInput
@@ -2287,6 +2327,7 @@ export type GymUncheckedUpdateWithoutStaffPaymentRecordInput = {
   qrCodes?: Prisma.GymQRCodeUncheckedUpdateManyWithoutGymNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutGymNestedInput
   MemberInvite?: Prisma.MemberInviteUncheckedUpdateManyWithoutGymNestedInput
+  QueriedMember?: Prisma.QueriedMemberUncheckedUpdateManyWithoutGymNestedInput
   migrationRequests?: Prisma.MigrationRequestUncheckedUpdateManyWithoutGymNestedInput
   Notification?: Prisma.NotificationUncheckedUpdateManyWithoutGymNestedInput
   Payment?: Prisma.PaymentUncheckedUpdateManyWithoutGymNestedInput
@@ -2332,6 +2373,7 @@ export type GymCreateWithoutStaffRoleDefinitionsInput = {
   qrCodes?: Prisma.GymQRCodeCreateNestedManyWithoutGymInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutGymInput
   MemberInvite?: Prisma.MemberInviteCreateNestedManyWithoutGymInput
+  QueriedMember?: Prisma.QueriedMemberCreateNestedManyWithoutGymInput
   migrationRequests?: Prisma.MigrationRequestCreateNestedManyWithoutGymInput
   Notification?: Prisma.NotificationCreateNestedManyWithoutGymInput
   Payment?: Prisma.PaymentCreateNestedManyWithoutGymInput
@@ -2377,6 +2419,7 @@ export type GymUncheckedCreateWithoutStaffRoleDefinitionsInput = {
   qrCodes?: Prisma.GymQRCodeUncheckedCreateNestedManyWithoutGymInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutGymInput
   MemberInvite?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutGymInput
+  QueriedMember?: Prisma.QueriedMemberUncheckedCreateNestedManyWithoutGymInput
   migrationRequests?: Prisma.MigrationRequestUncheckedCreateNestedManyWithoutGymInput
   Notification?: Prisma.NotificationUncheckedCreateNestedManyWithoutGymInput
   Payment?: Prisma.PaymentUncheckedCreateNestedManyWithoutGymInput
@@ -2438,6 +2481,7 @@ export type GymUpdateWithoutStaffRoleDefinitionsInput = {
   qrCodes?: Prisma.GymQRCodeUpdateManyWithoutGymNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutGymNestedInput
   MemberInvite?: Prisma.MemberInviteUpdateManyWithoutGymNestedInput
+  QueriedMember?: Prisma.QueriedMemberUpdateManyWithoutGymNestedInput
   migrationRequests?: Prisma.MigrationRequestUpdateManyWithoutGymNestedInput
   Notification?: Prisma.NotificationUpdateManyWithoutGymNestedInput
   Payment?: Prisma.PaymentUpdateManyWithoutGymNestedInput
@@ -2483,6 +2527,7 @@ export type GymUncheckedUpdateWithoutStaffRoleDefinitionsInput = {
   qrCodes?: Prisma.GymQRCodeUncheckedUpdateManyWithoutGymNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutGymNestedInput
   MemberInvite?: Prisma.MemberInviteUncheckedUpdateManyWithoutGymNestedInput
+  QueriedMember?: Prisma.QueriedMemberUncheckedUpdateManyWithoutGymNestedInput
   migrationRequests?: Prisma.MigrationRequestUncheckedUpdateManyWithoutGymNestedInput
   Notification?: Prisma.NotificationUncheckedUpdateManyWithoutGymNestedInput
   Payment?: Prisma.PaymentUncheckedUpdateManyWithoutGymNestedInput
@@ -2528,6 +2573,7 @@ export type GymCreateWithoutNotificationInput = {
   qrCodes?: Prisma.GymQRCodeCreateNestedManyWithoutGymInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutGymInput
   MemberInvite?: Prisma.MemberInviteCreateNestedManyWithoutGymInput
+  QueriedMember?: Prisma.QueriedMemberCreateNestedManyWithoutGymInput
   migrationRequests?: Prisma.MigrationRequestCreateNestedManyWithoutGymInput
   Payment?: Prisma.PaymentCreateNestedManyWithoutGymInput
   PaymentMethodConfig?: Prisma.PaymentMethodConfigCreateNestedManyWithoutGymInput
@@ -2573,6 +2619,7 @@ export type GymUncheckedCreateWithoutNotificationInput = {
   qrCodes?: Prisma.GymQRCodeUncheckedCreateNestedManyWithoutGymInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutGymInput
   MemberInvite?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutGymInput
+  QueriedMember?: Prisma.QueriedMemberUncheckedCreateNestedManyWithoutGymInput
   migrationRequests?: Prisma.MigrationRequestUncheckedCreateNestedManyWithoutGymInput
   Payment?: Prisma.PaymentUncheckedCreateNestedManyWithoutGymInput
   PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedCreateNestedManyWithoutGymInput
@@ -2634,6 +2681,7 @@ export type GymUpdateWithoutNotificationInput = {
   qrCodes?: Prisma.GymQRCodeUpdateManyWithoutGymNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutGymNestedInput
   MemberInvite?: Prisma.MemberInviteUpdateManyWithoutGymNestedInput
+  QueriedMember?: Prisma.QueriedMemberUpdateManyWithoutGymNestedInput
   migrationRequests?: Prisma.MigrationRequestUpdateManyWithoutGymNestedInput
   Payment?: Prisma.PaymentUpdateManyWithoutGymNestedInput
   PaymentMethodConfig?: Prisma.PaymentMethodConfigUpdateManyWithoutGymNestedInput
@@ -2679,6 +2727,7 @@ export type GymUncheckedUpdateWithoutNotificationInput = {
   qrCodes?: Prisma.GymQRCodeUncheckedUpdateManyWithoutGymNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutGymNestedInput
   MemberInvite?: Prisma.MemberInviteUncheckedUpdateManyWithoutGymNestedInput
+  QueriedMember?: Prisma.QueriedMemberUncheckedUpdateManyWithoutGymNestedInput
   migrationRequests?: Prisma.MigrationRequestUncheckedUpdateManyWithoutGymNestedInput
   Payment?: Prisma.PaymentUncheckedUpdateManyWithoutGymNestedInput
   PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedUpdateManyWithoutGymNestedInput
@@ -2723,6 +2772,7 @@ export type GymCreateWithoutImagesInput = {
   qrCodes?: Prisma.GymQRCodeCreateNestedManyWithoutGymInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutGymInput
   MemberInvite?: Prisma.MemberInviteCreateNestedManyWithoutGymInput
+  QueriedMember?: Prisma.QueriedMemberCreateNestedManyWithoutGymInput
   migrationRequests?: Prisma.MigrationRequestCreateNestedManyWithoutGymInput
   Notification?: Prisma.NotificationCreateNestedManyWithoutGymInput
   Payment?: Prisma.PaymentCreateNestedManyWithoutGymInput
@@ -2768,6 +2818,7 @@ export type GymUncheckedCreateWithoutImagesInput = {
   qrCodes?: Prisma.GymQRCodeUncheckedCreateNestedManyWithoutGymInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutGymInput
   MemberInvite?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutGymInput
+  QueriedMember?: Prisma.QueriedMemberUncheckedCreateNestedManyWithoutGymInput
   migrationRequests?: Prisma.MigrationRequestUncheckedCreateNestedManyWithoutGymInput
   Notification?: Prisma.NotificationUncheckedCreateNestedManyWithoutGymInput
   Payment?: Prisma.PaymentUncheckedCreateNestedManyWithoutGymInput
@@ -2829,6 +2880,7 @@ export type GymUpdateWithoutImagesInput = {
   qrCodes?: Prisma.GymQRCodeUpdateManyWithoutGymNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutGymNestedInput
   MemberInvite?: Prisma.MemberInviteUpdateManyWithoutGymNestedInput
+  QueriedMember?: Prisma.QueriedMemberUpdateManyWithoutGymNestedInput
   migrationRequests?: Prisma.MigrationRequestUpdateManyWithoutGymNestedInput
   Notification?: Prisma.NotificationUpdateManyWithoutGymNestedInput
   Payment?: Prisma.PaymentUpdateManyWithoutGymNestedInput
@@ -2874,6 +2926,7 @@ export type GymUncheckedUpdateWithoutImagesInput = {
   qrCodes?: Prisma.GymQRCodeUncheckedUpdateManyWithoutGymNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutGymNestedInput
   MemberInvite?: Prisma.MemberInviteUncheckedUpdateManyWithoutGymNestedInput
+  QueriedMember?: Prisma.QueriedMemberUncheckedUpdateManyWithoutGymNestedInput
   migrationRequests?: Prisma.MigrationRequestUncheckedUpdateManyWithoutGymNestedInput
   Notification?: Prisma.NotificationUncheckedUpdateManyWithoutGymNestedInput
   Payment?: Prisma.PaymentUncheckedUpdateManyWithoutGymNestedInput
@@ -2919,6 +2972,7 @@ export type GymCreateWithoutQrCodesInput = {
   GymPlan?: Prisma.GymPlanCreateNestedManyWithoutGymInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutGymInput
   MemberInvite?: Prisma.MemberInviteCreateNestedManyWithoutGymInput
+  QueriedMember?: Prisma.QueriedMemberCreateNestedManyWithoutGymInput
   migrationRequests?: Prisma.MigrationRequestCreateNestedManyWithoutGymInput
   Notification?: Prisma.NotificationCreateNestedManyWithoutGymInput
   Payment?: Prisma.PaymentCreateNestedManyWithoutGymInput
@@ -2964,6 +3018,7 @@ export type GymUncheckedCreateWithoutQrCodesInput = {
   GymPlan?: Prisma.GymPlanUncheckedCreateNestedManyWithoutGymInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutGymInput
   MemberInvite?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutGymInput
+  QueriedMember?: Prisma.QueriedMemberUncheckedCreateNestedManyWithoutGymInput
   migrationRequests?: Prisma.MigrationRequestUncheckedCreateNestedManyWithoutGymInput
   Notification?: Prisma.NotificationUncheckedCreateNestedManyWithoutGymInput
   Payment?: Prisma.PaymentUncheckedCreateNestedManyWithoutGymInput
@@ -3025,6 +3080,7 @@ export type GymUpdateWithoutQrCodesInput = {
   GymPlan?: Prisma.GymPlanUpdateManyWithoutGymNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutGymNestedInput
   MemberInvite?: Prisma.MemberInviteUpdateManyWithoutGymNestedInput
+  QueriedMember?: Prisma.QueriedMemberUpdateManyWithoutGymNestedInput
   migrationRequests?: Prisma.MigrationRequestUpdateManyWithoutGymNestedInput
   Notification?: Prisma.NotificationUpdateManyWithoutGymNestedInput
   Payment?: Prisma.PaymentUpdateManyWithoutGymNestedInput
@@ -3070,6 +3126,7 @@ export type GymUncheckedUpdateWithoutQrCodesInput = {
   GymPlan?: Prisma.GymPlanUncheckedUpdateManyWithoutGymNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutGymNestedInput
   MemberInvite?: Prisma.MemberInviteUncheckedUpdateManyWithoutGymNestedInput
+  QueriedMember?: Prisma.QueriedMemberUncheckedUpdateManyWithoutGymNestedInput
   migrationRequests?: Prisma.MigrationRequestUncheckedUpdateManyWithoutGymNestedInput
   Notification?: Prisma.NotificationUncheckedUpdateManyWithoutGymNestedInput
   Payment?: Prisma.PaymentUncheckedUpdateManyWithoutGymNestedInput
@@ -3115,6 +3172,7 @@ export type GymCreateWithoutGymPlanInput = {
   qrCodes?: Prisma.GymQRCodeCreateNestedManyWithoutGymInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutGymInput
   MemberInvite?: Prisma.MemberInviteCreateNestedManyWithoutGymInput
+  QueriedMember?: Prisma.QueriedMemberCreateNestedManyWithoutGymInput
   migrationRequests?: Prisma.MigrationRequestCreateNestedManyWithoutGymInput
   Notification?: Prisma.NotificationCreateNestedManyWithoutGymInput
   Payment?: Prisma.PaymentCreateNestedManyWithoutGymInput
@@ -3160,6 +3218,7 @@ export type GymUncheckedCreateWithoutGymPlanInput = {
   qrCodes?: Prisma.GymQRCodeUncheckedCreateNestedManyWithoutGymInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutGymInput
   MemberInvite?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutGymInput
+  QueriedMember?: Prisma.QueriedMemberUncheckedCreateNestedManyWithoutGymInput
   migrationRequests?: Prisma.MigrationRequestUncheckedCreateNestedManyWithoutGymInput
   Notification?: Prisma.NotificationUncheckedCreateNestedManyWithoutGymInput
   Payment?: Prisma.PaymentUncheckedCreateNestedManyWithoutGymInput
@@ -3221,6 +3280,7 @@ export type GymUpdateWithoutGymPlanInput = {
   qrCodes?: Prisma.GymQRCodeUpdateManyWithoutGymNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutGymNestedInput
   MemberInvite?: Prisma.MemberInviteUpdateManyWithoutGymNestedInput
+  QueriedMember?: Prisma.QueriedMemberUpdateManyWithoutGymNestedInput
   migrationRequests?: Prisma.MigrationRequestUpdateManyWithoutGymNestedInput
   Notification?: Prisma.NotificationUpdateManyWithoutGymNestedInput
   Payment?: Prisma.PaymentUpdateManyWithoutGymNestedInput
@@ -3266,6 +3326,7 @@ export type GymUncheckedUpdateWithoutGymPlanInput = {
   qrCodes?: Prisma.GymQRCodeUncheckedUpdateManyWithoutGymNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutGymNestedInput
   MemberInvite?: Prisma.MemberInviteUncheckedUpdateManyWithoutGymNestedInput
+  QueriedMember?: Prisma.QueriedMemberUncheckedUpdateManyWithoutGymNestedInput
   migrationRequests?: Prisma.MigrationRequestUncheckedUpdateManyWithoutGymNestedInput
   Notification?: Prisma.NotificationUncheckedUpdateManyWithoutGymNestedInput
   Payment?: Prisma.PaymentUncheckedUpdateManyWithoutGymNestedInput
@@ -3312,6 +3373,7 @@ export type GymCreateWithoutPaymentInput = {
   qrCodes?: Prisma.GymQRCodeCreateNestedManyWithoutGymInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutGymInput
   MemberInvite?: Prisma.MemberInviteCreateNestedManyWithoutGymInput
+  QueriedMember?: Prisma.QueriedMemberCreateNestedManyWithoutGymInput
   migrationRequests?: Prisma.MigrationRequestCreateNestedManyWithoutGymInput
   Notification?: Prisma.NotificationCreateNestedManyWithoutGymInput
   PaymentMethodConfig?: Prisma.PaymentMethodConfigCreateNestedManyWithoutGymInput
@@ -3357,6 +3419,7 @@ export type GymUncheckedCreateWithoutPaymentInput = {
   qrCodes?: Prisma.GymQRCodeUncheckedCreateNestedManyWithoutGymInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutGymInput
   MemberInvite?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutGymInput
+  QueriedMember?: Prisma.QueriedMemberUncheckedCreateNestedManyWithoutGymInput
   migrationRequests?: Prisma.MigrationRequestUncheckedCreateNestedManyWithoutGymInput
   Notification?: Prisma.NotificationUncheckedCreateNestedManyWithoutGymInput
   PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedCreateNestedManyWithoutGymInput
@@ -3418,6 +3481,7 @@ export type GymUpdateWithoutPaymentInput = {
   qrCodes?: Prisma.GymQRCodeUpdateManyWithoutGymNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutGymNestedInput
   MemberInvite?: Prisma.MemberInviteUpdateManyWithoutGymNestedInput
+  QueriedMember?: Prisma.QueriedMemberUpdateManyWithoutGymNestedInput
   migrationRequests?: Prisma.MigrationRequestUpdateManyWithoutGymNestedInput
   Notification?: Prisma.NotificationUpdateManyWithoutGymNestedInput
   PaymentMethodConfig?: Prisma.PaymentMethodConfigUpdateManyWithoutGymNestedInput
@@ -3463,6 +3527,7 @@ export type GymUncheckedUpdateWithoutPaymentInput = {
   qrCodes?: Prisma.GymQRCodeUncheckedUpdateManyWithoutGymNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutGymNestedInput
   MemberInvite?: Prisma.MemberInviteUncheckedUpdateManyWithoutGymNestedInput
+  QueriedMember?: Prisma.QueriedMemberUncheckedUpdateManyWithoutGymNestedInput
   migrationRequests?: Prisma.MigrationRequestUncheckedUpdateManyWithoutGymNestedInput
   Notification?: Prisma.NotificationUncheckedUpdateManyWithoutGymNestedInput
   PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedUpdateManyWithoutGymNestedInput
@@ -3507,6 +3572,7 @@ export type GymCreateWithoutInvoicesInput = {
   GymPlan?: Prisma.GymPlanCreateNestedManyWithoutGymInput
   qrCodes?: Prisma.GymQRCodeCreateNestedManyWithoutGymInput
   MemberInvite?: Prisma.MemberInviteCreateNestedManyWithoutGymInput
+  QueriedMember?: Prisma.QueriedMemberCreateNestedManyWithoutGymInput
   migrationRequests?: Prisma.MigrationRequestCreateNestedManyWithoutGymInput
   Notification?: Prisma.NotificationCreateNestedManyWithoutGymInput
   Payment?: Prisma.PaymentCreateNestedManyWithoutGymInput
@@ -3552,6 +3618,7 @@ export type GymUncheckedCreateWithoutInvoicesInput = {
   GymPlan?: Prisma.GymPlanUncheckedCreateNestedManyWithoutGymInput
   qrCodes?: Prisma.GymQRCodeUncheckedCreateNestedManyWithoutGymInput
   MemberInvite?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutGymInput
+  QueriedMember?: Prisma.QueriedMemberUncheckedCreateNestedManyWithoutGymInput
   migrationRequests?: Prisma.MigrationRequestUncheckedCreateNestedManyWithoutGymInput
   Notification?: Prisma.NotificationUncheckedCreateNestedManyWithoutGymInput
   Payment?: Prisma.PaymentUncheckedCreateNestedManyWithoutGymInput
@@ -3613,6 +3680,7 @@ export type GymUpdateWithoutInvoicesInput = {
   GymPlan?: Prisma.GymPlanUpdateManyWithoutGymNestedInput
   qrCodes?: Prisma.GymQRCodeUpdateManyWithoutGymNestedInput
   MemberInvite?: Prisma.MemberInviteUpdateManyWithoutGymNestedInput
+  QueriedMember?: Prisma.QueriedMemberUpdateManyWithoutGymNestedInput
   migrationRequests?: Prisma.MigrationRequestUpdateManyWithoutGymNestedInput
   Notification?: Prisma.NotificationUpdateManyWithoutGymNestedInput
   Payment?: Prisma.PaymentUpdateManyWithoutGymNestedInput
@@ -3658,6 +3726,7 @@ export type GymUncheckedUpdateWithoutInvoicesInput = {
   GymPlan?: Prisma.GymPlanUncheckedUpdateManyWithoutGymNestedInput
   qrCodes?: Prisma.GymQRCodeUncheckedUpdateManyWithoutGymNestedInput
   MemberInvite?: Prisma.MemberInviteUncheckedUpdateManyWithoutGymNestedInput
+  QueriedMember?: Prisma.QueriedMemberUncheckedUpdateManyWithoutGymNestedInput
   migrationRequests?: Prisma.MigrationRequestUncheckedUpdateManyWithoutGymNestedInput
   Notification?: Prisma.NotificationUncheckedUpdateManyWithoutGymNestedInput
   Payment?: Prisma.PaymentUncheckedUpdateManyWithoutGymNestedInput
@@ -3703,6 +3772,7 @@ export type GymCreateWithoutMemberInviteInput = {
   GymPlan?: Prisma.GymPlanCreateNestedManyWithoutGymInput
   qrCodes?: Prisma.GymQRCodeCreateNestedManyWithoutGymInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutGymInput
+  QueriedMember?: Prisma.QueriedMemberCreateNestedManyWithoutGymInput
   migrationRequests?: Prisma.MigrationRequestCreateNestedManyWithoutGymInput
   Notification?: Prisma.NotificationCreateNestedManyWithoutGymInput
   Payment?: Prisma.PaymentCreateNestedManyWithoutGymInput
@@ -3748,6 +3818,7 @@ export type GymUncheckedCreateWithoutMemberInviteInput = {
   GymPlan?: Prisma.GymPlanUncheckedCreateNestedManyWithoutGymInput
   qrCodes?: Prisma.GymQRCodeUncheckedCreateNestedManyWithoutGymInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutGymInput
+  QueriedMember?: Prisma.QueriedMemberUncheckedCreateNestedManyWithoutGymInput
   migrationRequests?: Prisma.MigrationRequestUncheckedCreateNestedManyWithoutGymInput
   Notification?: Prisma.NotificationUncheckedCreateNestedManyWithoutGymInput
   Payment?: Prisma.PaymentUncheckedCreateNestedManyWithoutGymInput
@@ -3809,6 +3880,7 @@ export type GymUpdateWithoutMemberInviteInput = {
   GymPlan?: Prisma.GymPlanUpdateManyWithoutGymNestedInput
   qrCodes?: Prisma.GymQRCodeUpdateManyWithoutGymNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutGymNestedInput
+  QueriedMember?: Prisma.QueriedMemberUpdateManyWithoutGymNestedInput
   migrationRequests?: Prisma.MigrationRequestUpdateManyWithoutGymNestedInput
   Notification?: Prisma.NotificationUpdateManyWithoutGymNestedInput
   Payment?: Prisma.PaymentUpdateManyWithoutGymNestedInput
@@ -3854,6 +3926,207 @@ export type GymUncheckedUpdateWithoutMemberInviteInput = {
   GymPlan?: Prisma.GymPlanUncheckedUpdateManyWithoutGymNestedInput
   qrCodes?: Prisma.GymQRCodeUncheckedUpdateManyWithoutGymNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutGymNestedInput
+  QueriedMember?: Prisma.QueriedMemberUncheckedUpdateManyWithoutGymNestedInput
+  migrationRequests?: Prisma.MigrationRequestUncheckedUpdateManyWithoutGymNestedInput
+  Notification?: Prisma.NotificationUncheckedUpdateManyWithoutGymNestedInput
+  Payment?: Prisma.PaymentUncheckedUpdateManyWithoutGymNestedInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedUpdateManyWithoutGymNestedInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutGymNestedInput
+  StaffAttendance?: Prisma.StaffAttendanceUncheckedUpdateManyWithoutGymNestedInput
+  StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutGymNestedInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordUncheckedUpdateManyWithoutGymNestedInput
+  StaffPayroll?: Prisma.StaffPayrollUncheckedUpdateManyWithoutGymNestedInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedUpdateManyWithoutGymNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutGymNestedInput
+  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutGymNestedInput
+  admins?: Prisma.AdminProfileUncheckedUpdateManyWithoutManagedGymsNestedInput
+}
+
+export type GymCreateWithoutQueriedMemberInput = {
+  id?: string
+  slug: string
+  name: string
+  address: string
+  phone?: string | null
+  email?: string | null
+  website?: string | null
+  latitude?: number | null
+  longitude?: number | null
+  timezone: string
+  description?: string | null
+  logoUrl?: string | null
+  coverImageUrl?: string | null
+  workingHours?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  amenitiesJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  status?: $Enums.GymStatus
+  deletedAt?: Date | string | null
+  deletedByAdminId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  biometricSecret?: string | null
+  Attendance?: Prisma.AttendanceCreateNestedManyWithoutGymInput
+  classCategories?: Prisma.ClassCategoryCreateNestedManyWithoutGymInput
+  creator: Prisma.AdminProfileCreateNestedOneWithoutCreatedGymsInput
+  classes?: Prisma.GymClassCreateNestedManyWithoutGymInput
+  images?: Prisma.GymImageCreateNestedManyWithoutGymInput
+  GymPlan?: Prisma.GymPlanCreateNestedManyWithoutGymInput
+  qrCodes?: Prisma.GymQRCodeCreateNestedManyWithoutGymInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutGymInput
+  MemberInvite?: Prisma.MemberInviteCreateNestedManyWithoutGymInput
+  migrationRequests?: Prisma.MigrationRequestCreateNestedManyWithoutGymInput
+  Notification?: Prisma.NotificationCreateNestedManyWithoutGymInput
+  Payment?: Prisma.PaymentCreateNestedManyWithoutGymInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigCreateNestedManyWithoutGymInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogCreateNestedManyWithoutGymInput
+  StaffAttendance?: Prisma.StaffAttendanceCreateNestedManyWithoutGymInput
+  StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutGymInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordCreateNestedManyWithoutGymInput
+  StaffPayroll?: Prisma.StaffPayrollCreateNestedManyWithoutGymInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionCreateNestedManyWithoutGymInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutGymInput
+  userRoles?: Prisma.UserRoleCreateNestedManyWithoutGymInput
+  admins?: Prisma.AdminProfileCreateNestedManyWithoutManagedGymsInput
+}
+
+export type GymUncheckedCreateWithoutQueriedMemberInput = {
+  id?: string
+  slug: string
+  name: string
+  address: string
+  phone?: string | null
+  email?: string | null
+  website?: string | null
+  latitude?: number | null
+  longitude?: number | null
+  timezone: string
+  description?: string | null
+  logoUrl?: string | null
+  coverImageUrl?: string | null
+  workingHours?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  amenitiesJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  status?: $Enums.GymStatus
+  deletedAt?: Date | string | null
+  deletedByAdminId?: string | null
+  creatorId: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  biometricSecret?: string | null
+  Attendance?: Prisma.AttendanceUncheckedCreateNestedManyWithoutGymInput
+  classCategories?: Prisma.ClassCategoryUncheckedCreateNestedManyWithoutGymInput
+  classes?: Prisma.GymClassUncheckedCreateNestedManyWithoutGymInput
+  images?: Prisma.GymImageUncheckedCreateNestedManyWithoutGymInput
+  GymPlan?: Prisma.GymPlanUncheckedCreateNestedManyWithoutGymInput
+  qrCodes?: Prisma.GymQRCodeUncheckedCreateNestedManyWithoutGymInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutGymInput
+  MemberInvite?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutGymInput
+  migrationRequests?: Prisma.MigrationRequestUncheckedCreateNestedManyWithoutGymInput
+  Notification?: Prisma.NotificationUncheckedCreateNestedManyWithoutGymInput
+  Payment?: Prisma.PaymentUncheckedCreateNestedManyWithoutGymInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedCreateNestedManyWithoutGymInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutGymInput
+  StaffAttendance?: Prisma.StaffAttendanceUncheckedCreateNestedManyWithoutGymInput
+  StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutGymInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordUncheckedCreateNestedManyWithoutGymInput
+  StaffPayroll?: Prisma.StaffPayrollUncheckedCreateNestedManyWithoutGymInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUncheckedCreateNestedManyWithoutGymInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutGymInput
+  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutGymInput
+  admins?: Prisma.AdminProfileUncheckedCreateNestedManyWithoutManagedGymsInput
+}
+
+export type GymCreateOrConnectWithoutQueriedMemberInput = {
+  where: Prisma.GymWhereUniqueInput
+  create: Prisma.XOR<Prisma.GymCreateWithoutQueriedMemberInput, Prisma.GymUncheckedCreateWithoutQueriedMemberInput>
+}
+
+export type GymUpsertWithoutQueriedMemberInput = {
+  update: Prisma.XOR<Prisma.GymUpdateWithoutQueriedMemberInput, Prisma.GymUncheckedUpdateWithoutQueriedMemberInput>
+  create: Prisma.XOR<Prisma.GymCreateWithoutQueriedMemberInput, Prisma.GymUncheckedCreateWithoutQueriedMemberInput>
+  where?: Prisma.GymWhereInput
+}
+
+export type GymUpdateToOneWithWhereWithoutQueriedMemberInput = {
+  where?: Prisma.GymWhereInput
+  data: Prisma.XOR<Prisma.GymUpdateWithoutQueriedMemberInput, Prisma.GymUncheckedUpdateWithoutQueriedMemberInput>
+}
+
+export type GymUpdateWithoutQueriedMemberInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  address?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  latitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  longitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workingHours?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  amenitiesJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  status?: Prisma.EnumGymStatusFieldUpdateOperationsInput | $Enums.GymStatus
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  biometricSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  Attendance?: Prisma.AttendanceUpdateManyWithoutGymNestedInput
+  classCategories?: Prisma.ClassCategoryUpdateManyWithoutGymNestedInput
+  creator?: Prisma.AdminProfileUpdateOneRequiredWithoutCreatedGymsNestedInput
+  classes?: Prisma.GymClassUpdateManyWithoutGymNestedInput
+  images?: Prisma.GymImageUpdateManyWithoutGymNestedInput
+  GymPlan?: Prisma.GymPlanUpdateManyWithoutGymNestedInput
+  qrCodes?: Prisma.GymQRCodeUpdateManyWithoutGymNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutGymNestedInput
+  MemberInvite?: Prisma.MemberInviteUpdateManyWithoutGymNestedInput
+  migrationRequests?: Prisma.MigrationRequestUpdateManyWithoutGymNestedInput
+  Notification?: Prisma.NotificationUpdateManyWithoutGymNestedInput
+  Payment?: Prisma.PaymentUpdateManyWithoutGymNestedInput
+  PaymentMethodConfig?: Prisma.PaymentMethodConfigUpdateManyWithoutGymNestedInput
+  SecurityAuditLog?: Prisma.SecurityAuditLogUpdateManyWithoutGymNestedInput
+  StaffAttendance?: Prisma.StaffAttendanceUpdateManyWithoutGymNestedInput
+  StaffInvite?: Prisma.StaffInviteUpdateManyWithoutGymNestedInput
+  StaffPaymentRecord?: Prisma.StaffPaymentRecordUpdateManyWithoutGymNestedInput
+  StaffPayroll?: Prisma.StaffPayrollUpdateManyWithoutGymNestedInput
+  staffRoleDefinitions?: Prisma.StaffRoleDefinitionUpdateManyWithoutGymNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutGymNestedInput
+  userRoles?: Prisma.UserRoleUpdateManyWithoutGymNestedInput
+  admins?: Prisma.AdminProfileUpdateManyWithoutManagedGymsNestedInput
+}
+
+export type GymUncheckedUpdateWithoutQueriedMemberInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  address?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  latitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  longitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workingHours?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  amenitiesJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  status?: Prisma.EnumGymStatusFieldUpdateOperationsInput | $Enums.GymStatus
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  creatorId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  biometricSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  Attendance?: Prisma.AttendanceUncheckedUpdateManyWithoutGymNestedInput
+  classCategories?: Prisma.ClassCategoryUncheckedUpdateManyWithoutGymNestedInput
+  classes?: Prisma.GymClassUncheckedUpdateManyWithoutGymNestedInput
+  images?: Prisma.GymImageUncheckedUpdateManyWithoutGymNestedInput
+  GymPlan?: Prisma.GymPlanUncheckedUpdateManyWithoutGymNestedInput
+  qrCodes?: Prisma.GymQRCodeUncheckedUpdateManyWithoutGymNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutGymNestedInput
+  MemberInvite?: Prisma.MemberInviteUncheckedUpdateManyWithoutGymNestedInput
   migrationRequests?: Prisma.MigrationRequestUncheckedUpdateManyWithoutGymNestedInput
   Notification?: Prisma.NotificationUncheckedUpdateManyWithoutGymNestedInput
   Payment?: Prisma.PaymentUncheckedUpdateManyWithoutGymNestedInput
@@ -3900,6 +4173,7 @@ export type GymCreateWithoutStaffInviteInput = {
   qrCodes?: Prisma.GymQRCodeCreateNestedManyWithoutGymInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutGymInput
   MemberInvite?: Prisma.MemberInviteCreateNestedManyWithoutGymInput
+  QueriedMember?: Prisma.QueriedMemberCreateNestedManyWithoutGymInput
   migrationRequests?: Prisma.MigrationRequestCreateNestedManyWithoutGymInput
   Notification?: Prisma.NotificationCreateNestedManyWithoutGymInput
   Payment?: Prisma.PaymentCreateNestedManyWithoutGymInput
@@ -3945,6 +4219,7 @@ export type GymUncheckedCreateWithoutStaffInviteInput = {
   qrCodes?: Prisma.GymQRCodeUncheckedCreateNestedManyWithoutGymInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutGymInput
   MemberInvite?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutGymInput
+  QueriedMember?: Prisma.QueriedMemberUncheckedCreateNestedManyWithoutGymInput
   migrationRequests?: Prisma.MigrationRequestUncheckedCreateNestedManyWithoutGymInput
   Notification?: Prisma.NotificationUncheckedCreateNestedManyWithoutGymInput
   Payment?: Prisma.PaymentUncheckedCreateNestedManyWithoutGymInput
@@ -4006,6 +4281,7 @@ export type GymUpdateWithoutStaffInviteInput = {
   qrCodes?: Prisma.GymQRCodeUpdateManyWithoutGymNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutGymNestedInput
   MemberInvite?: Prisma.MemberInviteUpdateManyWithoutGymNestedInput
+  QueriedMember?: Prisma.QueriedMemberUpdateManyWithoutGymNestedInput
   migrationRequests?: Prisma.MigrationRequestUpdateManyWithoutGymNestedInput
   Notification?: Prisma.NotificationUpdateManyWithoutGymNestedInput
   Payment?: Prisma.PaymentUpdateManyWithoutGymNestedInput
@@ -4051,6 +4327,7 @@ export type GymUncheckedUpdateWithoutStaffInviteInput = {
   qrCodes?: Prisma.GymQRCodeUncheckedUpdateManyWithoutGymNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutGymNestedInput
   MemberInvite?: Prisma.MemberInviteUncheckedUpdateManyWithoutGymNestedInput
+  QueriedMember?: Prisma.QueriedMemberUncheckedUpdateManyWithoutGymNestedInput
   migrationRequests?: Prisma.MigrationRequestUncheckedUpdateManyWithoutGymNestedInput
   Notification?: Prisma.NotificationUncheckedUpdateManyWithoutGymNestedInput
   Payment?: Prisma.PaymentUncheckedUpdateManyWithoutGymNestedInput
@@ -4096,6 +4373,7 @@ export type GymCreateWithoutSecurityAuditLogInput = {
   qrCodes?: Prisma.GymQRCodeCreateNestedManyWithoutGymInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutGymInput
   MemberInvite?: Prisma.MemberInviteCreateNestedManyWithoutGymInput
+  QueriedMember?: Prisma.QueriedMemberCreateNestedManyWithoutGymInput
   migrationRequests?: Prisma.MigrationRequestCreateNestedManyWithoutGymInput
   Notification?: Prisma.NotificationCreateNestedManyWithoutGymInput
   Payment?: Prisma.PaymentCreateNestedManyWithoutGymInput
@@ -4141,6 +4419,7 @@ export type GymUncheckedCreateWithoutSecurityAuditLogInput = {
   qrCodes?: Prisma.GymQRCodeUncheckedCreateNestedManyWithoutGymInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutGymInput
   MemberInvite?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutGymInput
+  QueriedMember?: Prisma.QueriedMemberUncheckedCreateNestedManyWithoutGymInput
   migrationRequests?: Prisma.MigrationRequestUncheckedCreateNestedManyWithoutGymInput
   Notification?: Prisma.NotificationUncheckedCreateNestedManyWithoutGymInput
   Payment?: Prisma.PaymentUncheckedCreateNestedManyWithoutGymInput
@@ -4202,6 +4481,7 @@ export type GymUpdateWithoutSecurityAuditLogInput = {
   qrCodes?: Prisma.GymQRCodeUpdateManyWithoutGymNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutGymNestedInput
   MemberInvite?: Prisma.MemberInviteUpdateManyWithoutGymNestedInput
+  QueriedMember?: Prisma.QueriedMemberUpdateManyWithoutGymNestedInput
   migrationRequests?: Prisma.MigrationRequestUpdateManyWithoutGymNestedInput
   Notification?: Prisma.NotificationUpdateManyWithoutGymNestedInput
   Payment?: Prisma.PaymentUpdateManyWithoutGymNestedInput
@@ -4247,6 +4527,7 @@ export type GymUncheckedUpdateWithoutSecurityAuditLogInput = {
   qrCodes?: Prisma.GymQRCodeUncheckedUpdateManyWithoutGymNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutGymNestedInput
   MemberInvite?: Prisma.MemberInviteUncheckedUpdateManyWithoutGymNestedInput
+  QueriedMember?: Prisma.QueriedMemberUncheckedUpdateManyWithoutGymNestedInput
   migrationRequests?: Prisma.MigrationRequestUncheckedUpdateManyWithoutGymNestedInput
   Notification?: Prisma.NotificationUncheckedUpdateManyWithoutGymNestedInput
   Payment?: Prisma.PaymentUncheckedUpdateManyWithoutGymNestedInput
@@ -4292,6 +4573,7 @@ export type GymCreateWithoutPaymentMethodConfigInput = {
   qrCodes?: Prisma.GymQRCodeCreateNestedManyWithoutGymInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutGymInput
   MemberInvite?: Prisma.MemberInviteCreateNestedManyWithoutGymInput
+  QueriedMember?: Prisma.QueriedMemberCreateNestedManyWithoutGymInput
   migrationRequests?: Prisma.MigrationRequestCreateNestedManyWithoutGymInput
   Notification?: Prisma.NotificationCreateNestedManyWithoutGymInput
   Payment?: Prisma.PaymentCreateNestedManyWithoutGymInput
@@ -4337,6 +4619,7 @@ export type GymUncheckedCreateWithoutPaymentMethodConfigInput = {
   qrCodes?: Prisma.GymQRCodeUncheckedCreateNestedManyWithoutGymInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutGymInput
   MemberInvite?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutGymInput
+  QueriedMember?: Prisma.QueriedMemberUncheckedCreateNestedManyWithoutGymInput
   migrationRequests?: Prisma.MigrationRequestUncheckedCreateNestedManyWithoutGymInput
   Notification?: Prisma.NotificationUncheckedCreateNestedManyWithoutGymInput
   Payment?: Prisma.PaymentUncheckedCreateNestedManyWithoutGymInput
@@ -4398,6 +4681,7 @@ export type GymUpdateWithoutPaymentMethodConfigInput = {
   qrCodes?: Prisma.GymQRCodeUpdateManyWithoutGymNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutGymNestedInput
   MemberInvite?: Prisma.MemberInviteUpdateManyWithoutGymNestedInput
+  QueriedMember?: Prisma.QueriedMemberUpdateManyWithoutGymNestedInput
   migrationRequests?: Prisma.MigrationRequestUpdateManyWithoutGymNestedInput
   Notification?: Prisma.NotificationUpdateManyWithoutGymNestedInput
   Payment?: Prisma.PaymentUpdateManyWithoutGymNestedInput
@@ -4443,6 +4727,7 @@ export type GymUncheckedUpdateWithoutPaymentMethodConfigInput = {
   qrCodes?: Prisma.GymQRCodeUncheckedUpdateManyWithoutGymNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutGymNestedInput
   MemberInvite?: Prisma.MemberInviteUncheckedUpdateManyWithoutGymNestedInput
+  QueriedMember?: Prisma.QueriedMemberUncheckedUpdateManyWithoutGymNestedInput
   migrationRequests?: Prisma.MigrationRequestUncheckedUpdateManyWithoutGymNestedInput
   Notification?: Prisma.NotificationUncheckedUpdateManyWithoutGymNestedInput
   Payment?: Prisma.PaymentUncheckedUpdateManyWithoutGymNestedInput
@@ -4488,6 +4773,7 @@ export type GymCreateWithoutSupportTicketsInput = {
   qrCodes?: Prisma.GymQRCodeCreateNestedManyWithoutGymInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutGymInput
   MemberInvite?: Prisma.MemberInviteCreateNestedManyWithoutGymInput
+  QueriedMember?: Prisma.QueriedMemberCreateNestedManyWithoutGymInput
   migrationRequests?: Prisma.MigrationRequestCreateNestedManyWithoutGymInput
   Notification?: Prisma.NotificationCreateNestedManyWithoutGymInput
   Payment?: Prisma.PaymentCreateNestedManyWithoutGymInput
@@ -4533,6 +4819,7 @@ export type GymUncheckedCreateWithoutSupportTicketsInput = {
   qrCodes?: Prisma.GymQRCodeUncheckedCreateNestedManyWithoutGymInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutGymInput
   MemberInvite?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutGymInput
+  QueriedMember?: Prisma.QueriedMemberUncheckedCreateNestedManyWithoutGymInput
   migrationRequests?: Prisma.MigrationRequestUncheckedCreateNestedManyWithoutGymInput
   Notification?: Prisma.NotificationUncheckedCreateNestedManyWithoutGymInput
   Payment?: Prisma.PaymentUncheckedCreateNestedManyWithoutGymInput
@@ -4594,6 +4881,7 @@ export type GymUpdateWithoutSupportTicketsInput = {
   qrCodes?: Prisma.GymQRCodeUpdateManyWithoutGymNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutGymNestedInput
   MemberInvite?: Prisma.MemberInviteUpdateManyWithoutGymNestedInput
+  QueriedMember?: Prisma.QueriedMemberUpdateManyWithoutGymNestedInput
   migrationRequests?: Prisma.MigrationRequestUpdateManyWithoutGymNestedInput
   Notification?: Prisma.NotificationUpdateManyWithoutGymNestedInput
   Payment?: Prisma.PaymentUpdateManyWithoutGymNestedInput
@@ -4639,6 +4927,7 @@ export type GymUncheckedUpdateWithoutSupportTicketsInput = {
   qrCodes?: Prisma.GymQRCodeUncheckedUpdateManyWithoutGymNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutGymNestedInput
   MemberInvite?: Prisma.MemberInviteUncheckedUpdateManyWithoutGymNestedInput
+  QueriedMember?: Prisma.QueriedMemberUncheckedUpdateManyWithoutGymNestedInput
   migrationRequests?: Prisma.MigrationRequestUncheckedUpdateManyWithoutGymNestedInput
   Notification?: Prisma.NotificationUncheckedUpdateManyWithoutGymNestedInput
   Payment?: Prisma.PaymentUncheckedUpdateManyWithoutGymNestedInput
@@ -4683,6 +4972,7 @@ export type GymCreateWithoutClassCategoriesInput = {
   qrCodes?: Prisma.GymQRCodeCreateNestedManyWithoutGymInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutGymInput
   MemberInvite?: Prisma.MemberInviteCreateNestedManyWithoutGymInput
+  QueriedMember?: Prisma.QueriedMemberCreateNestedManyWithoutGymInput
   migrationRequests?: Prisma.MigrationRequestCreateNestedManyWithoutGymInput
   Notification?: Prisma.NotificationCreateNestedManyWithoutGymInput
   Payment?: Prisma.PaymentCreateNestedManyWithoutGymInput
@@ -4728,6 +5018,7 @@ export type GymUncheckedCreateWithoutClassCategoriesInput = {
   qrCodes?: Prisma.GymQRCodeUncheckedCreateNestedManyWithoutGymInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutGymInput
   MemberInvite?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutGymInput
+  QueriedMember?: Prisma.QueriedMemberUncheckedCreateNestedManyWithoutGymInput
   migrationRequests?: Prisma.MigrationRequestUncheckedCreateNestedManyWithoutGymInput
   Notification?: Prisma.NotificationUncheckedCreateNestedManyWithoutGymInput
   Payment?: Prisma.PaymentUncheckedCreateNestedManyWithoutGymInput
@@ -4789,6 +5080,7 @@ export type GymUpdateWithoutClassCategoriesInput = {
   qrCodes?: Prisma.GymQRCodeUpdateManyWithoutGymNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutGymNestedInput
   MemberInvite?: Prisma.MemberInviteUpdateManyWithoutGymNestedInput
+  QueriedMember?: Prisma.QueriedMemberUpdateManyWithoutGymNestedInput
   migrationRequests?: Prisma.MigrationRequestUpdateManyWithoutGymNestedInput
   Notification?: Prisma.NotificationUpdateManyWithoutGymNestedInput
   Payment?: Prisma.PaymentUpdateManyWithoutGymNestedInput
@@ -4834,6 +5126,7 @@ export type GymUncheckedUpdateWithoutClassCategoriesInput = {
   qrCodes?: Prisma.GymQRCodeUncheckedUpdateManyWithoutGymNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutGymNestedInput
   MemberInvite?: Prisma.MemberInviteUncheckedUpdateManyWithoutGymNestedInput
+  QueriedMember?: Prisma.QueriedMemberUncheckedUpdateManyWithoutGymNestedInput
   migrationRequests?: Prisma.MigrationRequestUncheckedUpdateManyWithoutGymNestedInput
   Notification?: Prisma.NotificationUncheckedUpdateManyWithoutGymNestedInput
   Payment?: Prisma.PaymentUncheckedUpdateManyWithoutGymNestedInput
@@ -4879,6 +5172,7 @@ export type GymCreateWithoutClassesInput = {
   qrCodes?: Prisma.GymQRCodeCreateNestedManyWithoutGymInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutGymInput
   MemberInvite?: Prisma.MemberInviteCreateNestedManyWithoutGymInput
+  QueriedMember?: Prisma.QueriedMemberCreateNestedManyWithoutGymInput
   migrationRequests?: Prisma.MigrationRequestCreateNestedManyWithoutGymInput
   Notification?: Prisma.NotificationCreateNestedManyWithoutGymInput
   Payment?: Prisma.PaymentCreateNestedManyWithoutGymInput
@@ -4924,6 +5218,7 @@ export type GymUncheckedCreateWithoutClassesInput = {
   qrCodes?: Prisma.GymQRCodeUncheckedCreateNestedManyWithoutGymInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutGymInput
   MemberInvite?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutGymInput
+  QueriedMember?: Prisma.QueriedMemberUncheckedCreateNestedManyWithoutGymInput
   migrationRequests?: Prisma.MigrationRequestUncheckedCreateNestedManyWithoutGymInput
   Notification?: Prisma.NotificationUncheckedCreateNestedManyWithoutGymInput
   Payment?: Prisma.PaymentUncheckedCreateNestedManyWithoutGymInput
@@ -4985,6 +5280,7 @@ export type GymUpdateWithoutClassesInput = {
   qrCodes?: Prisma.GymQRCodeUpdateManyWithoutGymNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutGymNestedInput
   MemberInvite?: Prisma.MemberInviteUpdateManyWithoutGymNestedInput
+  QueriedMember?: Prisma.QueriedMemberUpdateManyWithoutGymNestedInput
   migrationRequests?: Prisma.MigrationRequestUpdateManyWithoutGymNestedInput
   Notification?: Prisma.NotificationUpdateManyWithoutGymNestedInput
   Payment?: Prisma.PaymentUpdateManyWithoutGymNestedInput
@@ -5030,6 +5326,7 @@ export type GymUncheckedUpdateWithoutClassesInput = {
   qrCodes?: Prisma.GymQRCodeUncheckedUpdateManyWithoutGymNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutGymNestedInput
   MemberInvite?: Prisma.MemberInviteUncheckedUpdateManyWithoutGymNestedInput
+  QueriedMember?: Prisma.QueriedMemberUncheckedUpdateManyWithoutGymNestedInput
   migrationRequests?: Prisma.MigrationRequestUncheckedUpdateManyWithoutGymNestedInput
   Notification?: Prisma.NotificationUncheckedUpdateManyWithoutGymNestedInput
   Payment?: Prisma.PaymentUncheckedUpdateManyWithoutGymNestedInput
@@ -5075,6 +5372,7 @@ export type GymCreateWithoutAttendanceInput = {
   qrCodes?: Prisma.GymQRCodeCreateNestedManyWithoutGymInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutGymInput
   MemberInvite?: Prisma.MemberInviteCreateNestedManyWithoutGymInput
+  QueriedMember?: Prisma.QueriedMemberCreateNestedManyWithoutGymInput
   migrationRequests?: Prisma.MigrationRequestCreateNestedManyWithoutGymInput
   Notification?: Prisma.NotificationCreateNestedManyWithoutGymInput
   Payment?: Prisma.PaymentCreateNestedManyWithoutGymInput
@@ -5120,6 +5418,7 @@ export type GymUncheckedCreateWithoutAttendanceInput = {
   qrCodes?: Prisma.GymQRCodeUncheckedCreateNestedManyWithoutGymInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutGymInput
   MemberInvite?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutGymInput
+  QueriedMember?: Prisma.QueriedMemberUncheckedCreateNestedManyWithoutGymInput
   migrationRequests?: Prisma.MigrationRequestUncheckedCreateNestedManyWithoutGymInput
   Notification?: Prisma.NotificationUncheckedCreateNestedManyWithoutGymInput
   Payment?: Prisma.PaymentUncheckedCreateNestedManyWithoutGymInput
@@ -5181,6 +5480,7 @@ export type GymUpdateWithoutAttendanceInput = {
   qrCodes?: Prisma.GymQRCodeUpdateManyWithoutGymNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutGymNestedInput
   MemberInvite?: Prisma.MemberInviteUpdateManyWithoutGymNestedInput
+  QueriedMember?: Prisma.QueriedMemberUpdateManyWithoutGymNestedInput
   migrationRequests?: Prisma.MigrationRequestUpdateManyWithoutGymNestedInput
   Notification?: Prisma.NotificationUpdateManyWithoutGymNestedInput
   Payment?: Prisma.PaymentUpdateManyWithoutGymNestedInput
@@ -5226,6 +5526,7 @@ export type GymUncheckedUpdateWithoutAttendanceInput = {
   qrCodes?: Prisma.GymQRCodeUncheckedUpdateManyWithoutGymNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutGymNestedInput
   MemberInvite?: Prisma.MemberInviteUncheckedUpdateManyWithoutGymNestedInput
+  QueriedMember?: Prisma.QueriedMemberUncheckedUpdateManyWithoutGymNestedInput
   migrationRequests?: Prisma.MigrationRequestUncheckedUpdateManyWithoutGymNestedInput
   Notification?: Prisma.NotificationUncheckedUpdateManyWithoutGymNestedInput
   Payment?: Prisma.PaymentUncheckedUpdateManyWithoutGymNestedInput
@@ -5272,6 +5573,7 @@ export type GymCreateWithoutMigrationRequestsInput = {
   qrCodes?: Prisma.GymQRCodeCreateNestedManyWithoutGymInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutGymInput
   MemberInvite?: Prisma.MemberInviteCreateNestedManyWithoutGymInput
+  QueriedMember?: Prisma.QueriedMemberCreateNestedManyWithoutGymInput
   Notification?: Prisma.NotificationCreateNestedManyWithoutGymInput
   Payment?: Prisma.PaymentCreateNestedManyWithoutGymInput
   PaymentMethodConfig?: Prisma.PaymentMethodConfigCreateNestedManyWithoutGymInput
@@ -5317,6 +5619,7 @@ export type GymUncheckedCreateWithoutMigrationRequestsInput = {
   qrCodes?: Prisma.GymQRCodeUncheckedCreateNestedManyWithoutGymInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutGymInput
   MemberInvite?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutGymInput
+  QueriedMember?: Prisma.QueriedMemberUncheckedCreateNestedManyWithoutGymInput
   Notification?: Prisma.NotificationUncheckedCreateNestedManyWithoutGymInput
   Payment?: Prisma.PaymentUncheckedCreateNestedManyWithoutGymInput
   PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedCreateNestedManyWithoutGymInput
@@ -5378,6 +5681,7 @@ export type GymUpdateWithoutMigrationRequestsInput = {
   qrCodes?: Prisma.GymQRCodeUpdateManyWithoutGymNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutGymNestedInput
   MemberInvite?: Prisma.MemberInviteUpdateManyWithoutGymNestedInput
+  QueriedMember?: Prisma.QueriedMemberUpdateManyWithoutGymNestedInput
   Notification?: Prisma.NotificationUpdateManyWithoutGymNestedInput
   Payment?: Prisma.PaymentUpdateManyWithoutGymNestedInput
   PaymentMethodConfig?: Prisma.PaymentMethodConfigUpdateManyWithoutGymNestedInput
@@ -5423,6 +5727,7 @@ export type GymUncheckedUpdateWithoutMigrationRequestsInput = {
   qrCodes?: Prisma.GymQRCodeUncheckedUpdateManyWithoutGymNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutGymNestedInput
   MemberInvite?: Prisma.MemberInviteUncheckedUpdateManyWithoutGymNestedInput
+  QueriedMember?: Prisma.QueriedMemberUncheckedUpdateManyWithoutGymNestedInput
   Notification?: Prisma.NotificationUncheckedUpdateManyWithoutGymNestedInput
   Payment?: Prisma.PaymentUncheckedUpdateManyWithoutGymNestedInput
   PaymentMethodConfig?: Prisma.PaymentMethodConfigUncheckedUpdateManyWithoutGymNestedInput
@@ -5491,6 +5796,7 @@ export type GymUpdateWithoutCreatorInput = {
   qrCodes?: Prisma.GymQRCodeUpdateManyWithoutGymNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutGymNestedInput
   MemberInvite?: Prisma.MemberInviteUpdateManyWithoutGymNestedInput
+  QueriedMember?: Prisma.QueriedMemberUpdateManyWithoutGymNestedInput
   migrationRequests?: Prisma.MigrationRequestUpdateManyWithoutGymNestedInput
   Notification?: Prisma.NotificationUpdateManyWithoutGymNestedInput
   Payment?: Prisma.PaymentUpdateManyWithoutGymNestedInput
@@ -5536,6 +5842,7 @@ export type GymUncheckedUpdateWithoutCreatorInput = {
   qrCodes?: Prisma.GymQRCodeUncheckedUpdateManyWithoutGymNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutGymNestedInput
   MemberInvite?: Prisma.MemberInviteUncheckedUpdateManyWithoutGymNestedInput
+  QueriedMember?: Prisma.QueriedMemberUncheckedUpdateManyWithoutGymNestedInput
   migrationRequests?: Prisma.MigrationRequestUncheckedUpdateManyWithoutGymNestedInput
   Notification?: Prisma.NotificationUncheckedUpdateManyWithoutGymNestedInput
   Payment?: Prisma.PaymentUncheckedUpdateManyWithoutGymNestedInput
@@ -5606,6 +5913,7 @@ export type GymUpdateWithoutAdminsInput = {
   qrCodes?: Prisma.GymQRCodeUpdateManyWithoutGymNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutGymNestedInput
   MemberInvite?: Prisma.MemberInviteUpdateManyWithoutGymNestedInput
+  QueriedMember?: Prisma.QueriedMemberUpdateManyWithoutGymNestedInput
   migrationRequests?: Prisma.MigrationRequestUpdateManyWithoutGymNestedInput
   Notification?: Prisma.NotificationUpdateManyWithoutGymNestedInput
   Payment?: Prisma.PaymentUpdateManyWithoutGymNestedInput
@@ -5651,6 +5959,7 @@ export type GymUncheckedUpdateWithoutAdminsInput = {
   qrCodes?: Prisma.GymQRCodeUncheckedUpdateManyWithoutGymNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutGymNestedInput
   MemberInvite?: Prisma.MemberInviteUncheckedUpdateManyWithoutGymNestedInput
+  QueriedMember?: Prisma.QueriedMemberUncheckedUpdateManyWithoutGymNestedInput
   migrationRequests?: Prisma.MigrationRequestUncheckedUpdateManyWithoutGymNestedInput
   Notification?: Prisma.NotificationUncheckedUpdateManyWithoutGymNestedInput
   Payment?: Prisma.PaymentUncheckedUpdateManyWithoutGymNestedInput
@@ -5704,6 +6013,7 @@ export type GymCountOutputType = {
   qrCodes: number
   invoices: number
   MemberInvite: number
+  QueriedMember: number
   migrationRequests: number
   Notification: number
   Payment: number
@@ -5728,6 +6038,7 @@ export type GymCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.In
   qrCodes?: boolean | GymCountOutputTypeCountQrCodesArgs
   invoices?: boolean | GymCountOutputTypeCountInvoicesArgs
   MemberInvite?: boolean | GymCountOutputTypeCountMemberInviteArgs
+  QueriedMember?: boolean | GymCountOutputTypeCountQueriedMemberArgs
   migrationRequests?: boolean | GymCountOutputTypeCountMigrationRequestsArgs
   Notification?: boolean | GymCountOutputTypeCountNotificationArgs
   Payment?: boolean | GymCountOutputTypeCountPaymentArgs
@@ -5807,6 +6118,13 @@ export type GymCountOutputTypeCountInvoicesArgs<ExtArgs extends runtime.Types.Ex
  */
 export type GymCountOutputTypeCountMemberInviteArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.MemberInviteWhereInput
+}
+
+/**
+ * GymCountOutputType without action
+ */
+export type GymCountOutputTypeCountQueriedMemberArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.QueriedMemberWhereInput
 }
 
 /**
@@ -5933,6 +6251,7 @@ export type GymSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = ru
   qrCodes?: boolean | Prisma.Gym$qrCodesArgs<ExtArgs>
   invoices?: boolean | Prisma.Gym$invoicesArgs<ExtArgs>
   MemberInvite?: boolean | Prisma.Gym$MemberInviteArgs<ExtArgs>
+  QueriedMember?: boolean | Prisma.Gym$QueriedMemberArgs<ExtArgs>
   migrationRequests?: boolean | Prisma.Gym$migrationRequestsArgs<ExtArgs>
   Notification?: boolean | Prisma.Gym$NotificationArgs<ExtArgs>
   Payment?: boolean | Prisma.Gym$PaymentArgs<ExtArgs>
@@ -6037,6 +6356,7 @@ export type GymInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   qrCodes?: boolean | Prisma.Gym$qrCodesArgs<ExtArgs>
   invoices?: boolean | Prisma.Gym$invoicesArgs<ExtArgs>
   MemberInvite?: boolean | Prisma.Gym$MemberInviteArgs<ExtArgs>
+  QueriedMember?: boolean | Prisma.Gym$QueriedMemberArgs<ExtArgs>
   migrationRequests?: boolean | Prisma.Gym$migrationRequestsArgs<ExtArgs>
   Notification?: boolean | Prisma.Gym$NotificationArgs<ExtArgs>
   Payment?: boolean | Prisma.Gym$PaymentArgs<ExtArgs>
@@ -6071,6 +6391,7 @@ export type $GymPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
     qrCodes: Prisma.$GymQRCodePayload<ExtArgs>[]
     invoices: Prisma.$InvoicePayload<ExtArgs>[]
     MemberInvite: Prisma.$MemberInvitePayload<ExtArgs>[]
+    QueriedMember: Prisma.$QueriedMemberPayload<ExtArgs>[]
     migrationRequests: Prisma.$MigrationRequestPayload<ExtArgs>[]
     Notification: Prisma.$NotificationPayload<ExtArgs>[]
     Payment: Prisma.$PaymentPayload<ExtArgs>[]
@@ -6511,6 +6832,7 @@ export interface Prisma__GymClient<T, Null = never, ExtArgs extends runtime.Type
   qrCodes<T extends Prisma.Gym$qrCodesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Gym$qrCodesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$GymQRCodePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   invoices<T extends Prisma.Gym$invoicesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Gym$invoicesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InvoicePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   MemberInvite<T extends Prisma.Gym$MemberInviteArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Gym$MemberInviteArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MemberInvitePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  QueriedMember<T extends Prisma.Gym$QueriedMemberArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Gym$QueriedMemberArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$QueriedMemberPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   migrationRequests<T extends Prisma.Gym$migrationRequestsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Gym$migrationRequestsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MigrationRequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   Notification<T extends Prisma.Gym$NotificationArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Gym$NotificationArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$NotificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   Payment<T extends Prisma.Gym$PaymentArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Gym$PaymentArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PaymentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -7160,6 +7482,30 @@ export type Gym$MemberInviteArgs<ExtArgs extends runtime.Types.Extensions.Intern
   take?: number
   skip?: number
   distinct?: Prisma.MemberInviteScalarFieldEnum | Prisma.MemberInviteScalarFieldEnum[]
+}
+
+/**
+ * Gym.QueriedMember
+ */
+export type Gym$QueriedMemberArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the QueriedMember
+   */
+  select?: Prisma.QueriedMemberSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the QueriedMember
+   */
+  omit?: Prisma.QueriedMemberOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.QueriedMemberInclude<ExtArgs> | null
+  where?: Prisma.QueriedMemberWhereInput
+  orderBy?: Prisma.QueriedMemberOrderByWithRelationInput | Prisma.QueriedMemberOrderByWithRelationInput[]
+  cursor?: Prisma.QueriedMemberWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.QueriedMemberScalarFieldEnum | Prisma.QueriedMemberScalarFieldEnum[]
 }
 
 /**
