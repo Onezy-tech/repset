@@ -6,6 +6,7 @@ import QueryMemberModal from '@/components/admin/dashboard/modals/QueryMemberMod
 import MemberProfile from '@/components/admin/management/members/MemberProfile';
 import MembersDirectory from '@/components/admin/management/members/MembersDirectory';
 import MembersFilters from '@/components/admin/management/members/MembersFilters';
+import QueriedMembersTab from '@/components/admin/management/members/QueriedMembersTab';
 import { api } from '@/trpc';
 import { motion } from 'framer-motion';
 import { useParams } from 'next/navigation';
@@ -17,6 +18,7 @@ export default function MembersPage() {
   const [showQueryModal, setShowQueryModal] = useState(false);
   const [showBiometricModal, setShowBiometricModal] = useState(false);
   const [selectedMemberForBiometric, setSelectedMemberForBiometric] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState<'members' | 'queried'>('members');
   const params = useParams();
   const gymId = params?.gymId as string;
 
@@ -360,20 +362,51 @@ export default function MembersPage() {
           <div className="grid grid-cols-1 xl:grid-cols-4 gap-6">
             {/* Left Column - Filters & Directory */}
             <div className="xl:col-span-4 space-y-6">
-              {/* Filters */}
-              <MembersFilters
-                filters={filters}
-                onFiltersChange={setFilters}
-              />
+              {/* Tabs */}
+              <div className="flex items-center gap-4 border-b border-gray-800">
+                <button
+                  onClick={() => setActiveTab('members')}
+                  className={`px-6 py-3 font-medium transition-all duration-200 border-b-2 ${activeTab === 'members'
+                    ? 'text-red-500 border-red-500'
+                    : 'text-gray-400 border-transparent hover:text-gray-300'
+                    }`}
+                >
+                  <i className="ri-group-line mr-2"></i>
+                  Members
+                </button>
+                <button
+                  onClick={() => setActiveTab('queried')}
+                  className={`px-6 py-3 font-medium transition-all duration-200 border-b-2 ${activeTab === 'queried'
+                    ? 'text-red-500 border-red-500'
+                    : 'text-gray-400 border-transparent hover:text-gray-300'
+                    }`}
+                >
+                  <i className="ri-question-line mr-2"></i>
+                  Queried Members
+                </button>
+              </div>
 
-              {/* Directory */}
-              <MembersDirectory
-                filters={filters}
-                onMemberSelect={setSelectedMemberId}
-                selectedMemberId={selectedMemberId}
-                onClearFilters={handleClearFilters}
-                onBiometricEnroll={handleBiometricEnroll}
-              />
+              {/* Tab Content */}
+              {activeTab === 'members' ? (
+                <>
+                  {/* Filters */}
+                  <MembersFilters
+                    filters={filters}
+                    onFiltersChange={setFilters}
+                  />
+
+                  {/* Directory */}
+                  <MembersDirectory
+                    filters={filters}
+                    onMemberSelect={setSelectedMemberId}
+                    selectedMemberId={selectedMemberId}
+                    onClearFilters={handleClearFilters}
+                    onBiometricEnroll={handleBiometricEnroll}
+                  />
+                </>
+              ) : (
+                <QueriedMembersTab />
+              )}
             </div>
           </div>
         </div>

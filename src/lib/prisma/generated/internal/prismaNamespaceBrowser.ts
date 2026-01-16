@@ -78,6 +78,7 @@ export const ModelName = {
   Invoice: 'Invoice',
   PaymentMethod: 'PaymentMethod',
   MemberInvite: 'MemberInvite',
+  QueriedMember: 'QueriedMember',
   StaffInvite: 'StaffInvite',
   SecurityAuditLog: 'SecurityAuditLog',
   SubscriptionAuditLog: 'SubscriptionAuditLog',
@@ -643,6 +644,21 @@ export const MemberInviteScalarFieldEnum = {
 } as const
 
 export type MemberInviteScalarFieldEnum = (typeof MemberInviteScalarFieldEnum)[keyof typeof MemberInviteScalarFieldEnum]
+
+
+export const QueriedMemberScalarFieldEnum = {
+  id: 'id',
+  gymId: 'gymId',
+  name: 'name',
+  phone: 'phone',
+  email: 'email',
+  notes: 'notes',
+  addedByAdminProfileId: 'addedByAdminProfileId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type QueriedMemberScalarFieldEnum = (typeof QueriedMemberScalarFieldEnum)[keyof typeof QueriedMemberScalarFieldEnum]
 
 
 export const StaffInviteScalarFieldEnum = {

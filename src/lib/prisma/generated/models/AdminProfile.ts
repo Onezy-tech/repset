@@ -193,6 +193,7 @@ export type AdminProfileWhereInput = {
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   createdGyms?: Prisma.GymListRelationFilter
   sentInvites?: Prisma.MemberInviteListRelationFilter
+  QueriedMember?: Prisma.QueriedMemberListRelationFilter
   migrationRequests?: Prisma.MigrationRequestListRelationFilter
   Payment?: Prisma.PaymentListRelationFilter
   recordedPayments?: Prisma.PaymentListRelationFilter
@@ -213,6 +214,7 @@ export type AdminProfileOrderByWithRelationInput = {
   user?: Prisma.UserOrderByWithRelationInput
   createdGyms?: Prisma.GymOrderByRelationAggregateInput
   sentInvites?: Prisma.MemberInviteOrderByRelationAggregateInput
+  QueriedMember?: Prisma.QueriedMemberOrderByRelationAggregateInput
   migrationRequests?: Prisma.MigrationRequestOrderByRelationAggregateInput
   Payment?: Prisma.PaymentOrderByRelationAggregateInput
   recordedPayments?: Prisma.PaymentOrderByRelationAggregateInput
@@ -236,6 +238,7 @@ export type AdminProfileWhereUniqueInput = Prisma.AtLeast<{
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   createdGyms?: Prisma.GymListRelationFilter
   sentInvites?: Prisma.MemberInviteListRelationFilter
+  QueriedMember?: Prisma.QueriedMemberListRelationFilter
   migrationRequests?: Prisma.MigrationRequestListRelationFilter
   Payment?: Prisma.PaymentListRelationFilter
   recordedPayments?: Prisma.PaymentListRelationFilter
@@ -279,6 +282,7 @@ export type AdminProfileCreateInput = {
   user: Prisma.UserCreateNestedOneWithoutAdminProfileInput
   createdGyms?: Prisma.GymCreateNestedManyWithoutCreatorInput
   sentInvites?: Prisma.MemberInviteCreateNestedManyWithoutInvitedByAdminProfileInput
+  QueriedMember?: Prisma.QueriedMemberCreateNestedManyWithoutAddedByAdminProfileInput
   migrationRequests?: Prisma.MigrationRequestCreateNestedManyWithoutRequesterInput
   Payment?: Prisma.PaymentCreateNestedManyWithoutAdminProfileInput
   recordedPayments?: Prisma.PaymentCreateNestedManyWithoutRecordedByAdminInput
@@ -298,6 +302,7 @@ export type AdminProfileUncheckedCreateInput = {
   updatedAt?: Date | string
   createdGyms?: Prisma.GymUncheckedCreateNestedManyWithoutCreatorInput
   sentInvites?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutInvitedByAdminProfileInput
+  QueriedMember?: Prisma.QueriedMemberUncheckedCreateNestedManyWithoutAddedByAdminProfileInput
   migrationRequests?: Prisma.MigrationRequestUncheckedCreateNestedManyWithoutRequesterInput
   Payment?: Prisma.PaymentUncheckedCreateNestedManyWithoutAdminProfileInput
   recordedPayments?: Prisma.PaymentUncheckedCreateNestedManyWithoutRecordedByAdminInput
@@ -317,6 +322,7 @@ export type AdminProfileUpdateInput = {
   user?: Prisma.UserUpdateOneRequiredWithoutAdminProfileNestedInput
   createdGyms?: Prisma.GymUpdateManyWithoutCreatorNestedInput
   sentInvites?: Prisma.MemberInviteUpdateManyWithoutInvitedByAdminProfileNestedInput
+  QueriedMember?: Prisma.QueriedMemberUpdateManyWithoutAddedByAdminProfileNestedInput
   migrationRequests?: Prisma.MigrationRequestUpdateManyWithoutRequesterNestedInput
   Payment?: Prisma.PaymentUpdateManyWithoutAdminProfileNestedInput
   recordedPayments?: Prisma.PaymentUpdateManyWithoutRecordedByAdminNestedInput
@@ -336,6 +342,7 @@ export type AdminProfileUncheckedUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdGyms?: Prisma.GymUncheckedUpdateManyWithoutCreatorNestedInput
   sentInvites?: Prisma.MemberInviteUncheckedUpdateManyWithoutInvitedByAdminProfileNestedInput
+  QueriedMember?: Prisma.QueriedMemberUncheckedUpdateManyWithoutAddedByAdminProfileNestedInput
   migrationRequests?: Prisma.MigrationRequestUncheckedUpdateManyWithoutRequesterNestedInput
   Payment?: Prisma.PaymentUncheckedUpdateManyWithoutAdminProfileNestedInput
   recordedPayments?: Prisma.PaymentUncheckedUpdateManyWithoutRecordedByAdminNestedInput
@@ -581,6 +588,22 @@ export type AdminProfileUpdateOneWithoutSentInvitesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.AdminProfileUpdateToOneWithWhereWithoutSentInvitesInput, Prisma.AdminProfileUpdateWithoutSentInvitesInput>, Prisma.AdminProfileUncheckedUpdateWithoutSentInvitesInput>
 }
 
+export type AdminProfileCreateNestedOneWithoutQueriedMemberInput = {
+  create?: Prisma.XOR<Prisma.AdminProfileCreateWithoutQueriedMemberInput, Prisma.AdminProfileUncheckedCreateWithoutQueriedMemberInput>
+  connectOrCreate?: Prisma.AdminProfileCreateOrConnectWithoutQueriedMemberInput
+  connect?: Prisma.AdminProfileWhereUniqueInput
+}
+
+export type AdminProfileUpdateOneWithoutQueriedMemberNestedInput = {
+  create?: Prisma.XOR<Prisma.AdminProfileCreateWithoutQueriedMemberInput, Prisma.AdminProfileUncheckedCreateWithoutQueriedMemberInput>
+  connectOrCreate?: Prisma.AdminProfileCreateOrConnectWithoutQueriedMemberInput
+  upsert?: Prisma.AdminProfileUpsertWithoutQueriedMemberInput
+  disconnect?: Prisma.AdminProfileWhereInput | boolean
+  delete?: Prisma.AdminProfileWhereInput | boolean
+  connect?: Prisma.AdminProfileWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.AdminProfileUpdateToOneWithWhereWithoutQueriedMemberInput, Prisma.AdminProfileUpdateWithoutQueriedMemberInput>, Prisma.AdminProfileUncheckedUpdateWithoutQueriedMemberInput>
+}
+
 export type AdminProfileCreateNestedOneWithoutStaffInviteInput = {
   create?: Prisma.XOR<Prisma.AdminProfileCreateWithoutStaffInviteInput, Prisma.AdminProfileUncheckedCreateWithoutStaffInviteInput>
   connectOrCreate?: Prisma.AdminProfileCreateOrConnectWithoutStaffInviteInput
@@ -635,6 +658,7 @@ export type AdminProfileCreateWithoutUserInput = {
   updatedAt?: Date | string
   createdGyms?: Prisma.GymCreateNestedManyWithoutCreatorInput
   sentInvites?: Prisma.MemberInviteCreateNestedManyWithoutInvitedByAdminProfileInput
+  QueriedMember?: Prisma.QueriedMemberCreateNestedManyWithoutAddedByAdminProfileInput
   migrationRequests?: Prisma.MigrationRequestCreateNestedManyWithoutRequesterInput
   Payment?: Prisma.PaymentCreateNestedManyWithoutAdminProfileInput
   recordedPayments?: Prisma.PaymentCreateNestedManyWithoutRecordedByAdminInput
@@ -653,6 +677,7 @@ export type AdminProfileUncheckedCreateWithoutUserInput = {
   updatedAt?: Date | string
   createdGyms?: Prisma.GymUncheckedCreateNestedManyWithoutCreatorInput
   sentInvites?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutInvitedByAdminProfileInput
+  QueriedMember?: Prisma.QueriedMemberUncheckedCreateNestedManyWithoutAddedByAdminProfileInput
   migrationRequests?: Prisma.MigrationRequestUncheckedCreateNestedManyWithoutRequesterInput
   Payment?: Prisma.PaymentUncheckedCreateNestedManyWithoutAdminProfileInput
   recordedPayments?: Prisma.PaymentUncheckedCreateNestedManyWithoutRecordedByAdminInput
@@ -687,6 +712,7 @@ export type AdminProfileUpdateWithoutUserInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdGyms?: Prisma.GymUpdateManyWithoutCreatorNestedInput
   sentInvites?: Prisma.MemberInviteUpdateManyWithoutInvitedByAdminProfileNestedInput
+  QueriedMember?: Prisma.QueriedMemberUpdateManyWithoutAddedByAdminProfileNestedInput
   migrationRequests?: Prisma.MigrationRequestUpdateManyWithoutRequesterNestedInput
   Payment?: Prisma.PaymentUpdateManyWithoutAdminProfileNestedInput
   recordedPayments?: Prisma.PaymentUpdateManyWithoutRecordedByAdminNestedInput
@@ -705,6 +731,7 @@ export type AdminProfileUncheckedUpdateWithoutUserInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdGyms?: Prisma.GymUncheckedUpdateManyWithoutCreatorNestedInput
   sentInvites?: Prisma.MemberInviteUncheckedUpdateManyWithoutInvitedByAdminProfileNestedInput
+  QueriedMember?: Prisma.QueriedMemberUncheckedUpdateManyWithoutAddedByAdminProfileNestedInput
   migrationRequests?: Prisma.MigrationRequestUncheckedUpdateManyWithoutRequesterNestedInput
   Payment?: Prisma.PaymentUncheckedUpdateManyWithoutAdminProfileNestedInput
   recordedPayments?: Prisma.PaymentUncheckedUpdateManyWithoutRecordedByAdminNestedInput
@@ -724,6 +751,7 @@ export type AdminProfileCreateWithoutStaffRoleAssignmentInput = {
   user: Prisma.UserCreateNestedOneWithoutAdminProfileInput
   createdGyms?: Prisma.GymCreateNestedManyWithoutCreatorInput
   sentInvites?: Prisma.MemberInviteCreateNestedManyWithoutInvitedByAdminProfileInput
+  QueriedMember?: Prisma.QueriedMemberCreateNestedManyWithoutAddedByAdminProfileInput
   migrationRequests?: Prisma.MigrationRequestCreateNestedManyWithoutRequesterInput
   Payment?: Prisma.PaymentCreateNestedManyWithoutAdminProfileInput
   recordedPayments?: Prisma.PaymentCreateNestedManyWithoutRecordedByAdminInput
@@ -742,6 +770,7 @@ export type AdminProfileUncheckedCreateWithoutStaffRoleAssignmentInput = {
   updatedAt?: Date | string
   createdGyms?: Prisma.GymUncheckedCreateNestedManyWithoutCreatorInput
   sentInvites?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutInvitedByAdminProfileInput
+  QueriedMember?: Prisma.QueriedMemberUncheckedCreateNestedManyWithoutAddedByAdminProfileInput
   migrationRequests?: Prisma.MigrationRequestUncheckedCreateNestedManyWithoutRequesterInput
   Payment?: Prisma.PaymentUncheckedCreateNestedManyWithoutAdminProfileInput
   recordedPayments?: Prisma.PaymentUncheckedCreateNestedManyWithoutRecordedByAdminInput
@@ -776,6 +805,7 @@ export type AdminProfileUpdateWithoutStaffRoleAssignmentInput = {
   user?: Prisma.UserUpdateOneRequiredWithoutAdminProfileNestedInput
   createdGyms?: Prisma.GymUpdateManyWithoutCreatorNestedInput
   sentInvites?: Prisma.MemberInviteUpdateManyWithoutInvitedByAdminProfileNestedInput
+  QueriedMember?: Prisma.QueriedMemberUpdateManyWithoutAddedByAdminProfileNestedInput
   migrationRequests?: Prisma.MigrationRequestUpdateManyWithoutRequesterNestedInput
   Payment?: Prisma.PaymentUpdateManyWithoutAdminProfileNestedInput
   recordedPayments?: Prisma.PaymentUpdateManyWithoutRecordedByAdminNestedInput
@@ -794,6 +824,7 @@ export type AdminProfileUncheckedUpdateWithoutStaffRoleAssignmentInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdGyms?: Prisma.GymUncheckedUpdateManyWithoutCreatorNestedInput
   sentInvites?: Prisma.MemberInviteUncheckedUpdateManyWithoutInvitedByAdminProfileNestedInput
+  QueriedMember?: Prisma.QueriedMemberUncheckedUpdateManyWithoutAddedByAdminProfileNestedInput
   migrationRequests?: Prisma.MigrationRequestUncheckedUpdateManyWithoutRequesterNestedInput
   Payment?: Prisma.PaymentUncheckedUpdateManyWithoutAdminProfileNestedInput
   recordedPayments?: Prisma.PaymentUncheckedUpdateManyWithoutRecordedByAdminNestedInput
@@ -812,6 +843,7 @@ export type AdminProfileCreateWithoutPlatformSubscriptionInput = {
   user: Prisma.UserCreateNestedOneWithoutAdminProfileInput
   createdGyms?: Prisma.GymCreateNestedManyWithoutCreatorInput
   sentInvites?: Prisma.MemberInviteCreateNestedManyWithoutInvitedByAdminProfileInput
+  QueriedMember?: Prisma.QueriedMemberCreateNestedManyWithoutAddedByAdminProfileInput
   migrationRequests?: Prisma.MigrationRequestCreateNestedManyWithoutRequesterInput
   Payment?: Prisma.PaymentCreateNestedManyWithoutAdminProfileInput
   recordedPayments?: Prisma.PaymentCreateNestedManyWithoutRecordedByAdminInput
@@ -830,6 +862,7 @@ export type AdminProfileUncheckedCreateWithoutPlatformSubscriptionInput = {
   updatedAt?: Date | string
   createdGyms?: Prisma.GymUncheckedCreateNestedManyWithoutCreatorInput
   sentInvites?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutInvitedByAdminProfileInput
+  QueriedMember?: Prisma.QueriedMemberUncheckedCreateNestedManyWithoutAddedByAdminProfileInput
   migrationRequests?: Prisma.MigrationRequestUncheckedCreateNestedManyWithoutRequesterInput
   Payment?: Prisma.PaymentUncheckedCreateNestedManyWithoutAdminProfileInput
   recordedPayments?: Prisma.PaymentUncheckedCreateNestedManyWithoutRecordedByAdminInput
@@ -864,6 +897,7 @@ export type AdminProfileUpdateWithoutPlatformSubscriptionInput = {
   user?: Prisma.UserUpdateOneRequiredWithoutAdminProfileNestedInput
   createdGyms?: Prisma.GymUpdateManyWithoutCreatorNestedInput
   sentInvites?: Prisma.MemberInviteUpdateManyWithoutInvitedByAdminProfileNestedInput
+  QueriedMember?: Prisma.QueriedMemberUpdateManyWithoutAddedByAdminProfileNestedInput
   migrationRequests?: Prisma.MigrationRequestUpdateManyWithoutRequesterNestedInput
   Payment?: Prisma.PaymentUpdateManyWithoutAdminProfileNestedInput
   recordedPayments?: Prisma.PaymentUpdateManyWithoutRecordedByAdminNestedInput
@@ -882,6 +916,7 @@ export type AdminProfileUncheckedUpdateWithoutPlatformSubscriptionInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdGyms?: Prisma.GymUncheckedUpdateManyWithoutCreatorNestedInput
   sentInvites?: Prisma.MemberInviteUncheckedUpdateManyWithoutInvitedByAdminProfileNestedInput
+  QueriedMember?: Prisma.QueriedMemberUncheckedUpdateManyWithoutAddedByAdminProfileNestedInput
   migrationRequests?: Prisma.MigrationRequestUncheckedUpdateManyWithoutRequesterNestedInput
   Payment?: Prisma.PaymentUncheckedUpdateManyWithoutAdminProfileNestedInput
   recordedPayments?: Prisma.PaymentUncheckedUpdateManyWithoutRecordedByAdminNestedInput
@@ -899,6 +934,7 @@ export type AdminProfileCreateWithoutCreatedGymsInput = {
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutAdminProfileInput
   sentInvites?: Prisma.MemberInviteCreateNestedManyWithoutInvitedByAdminProfileInput
+  QueriedMember?: Prisma.QueriedMemberCreateNestedManyWithoutAddedByAdminProfileInput
   migrationRequests?: Prisma.MigrationRequestCreateNestedManyWithoutRequesterInput
   Payment?: Prisma.PaymentCreateNestedManyWithoutAdminProfileInput
   recordedPayments?: Prisma.PaymentCreateNestedManyWithoutRecordedByAdminInput
@@ -917,6 +953,7 @@ export type AdminProfileUncheckedCreateWithoutCreatedGymsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   sentInvites?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutInvitedByAdminProfileInput
+  QueriedMember?: Prisma.QueriedMemberUncheckedCreateNestedManyWithoutAddedByAdminProfileInput
   migrationRequests?: Prisma.MigrationRequestUncheckedCreateNestedManyWithoutRequesterInput
   Payment?: Prisma.PaymentUncheckedCreateNestedManyWithoutAdminProfileInput
   recordedPayments?: Prisma.PaymentUncheckedCreateNestedManyWithoutRecordedByAdminInput
@@ -941,6 +978,7 @@ export type AdminProfileCreateWithoutManagedGymsInput = {
   user: Prisma.UserCreateNestedOneWithoutAdminProfileInput
   createdGyms?: Prisma.GymCreateNestedManyWithoutCreatorInput
   sentInvites?: Prisma.MemberInviteCreateNestedManyWithoutInvitedByAdminProfileInput
+  QueriedMember?: Prisma.QueriedMemberCreateNestedManyWithoutAddedByAdminProfileInput
   migrationRequests?: Prisma.MigrationRequestCreateNestedManyWithoutRequesterInput
   Payment?: Prisma.PaymentCreateNestedManyWithoutAdminProfileInput
   recordedPayments?: Prisma.PaymentCreateNestedManyWithoutRecordedByAdminInput
@@ -959,6 +997,7 @@ export type AdminProfileUncheckedCreateWithoutManagedGymsInput = {
   updatedAt?: Date | string
   createdGyms?: Prisma.GymUncheckedCreateNestedManyWithoutCreatorInput
   sentInvites?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutInvitedByAdminProfileInput
+  QueriedMember?: Prisma.QueriedMemberUncheckedCreateNestedManyWithoutAddedByAdminProfileInput
   migrationRequests?: Prisma.MigrationRequestUncheckedCreateNestedManyWithoutRequesterInput
   Payment?: Prisma.PaymentUncheckedCreateNestedManyWithoutAdminProfileInput
   recordedPayments?: Prisma.PaymentUncheckedCreateNestedManyWithoutRecordedByAdminInput
@@ -992,6 +1031,7 @@ export type AdminProfileUpdateWithoutCreatedGymsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutAdminProfileNestedInput
   sentInvites?: Prisma.MemberInviteUpdateManyWithoutInvitedByAdminProfileNestedInput
+  QueriedMember?: Prisma.QueriedMemberUpdateManyWithoutAddedByAdminProfileNestedInput
   migrationRequests?: Prisma.MigrationRequestUpdateManyWithoutRequesterNestedInput
   Payment?: Prisma.PaymentUpdateManyWithoutAdminProfileNestedInput
   recordedPayments?: Prisma.PaymentUpdateManyWithoutRecordedByAdminNestedInput
@@ -1010,6 +1050,7 @@ export type AdminProfileUncheckedUpdateWithoutCreatedGymsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sentInvites?: Prisma.MemberInviteUncheckedUpdateManyWithoutInvitedByAdminProfileNestedInput
+  QueriedMember?: Prisma.QueriedMemberUncheckedUpdateManyWithoutAddedByAdminProfileNestedInput
   migrationRequests?: Prisma.MigrationRequestUncheckedUpdateManyWithoutRequesterNestedInput
   Payment?: Prisma.PaymentUncheckedUpdateManyWithoutAdminProfileNestedInput
   recordedPayments?: Prisma.PaymentUncheckedUpdateManyWithoutRecordedByAdminNestedInput
@@ -1057,6 +1098,7 @@ export type AdminProfileCreateWithoutPaymentInput = {
   user: Prisma.UserCreateNestedOneWithoutAdminProfileInput
   createdGyms?: Prisma.GymCreateNestedManyWithoutCreatorInput
   sentInvites?: Prisma.MemberInviteCreateNestedManyWithoutInvitedByAdminProfileInput
+  QueriedMember?: Prisma.QueriedMemberCreateNestedManyWithoutAddedByAdminProfileInput
   migrationRequests?: Prisma.MigrationRequestCreateNestedManyWithoutRequesterInput
   recordedPayments?: Prisma.PaymentCreateNestedManyWithoutRecordedByAdminInput
   platformSubscription?: Prisma.PlatformSubscriptionCreateNestedOneWithoutAdminProfileInput
@@ -1075,6 +1117,7 @@ export type AdminProfileUncheckedCreateWithoutPaymentInput = {
   updatedAt?: Date | string
   createdGyms?: Prisma.GymUncheckedCreateNestedManyWithoutCreatorInput
   sentInvites?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutInvitedByAdminProfileInput
+  QueriedMember?: Prisma.QueriedMemberUncheckedCreateNestedManyWithoutAddedByAdminProfileInput
   migrationRequests?: Prisma.MigrationRequestUncheckedCreateNestedManyWithoutRequesterInput
   recordedPayments?: Prisma.PaymentUncheckedCreateNestedManyWithoutRecordedByAdminInput
   platformSubscription?: Prisma.PlatformSubscriptionUncheckedCreateNestedOneWithoutAdminProfileInput
@@ -1098,6 +1141,7 @@ export type AdminProfileCreateWithoutRecordedPaymentsInput = {
   user: Prisma.UserCreateNestedOneWithoutAdminProfileInput
   createdGyms?: Prisma.GymCreateNestedManyWithoutCreatorInput
   sentInvites?: Prisma.MemberInviteCreateNestedManyWithoutInvitedByAdminProfileInput
+  QueriedMember?: Prisma.QueriedMemberCreateNestedManyWithoutAddedByAdminProfileInput
   migrationRequests?: Prisma.MigrationRequestCreateNestedManyWithoutRequesterInput
   Payment?: Prisma.PaymentCreateNestedManyWithoutAdminProfileInput
   platformSubscription?: Prisma.PlatformSubscriptionCreateNestedOneWithoutAdminProfileInput
@@ -1116,6 +1160,7 @@ export type AdminProfileUncheckedCreateWithoutRecordedPaymentsInput = {
   updatedAt?: Date | string
   createdGyms?: Prisma.GymUncheckedCreateNestedManyWithoutCreatorInput
   sentInvites?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutInvitedByAdminProfileInput
+  QueriedMember?: Prisma.QueriedMemberUncheckedCreateNestedManyWithoutAddedByAdminProfileInput
   migrationRequests?: Prisma.MigrationRequestUncheckedCreateNestedManyWithoutRequesterInput
   Payment?: Prisma.PaymentUncheckedCreateNestedManyWithoutAdminProfileInput
   platformSubscription?: Prisma.PlatformSubscriptionUncheckedCreateNestedOneWithoutAdminProfileInput
@@ -1150,6 +1195,7 @@ export type AdminProfileUpdateWithoutPaymentInput = {
   user?: Prisma.UserUpdateOneRequiredWithoutAdminProfileNestedInput
   createdGyms?: Prisma.GymUpdateManyWithoutCreatorNestedInput
   sentInvites?: Prisma.MemberInviteUpdateManyWithoutInvitedByAdminProfileNestedInput
+  QueriedMember?: Prisma.QueriedMemberUpdateManyWithoutAddedByAdminProfileNestedInput
   migrationRequests?: Prisma.MigrationRequestUpdateManyWithoutRequesterNestedInput
   recordedPayments?: Prisma.PaymentUpdateManyWithoutRecordedByAdminNestedInput
   platformSubscription?: Prisma.PlatformSubscriptionUpdateOneWithoutAdminProfileNestedInput
@@ -1168,6 +1214,7 @@ export type AdminProfileUncheckedUpdateWithoutPaymentInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdGyms?: Prisma.GymUncheckedUpdateManyWithoutCreatorNestedInput
   sentInvites?: Prisma.MemberInviteUncheckedUpdateManyWithoutInvitedByAdminProfileNestedInput
+  QueriedMember?: Prisma.QueriedMemberUncheckedUpdateManyWithoutAddedByAdminProfileNestedInput
   migrationRequests?: Prisma.MigrationRequestUncheckedUpdateManyWithoutRequesterNestedInput
   recordedPayments?: Prisma.PaymentUncheckedUpdateManyWithoutRecordedByAdminNestedInput
   platformSubscription?: Prisma.PlatformSubscriptionUncheckedUpdateOneWithoutAdminProfileNestedInput
@@ -1197,6 +1244,7 @@ export type AdminProfileUpdateWithoutRecordedPaymentsInput = {
   user?: Prisma.UserUpdateOneRequiredWithoutAdminProfileNestedInput
   createdGyms?: Prisma.GymUpdateManyWithoutCreatorNestedInput
   sentInvites?: Prisma.MemberInviteUpdateManyWithoutInvitedByAdminProfileNestedInput
+  QueriedMember?: Prisma.QueriedMemberUpdateManyWithoutAddedByAdminProfileNestedInput
   migrationRequests?: Prisma.MigrationRequestUpdateManyWithoutRequesterNestedInput
   Payment?: Prisma.PaymentUpdateManyWithoutAdminProfileNestedInput
   platformSubscription?: Prisma.PlatformSubscriptionUpdateOneWithoutAdminProfileNestedInput
@@ -1215,6 +1263,7 @@ export type AdminProfileUncheckedUpdateWithoutRecordedPaymentsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdGyms?: Prisma.GymUncheckedUpdateManyWithoutCreatorNestedInput
   sentInvites?: Prisma.MemberInviteUncheckedUpdateManyWithoutInvitedByAdminProfileNestedInput
+  QueriedMember?: Prisma.QueriedMemberUncheckedUpdateManyWithoutAddedByAdminProfileNestedInput
   migrationRequests?: Prisma.MigrationRequestUncheckedUpdateManyWithoutRequesterNestedInput
   Payment?: Prisma.PaymentUncheckedUpdateManyWithoutAdminProfileNestedInput
   platformSubscription?: Prisma.PlatformSubscriptionUncheckedUpdateOneWithoutAdminProfileNestedInput
@@ -1232,6 +1281,7 @@ export type AdminProfileCreateWithoutSentInvitesInput = {
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutAdminProfileInput
   createdGyms?: Prisma.GymCreateNestedManyWithoutCreatorInput
+  QueriedMember?: Prisma.QueriedMemberCreateNestedManyWithoutAddedByAdminProfileInput
   migrationRequests?: Prisma.MigrationRequestCreateNestedManyWithoutRequesterInput
   Payment?: Prisma.PaymentCreateNestedManyWithoutAdminProfileInput
   recordedPayments?: Prisma.PaymentCreateNestedManyWithoutRecordedByAdminInput
@@ -1250,6 +1300,7 @@ export type AdminProfileUncheckedCreateWithoutSentInvitesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   createdGyms?: Prisma.GymUncheckedCreateNestedManyWithoutCreatorInput
+  QueriedMember?: Prisma.QueriedMemberUncheckedCreateNestedManyWithoutAddedByAdminProfileInput
   migrationRequests?: Prisma.MigrationRequestUncheckedCreateNestedManyWithoutRequesterInput
   Payment?: Prisma.PaymentUncheckedCreateNestedManyWithoutAdminProfileInput
   recordedPayments?: Prisma.PaymentUncheckedCreateNestedManyWithoutRecordedByAdminInput
@@ -1284,6 +1335,7 @@ export type AdminProfileUpdateWithoutSentInvitesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutAdminProfileNestedInput
   createdGyms?: Prisma.GymUpdateManyWithoutCreatorNestedInput
+  QueriedMember?: Prisma.QueriedMemberUpdateManyWithoutAddedByAdminProfileNestedInput
   migrationRequests?: Prisma.MigrationRequestUpdateManyWithoutRequesterNestedInput
   Payment?: Prisma.PaymentUpdateManyWithoutAdminProfileNestedInput
   recordedPayments?: Prisma.PaymentUpdateManyWithoutRecordedByAdminNestedInput
@@ -1302,6 +1354,99 @@ export type AdminProfileUncheckedUpdateWithoutSentInvitesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdGyms?: Prisma.GymUncheckedUpdateManyWithoutCreatorNestedInput
+  QueriedMember?: Prisma.QueriedMemberUncheckedUpdateManyWithoutAddedByAdminProfileNestedInput
+  migrationRequests?: Prisma.MigrationRequestUncheckedUpdateManyWithoutRequesterNestedInput
+  Payment?: Prisma.PaymentUncheckedUpdateManyWithoutAdminProfileNestedInput
+  recordedPayments?: Prisma.PaymentUncheckedUpdateManyWithoutRecordedByAdminNestedInput
+  platformSubscription?: Prisma.PlatformSubscriptionUncheckedUpdateOneWithoutAdminProfileNestedInput
+  StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutAdminProfileNestedInput
+  sentStaffInvites?: Prisma.StaffInviteUncheckedUpdateManyWithoutInvitedByAdminProfileNestedInput
+  StaffRoleAssignment?: Prisma.StaffRoleAssignmentUncheckedUpdateManyWithoutAssignedByAdminNestedInput
+  managedGyms?: Prisma.GymUncheckedUpdateManyWithoutAdminsNestedInput
+}
+
+export type AdminProfileCreateWithoutQueriedMemberInput = {
+  id?: string
+  unofficialWhatsappClientId?: string | null
+  unofficialWhatsappAPIKey?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutAdminProfileInput
+  createdGyms?: Prisma.GymCreateNestedManyWithoutCreatorInput
+  sentInvites?: Prisma.MemberInviteCreateNestedManyWithoutInvitedByAdminProfileInput
+  migrationRequests?: Prisma.MigrationRequestCreateNestedManyWithoutRequesterInput
+  Payment?: Prisma.PaymentCreateNestedManyWithoutAdminProfileInput
+  recordedPayments?: Prisma.PaymentCreateNestedManyWithoutRecordedByAdminInput
+  platformSubscription?: Prisma.PlatformSubscriptionCreateNestedOneWithoutAdminProfileInput
+  StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutAdminProfileInput
+  sentStaffInvites?: Prisma.StaffInviteCreateNestedManyWithoutInvitedByAdminProfileInput
+  StaffRoleAssignment?: Prisma.StaffRoleAssignmentCreateNestedManyWithoutAssignedByAdminInput
+  managedGyms?: Prisma.GymCreateNestedManyWithoutAdminsInput
+}
+
+export type AdminProfileUncheckedCreateWithoutQueriedMemberInput = {
+  id?: string
+  userId: string
+  unofficialWhatsappClientId?: string | null
+  unofficialWhatsappAPIKey?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  createdGyms?: Prisma.GymUncheckedCreateNestedManyWithoutCreatorInput
+  sentInvites?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutInvitedByAdminProfileInput
+  migrationRequests?: Prisma.MigrationRequestUncheckedCreateNestedManyWithoutRequesterInput
+  Payment?: Prisma.PaymentUncheckedCreateNestedManyWithoutAdminProfileInput
+  recordedPayments?: Prisma.PaymentUncheckedCreateNestedManyWithoutRecordedByAdminInput
+  platformSubscription?: Prisma.PlatformSubscriptionUncheckedCreateNestedOneWithoutAdminProfileInput
+  StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutAdminProfileInput
+  sentStaffInvites?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutInvitedByAdminProfileInput
+  StaffRoleAssignment?: Prisma.StaffRoleAssignmentUncheckedCreateNestedManyWithoutAssignedByAdminInput
+  managedGyms?: Prisma.GymUncheckedCreateNestedManyWithoutAdminsInput
+}
+
+export type AdminProfileCreateOrConnectWithoutQueriedMemberInput = {
+  where: Prisma.AdminProfileWhereUniqueInput
+  create: Prisma.XOR<Prisma.AdminProfileCreateWithoutQueriedMemberInput, Prisma.AdminProfileUncheckedCreateWithoutQueriedMemberInput>
+}
+
+export type AdminProfileUpsertWithoutQueriedMemberInput = {
+  update: Prisma.XOR<Prisma.AdminProfileUpdateWithoutQueriedMemberInput, Prisma.AdminProfileUncheckedUpdateWithoutQueriedMemberInput>
+  create: Prisma.XOR<Prisma.AdminProfileCreateWithoutQueriedMemberInput, Prisma.AdminProfileUncheckedCreateWithoutQueriedMemberInput>
+  where?: Prisma.AdminProfileWhereInput
+}
+
+export type AdminProfileUpdateToOneWithWhereWithoutQueriedMemberInput = {
+  where?: Prisma.AdminProfileWhereInput
+  data: Prisma.XOR<Prisma.AdminProfileUpdateWithoutQueriedMemberInput, Prisma.AdminProfileUncheckedUpdateWithoutQueriedMemberInput>
+}
+
+export type AdminProfileUpdateWithoutQueriedMemberInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  unofficialWhatsappClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  unofficialWhatsappAPIKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutAdminProfileNestedInput
+  createdGyms?: Prisma.GymUpdateManyWithoutCreatorNestedInput
+  sentInvites?: Prisma.MemberInviteUpdateManyWithoutInvitedByAdminProfileNestedInput
+  migrationRequests?: Prisma.MigrationRequestUpdateManyWithoutRequesterNestedInput
+  Payment?: Prisma.PaymentUpdateManyWithoutAdminProfileNestedInput
+  recordedPayments?: Prisma.PaymentUpdateManyWithoutRecordedByAdminNestedInput
+  platformSubscription?: Prisma.PlatformSubscriptionUpdateOneWithoutAdminProfileNestedInput
+  StaffInvite?: Prisma.StaffInviteUpdateManyWithoutAdminProfileNestedInput
+  sentStaffInvites?: Prisma.StaffInviteUpdateManyWithoutInvitedByAdminProfileNestedInput
+  StaffRoleAssignment?: Prisma.StaffRoleAssignmentUpdateManyWithoutAssignedByAdminNestedInput
+  managedGyms?: Prisma.GymUpdateManyWithoutAdminsNestedInput
+}
+
+export type AdminProfileUncheckedUpdateWithoutQueriedMemberInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  unofficialWhatsappClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  unofficialWhatsappAPIKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdGyms?: Prisma.GymUncheckedUpdateManyWithoutCreatorNestedInput
+  sentInvites?: Prisma.MemberInviteUncheckedUpdateManyWithoutInvitedByAdminProfileNestedInput
   migrationRequests?: Prisma.MigrationRequestUncheckedUpdateManyWithoutRequesterNestedInput
   Payment?: Prisma.PaymentUncheckedUpdateManyWithoutAdminProfileNestedInput
   recordedPayments?: Prisma.PaymentUncheckedUpdateManyWithoutRecordedByAdminNestedInput
@@ -1321,6 +1466,7 @@ export type AdminProfileCreateWithoutStaffInviteInput = {
   user: Prisma.UserCreateNestedOneWithoutAdminProfileInput
   createdGyms?: Prisma.GymCreateNestedManyWithoutCreatorInput
   sentInvites?: Prisma.MemberInviteCreateNestedManyWithoutInvitedByAdminProfileInput
+  QueriedMember?: Prisma.QueriedMemberCreateNestedManyWithoutAddedByAdminProfileInput
   migrationRequests?: Prisma.MigrationRequestCreateNestedManyWithoutRequesterInput
   Payment?: Prisma.PaymentCreateNestedManyWithoutAdminProfileInput
   recordedPayments?: Prisma.PaymentCreateNestedManyWithoutRecordedByAdminInput
@@ -1339,6 +1485,7 @@ export type AdminProfileUncheckedCreateWithoutStaffInviteInput = {
   updatedAt?: Date | string
   createdGyms?: Prisma.GymUncheckedCreateNestedManyWithoutCreatorInput
   sentInvites?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutInvitedByAdminProfileInput
+  QueriedMember?: Prisma.QueriedMemberUncheckedCreateNestedManyWithoutAddedByAdminProfileInput
   migrationRequests?: Prisma.MigrationRequestUncheckedCreateNestedManyWithoutRequesterInput
   Payment?: Prisma.PaymentUncheckedCreateNestedManyWithoutAdminProfileInput
   recordedPayments?: Prisma.PaymentUncheckedCreateNestedManyWithoutRecordedByAdminInput
@@ -1362,6 +1509,7 @@ export type AdminProfileCreateWithoutSentStaffInvitesInput = {
   user: Prisma.UserCreateNestedOneWithoutAdminProfileInput
   createdGyms?: Prisma.GymCreateNestedManyWithoutCreatorInput
   sentInvites?: Prisma.MemberInviteCreateNestedManyWithoutInvitedByAdminProfileInput
+  QueriedMember?: Prisma.QueriedMemberCreateNestedManyWithoutAddedByAdminProfileInput
   migrationRequests?: Prisma.MigrationRequestCreateNestedManyWithoutRequesterInput
   Payment?: Prisma.PaymentCreateNestedManyWithoutAdminProfileInput
   recordedPayments?: Prisma.PaymentCreateNestedManyWithoutRecordedByAdminInput
@@ -1380,6 +1528,7 @@ export type AdminProfileUncheckedCreateWithoutSentStaffInvitesInput = {
   updatedAt?: Date | string
   createdGyms?: Prisma.GymUncheckedCreateNestedManyWithoutCreatorInput
   sentInvites?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutInvitedByAdminProfileInput
+  QueriedMember?: Prisma.QueriedMemberUncheckedCreateNestedManyWithoutAddedByAdminProfileInput
   migrationRequests?: Prisma.MigrationRequestUncheckedCreateNestedManyWithoutRequesterInput
   Payment?: Prisma.PaymentUncheckedCreateNestedManyWithoutAdminProfileInput
   recordedPayments?: Prisma.PaymentUncheckedCreateNestedManyWithoutRecordedByAdminInput
@@ -1414,6 +1563,7 @@ export type AdminProfileUpdateWithoutStaffInviteInput = {
   user?: Prisma.UserUpdateOneRequiredWithoutAdminProfileNestedInput
   createdGyms?: Prisma.GymUpdateManyWithoutCreatorNestedInput
   sentInvites?: Prisma.MemberInviteUpdateManyWithoutInvitedByAdminProfileNestedInput
+  QueriedMember?: Prisma.QueriedMemberUpdateManyWithoutAddedByAdminProfileNestedInput
   migrationRequests?: Prisma.MigrationRequestUpdateManyWithoutRequesterNestedInput
   Payment?: Prisma.PaymentUpdateManyWithoutAdminProfileNestedInput
   recordedPayments?: Prisma.PaymentUpdateManyWithoutRecordedByAdminNestedInput
@@ -1432,6 +1582,7 @@ export type AdminProfileUncheckedUpdateWithoutStaffInviteInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdGyms?: Prisma.GymUncheckedUpdateManyWithoutCreatorNestedInput
   sentInvites?: Prisma.MemberInviteUncheckedUpdateManyWithoutInvitedByAdminProfileNestedInput
+  QueriedMember?: Prisma.QueriedMemberUncheckedUpdateManyWithoutAddedByAdminProfileNestedInput
   migrationRequests?: Prisma.MigrationRequestUncheckedUpdateManyWithoutRequesterNestedInput
   Payment?: Prisma.PaymentUncheckedUpdateManyWithoutAdminProfileNestedInput
   recordedPayments?: Prisma.PaymentUncheckedUpdateManyWithoutRecordedByAdminNestedInput
@@ -1461,6 +1612,7 @@ export type AdminProfileUpdateWithoutSentStaffInvitesInput = {
   user?: Prisma.UserUpdateOneRequiredWithoutAdminProfileNestedInput
   createdGyms?: Prisma.GymUpdateManyWithoutCreatorNestedInput
   sentInvites?: Prisma.MemberInviteUpdateManyWithoutInvitedByAdminProfileNestedInput
+  QueriedMember?: Prisma.QueriedMemberUpdateManyWithoutAddedByAdminProfileNestedInput
   migrationRequests?: Prisma.MigrationRequestUpdateManyWithoutRequesterNestedInput
   Payment?: Prisma.PaymentUpdateManyWithoutAdminProfileNestedInput
   recordedPayments?: Prisma.PaymentUpdateManyWithoutRecordedByAdminNestedInput
@@ -1479,6 +1631,7 @@ export type AdminProfileUncheckedUpdateWithoutSentStaffInvitesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdGyms?: Prisma.GymUncheckedUpdateManyWithoutCreatorNestedInput
   sentInvites?: Prisma.MemberInviteUncheckedUpdateManyWithoutInvitedByAdminProfileNestedInput
+  QueriedMember?: Prisma.QueriedMemberUncheckedUpdateManyWithoutAddedByAdminProfileNestedInput
   migrationRequests?: Prisma.MigrationRequestUncheckedUpdateManyWithoutRequesterNestedInput
   Payment?: Prisma.PaymentUncheckedUpdateManyWithoutAdminProfileNestedInput
   recordedPayments?: Prisma.PaymentUncheckedUpdateManyWithoutRecordedByAdminNestedInput
@@ -1497,6 +1650,7 @@ export type AdminProfileCreateWithoutMigrationRequestsInput = {
   user: Prisma.UserCreateNestedOneWithoutAdminProfileInput
   createdGyms?: Prisma.GymCreateNestedManyWithoutCreatorInput
   sentInvites?: Prisma.MemberInviteCreateNestedManyWithoutInvitedByAdminProfileInput
+  QueriedMember?: Prisma.QueriedMemberCreateNestedManyWithoutAddedByAdminProfileInput
   Payment?: Prisma.PaymentCreateNestedManyWithoutAdminProfileInput
   recordedPayments?: Prisma.PaymentCreateNestedManyWithoutRecordedByAdminInput
   platformSubscription?: Prisma.PlatformSubscriptionCreateNestedOneWithoutAdminProfileInput
@@ -1515,6 +1669,7 @@ export type AdminProfileUncheckedCreateWithoutMigrationRequestsInput = {
   updatedAt?: Date | string
   createdGyms?: Prisma.GymUncheckedCreateNestedManyWithoutCreatorInput
   sentInvites?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutInvitedByAdminProfileInput
+  QueriedMember?: Prisma.QueriedMemberUncheckedCreateNestedManyWithoutAddedByAdminProfileInput
   Payment?: Prisma.PaymentUncheckedCreateNestedManyWithoutAdminProfileInput
   recordedPayments?: Prisma.PaymentUncheckedCreateNestedManyWithoutRecordedByAdminInput
   platformSubscription?: Prisma.PlatformSubscriptionUncheckedCreateNestedOneWithoutAdminProfileInput
@@ -1549,6 +1704,7 @@ export type AdminProfileUpdateWithoutMigrationRequestsInput = {
   user?: Prisma.UserUpdateOneRequiredWithoutAdminProfileNestedInput
   createdGyms?: Prisma.GymUpdateManyWithoutCreatorNestedInput
   sentInvites?: Prisma.MemberInviteUpdateManyWithoutInvitedByAdminProfileNestedInput
+  QueriedMember?: Prisma.QueriedMemberUpdateManyWithoutAddedByAdminProfileNestedInput
   Payment?: Prisma.PaymentUpdateManyWithoutAdminProfileNestedInput
   recordedPayments?: Prisma.PaymentUpdateManyWithoutRecordedByAdminNestedInput
   platformSubscription?: Prisma.PlatformSubscriptionUpdateOneWithoutAdminProfileNestedInput
@@ -1567,6 +1723,7 @@ export type AdminProfileUncheckedUpdateWithoutMigrationRequestsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdGyms?: Prisma.GymUncheckedUpdateManyWithoutCreatorNestedInput
   sentInvites?: Prisma.MemberInviteUncheckedUpdateManyWithoutInvitedByAdminProfileNestedInput
+  QueriedMember?: Prisma.QueriedMemberUncheckedUpdateManyWithoutAddedByAdminProfileNestedInput
   Payment?: Prisma.PaymentUncheckedUpdateManyWithoutAdminProfileNestedInput
   recordedPayments?: Prisma.PaymentUncheckedUpdateManyWithoutRecordedByAdminNestedInput
   platformSubscription?: Prisma.PlatformSubscriptionUncheckedUpdateOneWithoutAdminProfileNestedInput
@@ -1585,6 +1742,7 @@ export type AdminProfileUpdateWithoutManagedGymsInput = {
   user?: Prisma.UserUpdateOneRequiredWithoutAdminProfileNestedInput
   createdGyms?: Prisma.GymUpdateManyWithoutCreatorNestedInput
   sentInvites?: Prisma.MemberInviteUpdateManyWithoutInvitedByAdminProfileNestedInput
+  QueriedMember?: Prisma.QueriedMemberUpdateManyWithoutAddedByAdminProfileNestedInput
   migrationRequests?: Prisma.MigrationRequestUpdateManyWithoutRequesterNestedInput
   Payment?: Prisma.PaymentUpdateManyWithoutAdminProfileNestedInput
   recordedPayments?: Prisma.PaymentUpdateManyWithoutRecordedByAdminNestedInput
@@ -1603,6 +1761,7 @@ export type AdminProfileUncheckedUpdateWithoutManagedGymsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdGyms?: Prisma.GymUncheckedUpdateManyWithoutCreatorNestedInput
   sentInvites?: Prisma.MemberInviteUncheckedUpdateManyWithoutInvitedByAdminProfileNestedInput
+  QueriedMember?: Prisma.QueriedMemberUncheckedUpdateManyWithoutAddedByAdminProfileNestedInput
   migrationRequests?: Prisma.MigrationRequestUncheckedUpdateManyWithoutRequesterNestedInput
   Payment?: Prisma.PaymentUncheckedUpdateManyWithoutAdminProfileNestedInput
   recordedPayments?: Prisma.PaymentUncheckedUpdateManyWithoutRecordedByAdminNestedInput
@@ -1629,6 +1788,7 @@ export type AdminProfileUncheckedUpdateManyWithoutManagedGymsInput = {
 export type AdminProfileCountOutputType = {
   createdGyms: number
   sentInvites: number
+  QueriedMember: number
   migrationRequests: number
   Payment: number
   recordedPayments: number
@@ -1641,6 +1801,7 @@ export type AdminProfileCountOutputType = {
 export type AdminProfileCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   createdGyms?: boolean | AdminProfileCountOutputTypeCountCreatedGymsArgs
   sentInvites?: boolean | AdminProfileCountOutputTypeCountSentInvitesArgs
+  QueriedMember?: boolean | AdminProfileCountOutputTypeCountQueriedMemberArgs
   migrationRequests?: boolean | AdminProfileCountOutputTypeCountMigrationRequestsArgs
   Payment?: boolean | AdminProfileCountOutputTypeCountPaymentArgs
   recordedPayments?: boolean | AdminProfileCountOutputTypeCountRecordedPaymentsArgs
@@ -1672,6 +1833,13 @@ export type AdminProfileCountOutputTypeCountCreatedGymsArgs<ExtArgs extends runt
  */
 export type AdminProfileCountOutputTypeCountSentInvitesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.MemberInviteWhereInput
+}
+
+/**
+ * AdminProfileCountOutputType without action
+ */
+export type AdminProfileCountOutputTypeCountQueriedMemberArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.QueriedMemberWhereInput
 }
 
 /**
@@ -1734,6 +1902,7 @@ export type AdminProfileSelect<ExtArgs extends runtime.Types.Extensions.Internal
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   createdGyms?: boolean | Prisma.AdminProfile$createdGymsArgs<ExtArgs>
   sentInvites?: boolean | Prisma.AdminProfile$sentInvitesArgs<ExtArgs>
+  QueriedMember?: boolean | Prisma.AdminProfile$QueriedMemberArgs<ExtArgs>
   migrationRequests?: boolean | Prisma.AdminProfile$migrationRequestsArgs<ExtArgs>
   Payment?: boolean | Prisma.AdminProfile$PaymentArgs<ExtArgs>
   recordedPayments?: boolean | Prisma.AdminProfile$recordedPaymentsArgs<ExtArgs>
@@ -1779,6 +1948,7 @@ export type AdminProfileInclude<ExtArgs extends runtime.Types.Extensions.Interna
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   createdGyms?: boolean | Prisma.AdminProfile$createdGymsArgs<ExtArgs>
   sentInvites?: boolean | Prisma.AdminProfile$sentInvitesArgs<ExtArgs>
+  QueriedMember?: boolean | Prisma.AdminProfile$QueriedMemberArgs<ExtArgs>
   migrationRequests?: boolean | Prisma.AdminProfile$migrationRequestsArgs<ExtArgs>
   Payment?: boolean | Prisma.AdminProfile$PaymentArgs<ExtArgs>
   recordedPayments?: boolean | Prisma.AdminProfile$recordedPaymentsArgs<ExtArgs>
@@ -1802,6 +1972,7 @@ export type $AdminProfilePayload<ExtArgs extends runtime.Types.Extensions.Intern
     user: Prisma.$UserPayload<ExtArgs>
     createdGyms: Prisma.$GymPayload<ExtArgs>[]
     sentInvites: Prisma.$MemberInvitePayload<ExtArgs>[]
+    QueriedMember: Prisma.$QueriedMemberPayload<ExtArgs>[]
     migrationRequests: Prisma.$MigrationRequestPayload<ExtArgs>[]
     Payment: Prisma.$PaymentPayload<ExtArgs>[]
     recordedPayments: Prisma.$PaymentPayload<ExtArgs>[]
@@ -2215,6 +2386,7 @@ export interface Prisma__AdminProfileClient<T, Null = never, ExtArgs extends run
   user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   createdGyms<T extends Prisma.AdminProfile$createdGymsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AdminProfile$createdGymsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$GymPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   sentInvites<T extends Prisma.AdminProfile$sentInvitesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AdminProfile$sentInvitesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MemberInvitePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  QueriedMember<T extends Prisma.AdminProfile$QueriedMemberArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AdminProfile$QueriedMemberArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$QueriedMemberPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   migrationRequests<T extends Prisma.AdminProfile$migrationRequestsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AdminProfile$migrationRequestsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MigrationRequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   Payment<T extends Prisma.AdminProfile$PaymentArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AdminProfile$PaymentArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PaymentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   recordedPayments<T extends Prisma.AdminProfile$recordedPaymentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AdminProfile$recordedPaymentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PaymentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -2699,6 +2871,30 @@ export type AdminProfile$sentInvitesArgs<ExtArgs extends runtime.Types.Extension
   take?: number
   skip?: number
   distinct?: Prisma.MemberInviteScalarFieldEnum | Prisma.MemberInviteScalarFieldEnum[]
+}
+
+/**
+ * AdminProfile.QueriedMember
+ */
+export type AdminProfile$QueriedMemberArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the QueriedMember
+   */
+  select?: Prisma.QueriedMemberSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the QueriedMember
+   */
+  omit?: Prisma.QueriedMemberOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.QueriedMemberInclude<ExtArgs> | null
+  where?: Prisma.QueriedMemberWhereInput
+  orderBy?: Prisma.QueriedMemberOrderByWithRelationInput | Prisma.QueriedMemberOrderByWithRelationInput[]
+  cursor?: Prisma.QueriedMemberWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.QueriedMemberScalarFieldEnum | Prisma.QueriedMemberScalarFieldEnum[]
 }
 
 /**

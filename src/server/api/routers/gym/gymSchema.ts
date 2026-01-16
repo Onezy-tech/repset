@@ -323,3 +323,41 @@ export const createQueryMemberInput = z.object({
   phone: z.string(),
   invitedByAdminProfileId: z.string(),
 });
+
+// Queried Members schemas
+export const createQueriedMemberInput = z.object({
+  gymId: z.string(),
+  name: z.string().min(1, "Name is required"),
+  phone: z.string().min(1, "Phone is required"),
+  email: z.string().email().optional(),
+  notes: z.string().optional(),
+  addedByAdminProfileId: z.string(),
+});
+
+export const getQueriedMembersInput = z.object({
+  gymId: z.string(),
+  search: z.string().optional(),
+  startDate: z.date().optional(),
+  endDate: z.date().optional(),
+  page: z.number().min(1).default(1),
+  limit: z.number().min(1).max(100).default(12),
+  sortBy: z.enum(["createdAt", "updatedAt", "name"]).default("createdAt"),
+  sortOrder: z.enum(["asc", "desc"]).default("desc"),
+});
+
+export const updateQueriedMemberInput = z.object({
+  id: z.string(),
+  name: z.string().min(1, "Name is required").optional(),
+  phone: z.string().optional(),
+  email: z.string().email().optional(),
+  notes: z.string().optional(),
+});
+
+export const deleteQueriedMemberInput = z.object({
+  id: z.string(),
+});
+
+export const requeryQueriedMemberInput = z.object({
+  id: z.string(),
+  gymId: z.string(),
+});

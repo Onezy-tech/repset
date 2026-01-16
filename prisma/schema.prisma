@@ -65,6 +65,7 @@ model AdminProfile {
   user                       User                  @relation(fields: [userId], references: [id])
   createdGyms                Gym[]                 @relation("GymCreator")
   sentInvites                MemberInvite[]
+  QueriedMember              QueriedMember[]
   migrationRequests          MigrationRequest[]
   Payment                    Payment[]
   recordedPayments           Payment[]             @relation("AdminRecordedPayments")
@@ -459,6 +460,7 @@ model Gym {
   qrCodes              GymQRCode[]
   invoices             Invoice[]             @relation("GymInvoices")
   MemberInvite         MemberInvite[]
+  QueriedMember        QueriedMember[]
   migrationRequests    MigrationRequest[]
   Notification         Notification[]
   Payment              Payment[]
@@ -710,6 +712,25 @@ model MemberInvite {
   @@index([email])
   @@index([invitedByAdminProfileId])
   @@index([createdUserId])
+}
+
+model QueriedMember {
+  id                      String        @id @default(cuid())
+  gymId                   String
+  name                    String        @db.VarChar(100)
+  phone                   String        @db.VarChar(20)
+  email                   String?       @db.VarChar(255)
+  notes                   String?       @db.Text
+  addedByAdminProfileId   String?
+  createdAt               DateTime      @default(now())
+  updatedAt               DateTime      @updatedAt
+  gym                     Gym           @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  addedByAdminProfile     AdminProfile? @relation(fields: [addedByAdminProfileId], references: [id])
+
+  @@index([gymId])
+  @@index([phone])
+  @@index([email])
+  @@index([addedByAdminProfileId])
 }
 
 model StaffInvite {

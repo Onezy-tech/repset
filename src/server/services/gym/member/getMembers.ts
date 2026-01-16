@@ -1,4 +1,4 @@
-import { InviteStatus, SubscriptionStatus } from "@/lib/prisma/generated/client";
+import { SubscriptionStatus } from "@/lib/prisma/generated/client";
 import { FinancialCalculationService } from "@/server/services/gym/financial/FinancialCalculationService";
 import { withServiceErrorHandling } from "@/server/utils/errorHandling";
 import { ServiceContext } from "@/types/service";
@@ -327,9 +327,6 @@ export async function getMembers(
             case "EXPIRED":
               inviteStatus = "expired";
               break;
-            case "QUERIED":
-              inviteStatus = "queried";
-              break;
             default:
               inviteStatus = "direct";
           }
@@ -436,69 +433,8 @@ export async function getMembers(
         };
       });
 
-      // Fetch query members (QUERIED status) and add them to the list
-      const queryMembers = await ctx.prisma.memberInvite.findMany({
-        where: {
-          gymId: gymId,
-          inviteStatus: InviteStatus.QUERIED,
-          ...(search ? {
-            OR: [
-              { name: { contains: search, mode: "insensitive" } },
-              { email: { contains: search, mode: "insensitive" } },
-              { phone: { contains: search, mode: "insensitive" } },
-            ],
-          } : {}),
-        },
-        orderBy: {
-          createdAt: "desc",
-        },
-      });
-
-      // Transform query members to match member format
-      const transformedQueryMembers = queryMembers.map((qm) => {
-
-        return {
-          id: qm.id,
-          user: {
-            id: qm.id, // Use invite ID as user ID for query members
-            name: qm.name || "",
-            email: qm.email || "",
-            phone: qm.phone || "",
-            imageUrl: null,
-            createdAt: qm.createdAt,
-            updatedAt: qm.updatedAt,
-          },
-          gymId: gymId,
-          joinDate: qm.createdAt,
-          status: "none" as any, // No subscription status for queried members
-          avatar: null,
-          lastCheckIn: null,
-          totalVisits: 0,
-          renewalDate: null,
-          paymentStatus: "pending" as any,
-          monthlyVisits: 0,
-          averageSessionDuration: 0,
-          outstandingAmount: 0,
-          totalPaid: 0,
-          originalPlanPrice: 0,
-          hasDiscount: false,
-          discountAmount: 0,
-          discountType: null,
-          originalAmount: 0,
-          finalAmount: 0,
-          lastPaymentDate: null,
-          inviteStatus: "queried",
-          inviteDate: qm.createdAt,
-          inviteAcceptedDate: null,
-          plan: null,
-          subscription: null,
-          createdAt: qm.createdAt,
-          updatedAt: qm.updatedAt,
-        };
-      });
-
-      // Merge query members with regular members
-      const allMembers = [...members, ...transformedQueryMembers];
+      // Combine all members
+      const allMembers = [...members];
 
       // Apply new filters
       let filteredMembers = allMembers;
