@@ -1,12 +1,11 @@
-const { PrismaClient } = require('@prisma/client');
-const { faker } = require('@faker-js/faker');
-
-const prisma = new PrismaClient();
+import { faker } from '@faker-js/faker';
+import 'dotenv/config';
+import { prisma } from '../src/db/index.js';
 
 // Your existing data IDs from the data folder
-const ADMIN_USER_ID = 'cmgnr6g6w0000mh0uib65eq59';
-const ADMIN_PROFILE_ID = 'cmgnr9hw60002mh0uwtvxp5wu';
-const DEMO_GYM_ID = 'cmgnr9hzr0004mh0uh4h5ssdt'; // Test Demo Gym ID
+const ADMIN_USER_ID = 'cmkjx8npf000904ib9sl48yie';
+const ADMIN_PROFILE_ID = 'cmkjx8jvf000404ibi83ix2r0';
+const DEMO_GYM_ID = 'cmkjx8njd000704ibnzfwq3eo'; // Test Demo Gym ID
 
 // Realistic Indian names by region
 const INDIAN_NAMES = {
@@ -289,7 +288,7 @@ async function main() {
       const isMale = faker.datatype.boolean();
       const staffName = faker.helpers.arrayElement(isMale ? INDIAN_NAMES.male : INDIAN_NAMES.female);
       const role = faker.helpers.arrayElement(staffRoles);
-      const joinDate = createDateInRange(new Date(2023, 0, 1), new Date(2024, 8, 1));
+      const joinDate = createDateInRange(new Date(2024, 0, 1), new Date(2025, 8, 1));
       
       const timestamp = Date.now();
       const randomSuffix = faker.string.alphanumeric(6);
@@ -419,7 +418,7 @@ async function main() {
       
       const isMale = faker.datatype.boolean();
       const memberName = faker.helpers.arrayElement(isMale ? INDIAN_NAMES.male : INDIAN_NAMES.female);
-      const joinDate = createDateInRange(new Date(2023, 6, 1), new Date(2024, 9, 1)); // Last 15 months
+      const joinDate = createDateInRange(new Date(2024, 6, 1), new Date(2025, 9, 1)); // Last 15 months
       
       const timestamp = Date.now();
       const randomSuffix = faker.string.alphanumeric(6);
@@ -496,8 +495,6 @@ async function main() {
           currentPeriodEnd: subscriptionEndDate,
           status: subscriptionStatus,
           autoRenewal: faker.datatype.boolean(0.6), // 60% have auto-renewal
-          totalPaid: selectedPlan.price,
-          lastPaymentDate: subscriptionStartDate,
           createdAt: subscriptionStartDate,
           updatedAt: subscriptionStartDate
         }
@@ -814,14 +811,14 @@ async function main() {
     const allUsers = [...createdStaff.map(s => s.user), ...createdMembers.map(m => m.user)];
     
     const notificationTemplates = [
-      { title: 'Welcome to Test Demo Gym!', message: 'Welcome! We\'re excited to have you as part of our fitness family.' },
-      { title: 'Payment Successful', message: 'Your payment has been processed successfully. Thank you for choosing us!' },
-      { title: 'Class Reminder', message: 'Don\'t forget about your upcoming yoga class tomorrow at 7 AM.' },
-      { title: 'Membership Expiring Soon', message: 'Your membership expires in 5 days. Renew now to continue your fitness journey.' },
-      { title: 'New Workout Plan Available', message: 'A personalized workout plan based on your goals is now available.' },
-      { title: 'Achievement Unlocked!', message: 'Congratulations! You\'ve completed 10 workouts this month.' },
-      { title: 'Health Tip', message: 'Remember to stay hydrated during your workouts. Aim for 8-10 glasses of water daily.' },
-      { title: 'Special Offer', message: 'Bring a friend and get 20% off your next membership renewal!' }
+      { title: 'Welcome to Test Demo Gym!', message: 'Welcome! We\'re excited to have you as part of our fitness family.', type: 'SYSTEM_ANNOUNCEMENT' },
+      { title: 'Payment Successful', message: 'Your payment has been processed successfully. Thank you for choosing us!', type: 'PAYMENT_SUCCESS' },
+      { title: 'Class Reminder', message: 'Don\'t forget about your upcoming yoga class tomorrow at 7 AM.', type: 'CLASS_REMINDER' },
+      { title: 'Membership Expiring Soon', message: 'Your membership expires in 5 days. Renew now to continue your fitness journey.', type: 'MEMBERSHIP_EXPIRING' },
+      { title: 'New Workout Plan Available', message: 'A personalized workout plan based on your goals is now available.', type: 'SYSTEM_ANNOUNCEMENT' },
+      { title: 'Achievement Unlocked!', message: 'Congratulations! You\'ve completed 10 workouts this month.', type: 'SYSTEM_ANNOUNCEMENT' },
+      { title: 'Health Tip', message: 'Remember to stay hydrated during your workouts. Aim for 8-10 glasses of water daily.', type: 'SYSTEM_ANNOUNCEMENT' },
+      { title: 'Special Offer', message: 'Bring a friend and get 20% off your next membership renewal!', type: 'SYSTEM_ANNOUNCEMENT' }
     ];
     
     for (const user of allUsers) {
@@ -836,6 +833,7 @@ async function main() {
             userId: user.id,
             title: notification.title,
             message: notification.message,
+            type: notification.type,
             isRead: faker.datatype.boolean(0.4), // 40% read
             createdAt: notificationDate,
             updatedAt: notificationDate

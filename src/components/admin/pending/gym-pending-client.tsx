@@ -49,6 +49,13 @@ export default function GymPendingClient() {
   const utils = api.useUtils();
   const gymId = searchParams?.get("gymId") || "";
   const [gymData, setGymData] = useState<GymData | null>(null);
+
+  // Debug: Log gymId to help troubleshoot
+  useEffect(() => {
+    if (process.env.NODE_ENV === 'development') {
+      console.log('[GymPendingClient] gymId from URL:', gymId);
+    }
+  }, [gymId]);
   const [selectedPlan, setSelectedPlan] = useState<string>("");
   const [billingCycle, setBillingCycle] = useState<"monthly" | "yearly">("monthly");
   const [isPaymentLoading, setIsPaymentLoading] = useState(false);
@@ -79,6 +86,22 @@ export default function GymPendingClient() {
     refetch,
   } = api.gym.status.getStatus.useQuery({ gymId }, queryOptions);
 
+  // Debug: Log query state
+  useEffect(() => {
+    if (process.env.NODE_ENV === 'development') {
+      console.log('[GymPendingClient] Query state:', {
+        isLoading,
+        hasData: !!gymStatusData,
+        hasError: !!error,
+        gymData: gymData,
+        queryEnabled: !!gymId
+      });
+      if (error) {
+        console.error('[GymPendingClient] Query error:', error);
+      }
+    }
+  }, [isLoading, gymStatusData, error, gymData, gymId]);
+
   const { data: platformPlans } = api.platform.plan.getAll.useQuery();
   const { data: mySubscription } = api.platform.subscription.getMy.useQuery();
 
@@ -99,6 +122,11 @@ export default function GymPendingClient() {
   useEffect(() => {
     if (gymStatusData?.success && gymStatusData.data) {
       setGymData(gymStatusData.data);
+    } else if (gymStatusData && !gymStatusData.success) {
+      // Query returned but was not successful
+      if (process.env.NODE_ENV === 'development') {
+        console.error('[GymPendingClient] Query returned unsuccessful:', gymStatusData);
+      }
     }
   }, [gymStatusData]);
 
@@ -427,6 +455,37 @@ export default function GymPendingClient() {
     return undefined;
   }, [showToast.show]);
 
+  // Handle missing gymId
+  if (!gymId) {
+    return (
+      <div className="min-h-screen bg-gray-950 text-white flex items-center justify-center px-4">
+        <div className="text-center max-w-md w-full">
+          <div className="w-12 h-12 md:w-16 md:h-16 bg-amber-600/20 rounded-full flex items-center justify-center mx-auto mb-3 md:mb-4">
+            <i className="ri-error-warning-line text-amber-400 text-xl md:text-2xl"></i>
+          </div>
+          <h1 className="text-xl md:text-2xl font-bold mb-2">Gym ID Missing</h1>
+          <p className="text-gray-400 mb-4 md:mb-6 text-sm md:text-base">
+            No gym ID was provided. Please complete the gym registration process.
+          </p>
+          <div className="space-y-3">
+            <Link
+              href="/register"
+              className="block w-full bg-red-600 hover:bg-red-700 text-white py-2 px-4 rounded-lg font-medium transition-colors text-sm md:text-base"
+            >
+              Register New Gym
+            </Link>
+            <Link
+              href="/"
+              className="block w-full bg-gray-800 hover:bg-gray-700 text-white py-2 px-4 rounded-lg font-medium transition-colors text-sm md:text-base"
+            >
+              Go Home
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   // Loading state
   if (isLoading) {
     return (
@@ -434,6 +493,9 @@ export default function GymPendingClient() {
         <div className="text-center">
           <div className="w-10 h-10 md:w-12 md:h-12 border-4 border-red-600 border-t-transparent rounded-full animate-spin mx-auto mb-3 md:mb-4"></div>
           <p className="text-gray-400 text-sm md:text-base">Loading gym information...</p>
+          {process.env.NODE_ENV === 'development' && (
+            <p className="text-gray-500 text-xs mt-2">Gym ID: {gymId}</p>
+          )}
         </div>
       </div>
     );

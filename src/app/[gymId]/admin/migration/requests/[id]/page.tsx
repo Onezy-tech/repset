@@ -171,7 +171,7 @@ export default function MigrationRequestDetailsPage() {
   };
 
   const PriorityBadge = ({ priority }: { priority: keyof typeof priorityConfig }) => {
-    const config = priorityConfig[priority];
+    const config = priorityConfig[priority] || priorityConfig.NORMAL;
     return (
       <div className={`inline-flex items-center px-2 py-1 rounded text-xs font-medium ${config.bgColor} ${config.color} border border-current/20`}>
         {config.label}

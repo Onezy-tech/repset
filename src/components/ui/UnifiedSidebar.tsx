@@ -395,15 +395,10 @@ export default function UnifiedSidebar({
           {
             label: "Migration",
             items: [
-              {
-                href: `/${gymId}/admin/migration`,
-                label: "Migrate Data",
-                icon: Database,
-                isComing: false,
-              },
+
               {
                 href: `/${gymId}/admin/migration/requests`,
-                label: "Migration Requests",
+                label: "Migration",
                 icon: FileText,
                 isComing: false,
               },
