@@ -17,7 +17,7 @@ CREATE TYPE "StressLevel" AS ENUM ('LOW', 'MODERATE', 'HIGH');
 CREATE TYPE "Timeline" AS ENUM ('THREE_MONTHS', 'SIX_MONTHS', 'TWELVE_MONTHS');
 
 -- CreateEnum
-CREATE TYPE "SubscriptionStatus" AS ENUM ('ACTIVE', 'INACTIVE', 'CANCELLED', 'EXPIRED');
+CREATE TYPE "SubscriptionStatus" AS ENUM ('ACTIVE', 'INACTIVE', 'CANCELLED', 'EXPIRED', 'PAUSED');
 
 -- CreateEnum
 CREATE TYPE "PlatformPlanStatus" AS ENUM ('ACTIVE', 'INACTIVE');
@@ -91,6 +91,12 @@ CREATE TYPE "MigrationStatus" AS ENUM ('PENDING', 'PROCESSING', 'REVIEWING', 'CO
 -- CreateEnum
 CREATE TYPE "MigrationPriority" AS ENUM ('LOW', 'MEDIUM', 'HIGH', 'URGENT');
 
+-- CreateEnum
+CREATE TYPE "NotificationPriority" AS ENUM ('LOW', 'MEDIUM', 'HIGH');
+
+-- CreateEnum
+CREATE TYPE "NotificationType" AS ENUM ('ATTENDANCE_CHECK_IN', 'ATTENDANCE_CHECK_OUT', 'PAYMENT_SUCCESS', 'PAYMENT_FAILED', 'CLASS_REGISTERED', 'CLASS_CANCELLED', 'CLASS_REMINDER', 'MEMBERSHIP_EXPIRING', 'MEMBERSHIP_EXPIRED', 'STAFF_SHIFT_REMINDER', 'ADMIN_ALERT', 'SYSTEM_ANNOUNCEMENT', 'NEW_MEMBER_REGISTERED', 'PAYMENT_PENDING_APPROVAL', 'MEMBER_ISSUE_REPORTED');
+
 -- CreateTable
 CREATE TABLE "User" (
     "id" TEXT NOT NULL,
@@ -102,7 +108,6 @@ CREATE TABLE "User" (
     "platformRoles" "Role" NOT NULL DEFAULT 'USER',
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
-    "biometricId" INTEGER,
 
     CONSTRAINT "User_pkey" PRIMARY KEY ("id")
 );
@@ -160,6 +165,7 @@ CREATE TABLE "MemberProfile" (
     "workoutReminders" BOOLEAN NOT NULL DEFAULT true,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
+    "biometricId" TEXT,
 
     CONSTRAINT "MemberProfile_pkey" PRIMARY KEY ("id")
 );
@@ -209,6 +215,7 @@ CREATE TABLE "StaffProfile" (
     "updatedAt" TIMESTAMP(3) NOT NULL,
     "staffInviteId" TEXT,
     "activatedAt" TIMESTAMP(3),
+    "biometricId" TEXT,
 
     CONSTRAINT "StaffProfile_pkey" PRIMARY KEY ("id")
 );
@@ -326,12 +333,19 @@ CREATE TABLE "StaffRoleAssignment" (
 CREATE TABLE "Notification" (
     "id" TEXT NOT NULL,
     "userId" TEXT NOT NULL,
-    "title" TEXT,
+    "title" VARCHAR(200) NOT NULL,
     "message" TEXT NOT NULL,
     "link" TEXT,
     "isRead" BOOLEAN NOT NULL DEFAULT false,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
+    "gymId" TEXT,
+    "type" "NotificationType" NOT NULL,
+    "priority" "NotificationPriority" DEFAULT 'MEDIUM',
+    "actionData" JSONB,
+    "metadata" JSONB,
+    "readAt" TIMESTAMP(3),
+    "expiresAt" TIMESTAMP(3),
 
     CONSTRAINT "Notification_pkey" PRIMARY KEY ("id")
 );
@@ -497,11 +511,12 @@ CREATE TABLE "GymSubscription" (
     "lastStatusChange" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "statusChangedBy" TEXT,
     "statusChangeReason" TEXT,
-    "totalPaid" DOUBLE PRECISION NOT NULL DEFAULT 0,
-    "outstandingAmount" DOUBLE PRECISION NOT NULL DEFAULT 0,
     "lastPaymentDate" TIMESTAMP(3),
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
+    "pausedAt" TIMESTAMP(3),
+    "pauseReason" TEXT,
+    "pauseEndDate" TIMESTAMP(3),
 
     CONSTRAINT "GymSubscription_pkey" PRIMARY KEY ("id")
 );
@@ -617,6 +632,21 @@ CREATE TABLE "MemberInvite" (
     "updatedAt" TIMESTAMP(3) NOT NULL,
 
     CONSTRAINT "MemberInvite_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "QueriedMember" (
+    "id" TEXT NOT NULL,
+    "gymId" TEXT NOT NULL,
+    "name" VARCHAR(100) NOT NULL,
+    "phone" VARCHAR(20) NOT NULL,
+    "email" VARCHAR(255),
+    "notes" TEXT,
+    "addedByAdminProfileId" TEXT,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "QueriedMember_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
@@ -836,6 +866,21 @@ CREATE TABLE "MigrationNotification" (
 );
 
 -- CreateTable
+CREATE TABLE "NotificationPreference" (
+    "id" TEXT NOT NULL,
+    "userId" TEXT NOT NULL,
+    "enabledTypes" TEXT[],
+    "enableToast" BOOLEAN NOT NULL DEFAULT true,
+    "enablePush" BOOLEAN NOT NULL DEFAULT true,
+    "quietHoursStart" INTEGER,
+    "quietHoursEnd" INTEGER,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "NotificationPreference_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
 CREATE TABLE "_GymAdmins" (
     "A" TEXT NOT NULL,
     "B" TEXT NOT NULL,
@@ -850,13 +895,7 @@ CREATE UNIQUE INDEX "User_clerkId_key" ON "User"("clerkId");
 CREATE UNIQUE INDEX "User_email_key" ON "User"("email");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "User_biometricId_key" ON "User"("biometricId");
-
--- CreateIndex
 CREATE INDEX "User_email_idx" ON "User"("email");
-
--- CreateIndex
-CREATE INDEX "User_clerkId_idx" ON "User"("clerkId");
 
 -- CreateIndex
 CREATE INDEX "User_createdAt_idx" ON "User"("createdAt");
@@ -874,6 +913,9 @@ CREATE UNIQUE INDEX "AdminProfile_userId_key" ON "AdminProfile"("userId");
 CREATE UNIQUE INDEX "MemberProfile_userId_key" ON "MemberProfile"("userId");
 
 -- CreateIndex
+CREATE UNIQUE INDEX "MemberProfile_biometricId_key" ON "MemberProfile"("biometricId");
+
+-- CreateIndex
 CREATE UNIQUE INDEX "MeasurementType_code_key" ON "MeasurementType"("code");
 
 -- CreateIndex
@@ -887,6 +929,9 @@ CREATE UNIQUE INDEX "Measurement_memberProfileId_typeId_recordedAt_key" ON "Meas
 
 -- CreateIndex
 CREATE UNIQUE INDEX "StaffProfile_userId_key" ON "StaffProfile"("userId");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "StaffProfile_biometricId_key" ON "StaffProfile"("biometricId");
 
 -- CreateIndex
 CREATE INDEX "StaffProfile_employeeId_idx" ON "StaffProfile"("employeeId");
@@ -973,6 +1018,18 @@ CREATE UNIQUE INDEX "StaffRoleDefinition_gymId_name_key" ON "StaffRoleDefinition
 CREATE INDEX "StaffRoleAssignment_roleDefinitionId_idx" ON "StaffRoleAssignment"("roleDefinitionId");
 
 -- CreateIndex
+CREATE INDEX "Notification_expiresAt_idx" ON "Notification"("expiresAt");
+
+-- CreateIndex
+CREATE INDEX "Notification_gymId_createdAt_idx" ON "Notification"("gymId", "createdAt");
+
+-- CreateIndex
+CREATE INDEX "Notification_type_createdAt_idx" ON "Notification"("type", "createdAt");
+
+-- CreateIndex
+CREATE INDEX "Notification_userId_isRead_createdAt_idx" ON "Notification"("userId", "isRead", "createdAt");
+
+-- CreateIndex
 CREATE UNIQUE INDEX "PlatformPlan_razorpayPlanId_key" ON "PlatformPlan"("razorpayPlanId");
 
 -- CreateIndex
@@ -1057,6 +1114,9 @@ CREATE INDEX "GymSubscription_suspendedAt_idx" ON "GymSubscription"("suspendedAt
 CREATE INDEX "GymSubscription_lastPaymentDate_idx" ON "GymSubscription"("lastPaymentDate");
 
 -- CreateIndex
+CREATE INDEX "GymSubscription_planId_createdAt_idx" ON "GymSubscription"("planId", "createdAt");
+
+-- CreateIndex
 CREATE UNIQUE INDEX "Payment_providerOrderId_key" ON "Payment"("providerOrderId");
 
 -- CreateIndex
@@ -1082,6 +1142,9 @@ CREATE INDEX "Payment_recordedByAdminId_idx" ON "Payment"("recordedByAdminId");
 
 -- CreateIndex
 CREATE INDEX "Payment_receiptNumber_idx" ON "Payment"("receiptNumber");
+
+-- CreateIndex
+CREATE INDEX "Payment_gymId_planScope_status_createdAt_idx" ON "Payment"("gymId", "planScope", "status", "createdAt");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "Invoice_invoiceNumber_key" ON "Invoice"("invoiceNumber");
@@ -1130,6 +1193,18 @@ CREATE INDEX "MemberInvite_createdUserId_idx" ON "MemberInvite"("createdUserId")
 
 -- CreateIndex
 CREATE UNIQUE INDEX "MemberInvite_gymId_email_key" ON "MemberInvite"("gymId", "email");
+
+-- CreateIndex
+CREATE INDEX "QueriedMember_gymId_idx" ON "QueriedMember"("gymId");
+
+-- CreateIndex
+CREATE INDEX "QueriedMember_phone_idx" ON "QueriedMember"("phone");
+
+-- CreateIndex
+CREATE INDEX "QueriedMember_email_idx" ON "QueriedMember"("email");
+
+-- CreateIndex
+CREATE INDEX "QueriedMember_addedByAdminProfileId_idx" ON "QueriedMember"("addedByAdminProfileId");
 
 -- CreateIndex
 CREATE INDEX "StaffInvite_gymId_idx" ON "StaffInvite"("gymId");
@@ -1252,6 +1327,9 @@ CREATE INDEX "MigrationRequest_requesterId_idx" ON "MigrationRequest"("requester
 CREATE INDEX "MigrationNotification_recipientId_isRead_createdAt_idx" ON "MigrationNotification"("recipientId", "isRead", "createdAt");
 
 -- CreateIndex
+CREATE UNIQUE INDEX "NotificationPreference_userId_key" ON "NotificationPreference"("userId");
+
+-- CreateIndex
 CREATE INDEX "_GymAdmins_B_index" ON "_GymAdmins"("B");
 
 -- AddForeignKey
@@ -1313,6 +1391,9 @@ ALTER TABLE "StaffRoleAssignment" ADD CONSTRAINT "StaffRoleAssignment_roleDefini
 
 -- AddForeignKey
 ALTER TABLE "StaffRoleAssignment" ADD CONSTRAINT "StaffRoleAssignment_staffProfileId_fkey" FOREIGN KEY ("staffProfileId") REFERENCES "StaffProfile"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "Notification" ADD CONSTRAINT "Notification_gymId_fkey" FOREIGN KEY ("gymId") REFERENCES "Gym"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "Notification" ADD CONSTRAINT "Notification_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
@@ -1402,6 +1483,12 @@ ALTER TABLE "MemberInvite" ADD CONSTRAINT "MemberInvite_gymId_fkey" FOREIGN KEY 
 ALTER TABLE "MemberInvite" ADD CONSTRAINT "MemberInvite_invitedByAdminProfileId_fkey" FOREIGN KEY ("invitedByAdminProfileId") REFERENCES "AdminProfile"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
+ALTER TABLE "QueriedMember" ADD CONSTRAINT "QueriedMember_gymId_fkey" FOREIGN KEY ("gymId") REFERENCES "Gym"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "QueriedMember" ADD CONSTRAINT "QueriedMember_addedByAdminProfileId_fkey" FOREIGN KEY ("addedByAdminProfileId") REFERENCES "AdminProfile"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
 ALTER TABLE "StaffInvite" ADD CONSTRAINT "StaffInvite_adminProfileId_fkey" FOREIGN KEY ("adminProfileId") REFERENCES "AdminProfile"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
@@ -1484,6 +1571,9 @@ ALTER TABLE "MigrationRequest" ADD CONSTRAINT "MigrationRequest_requesterId_fkey
 
 -- AddForeignKey
 ALTER TABLE "MigrationNotification" ADD CONSTRAINT "MigrationNotification_recipientId_fkey" FOREIGN KEY ("recipientId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "NotificationPreference" ADD CONSTRAINT "NotificationPreference_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "_GymAdmins" ADD CONSTRAINT "_GymAdmins_A_fkey" FOREIGN KEY ("A") REFERENCES "AdminProfile"("id") ON DELETE CASCADE ON UPDATE CASCADE;
