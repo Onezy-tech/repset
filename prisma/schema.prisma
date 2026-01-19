@@ -8,243 +8,530 @@ datasource db {
   provider = "postgresql"
 }
 
-model AdminProfile {
-  id                                                            String                @id
-  userId                                                        String                @unique
-  unofficialWhatsappClientId                                    String?
-  unofficialWhatsappAPIKey                                      String?
-  createdAt                                                     DateTime              @default(now())
-  updatedAt                                                     DateTime
-  User                                                          User                  @relation(fields: [userId], references: [id])
-  Gym_Gym_creatorIdToAdminProfile                               Gym[]                 @relation("Gym_creatorIdToAdminProfile")
-  MemberInvite                                                  MemberInvite[]
-  MigrationRequest                                              MigrationRequest[]
-  Payment_Payment_adminProfileIdToAdminProfile                  Payment[]             @relation("Payment_adminProfileIdToAdminProfile")
-  Payment_Payment_recordedByAdminIdToAdminProfile               Payment[]             @relation("Payment_recordedByAdminIdToAdminProfile")
-  PlatformSubscription                                          PlatformSubscription?
-  QueriedMember                                                 QueriedMember[]
-  StaffInvite_StaffInvite_adminProfileIdToAdminProfile          StaffInvite[]         @relation("StaffInvite_adminProfileIdToAdminProfile")
-  StaffInvite_StaffInvite_invitedByAdminProfileIdToAdminProfile StaffInvite[]         @relation("StaffInvite_invitedByAdminProfileIdToAdminProfile")
-  StaffRoleAssignment                                           StaffRoleAssignment[]
-  Gym_GymAdmins                                                 Gym[]                 @relation("GymAdmins")
+model User {
+  id                     String                  @id @default(cuid())
+  clerkId                String                  @unique
+  name                   String?
+  email                  String                  @unique
+  phone                  String?
+  imageUrl               String?
+  platformRoles          Role                    @default(USER)
+  createdAt              DateTime                @default(now())
+  updatedAt              DateTime                @updatedAt
+  adminProfile           AdminProfile?
+  attendances            Attendance[]
+  instructedClasses      ClassEnrollment[]       @relation("ClassEnrollments")
+  classesAsInstructor    GymClass[]              @relation("ClassInstructor")
+  invoices               Invoice[]               @relation("UserInvoices")
+  memberInvites          MemberInvite[]
+  memberProfile          MemberProfile?
+  migrationNotifications MigrationNotification[]
+  notifications          Notification[]
+  NotificationPreference NotificationPreference?
+  payments               Payment[]
+  paymentMethods         PaymentMethod[]
+  SecurityAuditLog       SecurityAuditLog[]
+  StaffInvite            StaffInvite[]
+  staffProfile           StaffProfile?
+  SubscriptionAuditLog   SubscriptionAuditLog[]
+  supportMessagesSent    SupportMessage[]        @relation("SupportMessageSender")
+  supportTicketsCreated  SupportTicket[]         @relation("SupportTicketCreator")
+  userRoles              UserRole[]
+
+  @@index([email])
+  @@index([createdAt])
+  @@index([platformRoles])
 }
 
-model Attendance {
-  id                String           @id
-  userId            String
+model UserRole {
+  id        String   @id @default(cuid())
+  userId    String
+  gymId     String
+  role      GymRole
+  createdAt DateTime @default(now())
+  gym       Gym      @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, gymId])
+}
+
+model AdminProfile {
+  id                         String                @id @default(cuid())
+  userId                     String                @unique
+  unofficialWhatsappClientId String?
+  unofficialWhatsappAPIKey   String?
+  createdAt                  DateTime              @default(now())
+  updatedAt                  DateTime              @updatedAt
+  user                       User                  @relation(fields: [userId], references: [id])
+  createdGyms                Gym[]                 @relation("GymCreator")
+  sentInvites                MemberInvite[]
+  migrationRequests          MigrationRequest[]
+  Payment                    Payment[]
+  recordedPayments           Payment[]             @relation("AdminRecordedPayments")
+  platformSubscription       PlatformSubscription?
+  QueriedMember              QueriedMember[]
+  StaffInvite                StaffInvite[]
+  sentStaffInvites           StaffInvite[]         @relation("AdminStaffInvites")
+  StaffRoleAssignment        StaffRoleAssignment[]
+  managedGyms                Gym[]                 @relation("GymAdmins")
+}
+
+model MemberProfile {
+  id                   String            @id @default(cuid())
+  userId               String            @unique
+  dateOfBirth          DateTime?
+  gender               Gender?
+  address              String?
+  emergencyContact     String?           @db.VarChar(200)
+  emergencyPhone       String?           @db.VarChar(20)
+  fitnessGoals         String[]
+  medicalConditions    String?
+  previousInjuries     String?
+  occupation           String?           @db.VarChar(100)
+  preferredWorkoutTime String?           @db.VarChar(50)
+  sleepHours           SleepHours?
+  stressLevel          StressLevel?
+  availableDays        String[]
+  primaryGoal          String?           @db.VarChar(200)
+  targetTimeline       Timeline?
+  previousChallenges   String?
+  successMeasurement   String?
+  emailNotifications   Boolean           @default(true)
+  smsNotifications     Boolean           @default(false)
+  pushNotifications    Boolean           @default(true)
+  classReminders       Boolean           @default(true)
+  workoutReminders     Boolean           @default(true)
+  createdAt            DateTime          @default(now())
+  updatedAt            DateTime          @updatedAt
+  biometricId          String?           @unique
+  email                String?           @db.VarChar(255)
+  name                 String?           @db.VarChar(200)
+  phone                String?           @db.VarChar(20)
+  gymSubscriptions     GymSubscription[]
+  measurements         Measurement[]
+  memberInvites        MemberInvite[]
+  user                 User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+/// === MEASUREMENT TYPES ===
+/// Defines each metric that a member can record (e.g. Weight, Body Fat)
+model MeasurementType {
+  /// Primary key
+  id          String        @id @default(cuid())
+  /// Machine-friendly code (e.g. “WEIGHT”, “BODY_FAT”)
+  code        String        @unique @db.VarChar(50)
+  /// Human-readable name (e.g. “Body Weight”)
+  name        String        @db.VarChar(100)
+  /// Default unit for this metric (e.g. “kg”, “%”, “cm”)
+  unit        String        @db.VarChar(10)
+  /// Optional description or guidance
+  description String?
+  /// Audit timestamps
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  entries     Measurement[]
+}
+
+/// === USER MEASUREMENTS ===
+/// One row per member, per timestamp, per metric
+model Measurement {
+  /// Surrogate primary key
+  id              String          @id @default(cuid())
+  /// Which member recorded this
+  memberProfileId String
+  /// Which metric was recorded
+  typeId          String
+  /// Recorded value with two-decimal precision
+  value           Decimal         @db.Decimal(10, 2)
+  /// Override unit if needed (otherwise defaults to MeasurementType.unit)
+  unit            String?         @db.VarChar(10)
+  /// When the member recorded this measurement
+  recordedAt      DateTime        @default(now())
+  /// Optional member note (e.g. “fasted”, “post-workout”)
+  note            String?
+  /// Soft-delete flag so history is preserved
+  isDeleted       Boolean         @default(false)
+  /// Audit timestamps
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  memberProfile   MemberProfile   @relation(fields: [memberProfileId], references: [id], onDelete: Cascade)
+  type            MeasurementType @relation(fields: [typeId], references: [id])
+
+  @@unique([memberProfileId, typeId, recordedAt])
+  @@index([memberProfileId, recordedAt])
+  @@index([typeId, recordedAt])
+}
+
+model StaffProfile {
+  id                String                @id @default(cuid())
+  userId            String                @unique
+  startDate         DateTime?
+  salary            Float?
+  employeeId        String?               @db.VarChar(50)
+  status            String                @default("PENDING") @db.VarChar(20)
+  roleType          String?               @db.VarChar(50)
+  department        String?               @db.VarChar(100)
+  employmentDetails Json?
+  endDate           DateTime?
+  createdAt         DateTime              @default(now())
+  updatedAt         DateTime              @updatedAt
+  staffInviteId     String?
+  activatedAt       DateTime?
+  biometricId       String?               @unique
+  attendances       Attendance[]
+  staffAttendances  StaffAttendance[]
+  StaffInvite       StaffInvite[]
+  leaveRequests     StaffLeaveRequest[]
+  paymentRecords    StaffPaymentRecord[]
+  payrollRecords    StaffPayroll[]
+  staffInvite       StaffInvite?          @relation("StaffInviteProfiles", fields: [staffInviteId], references: [id])
+  user              User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  roleAssignments   StaffRoleAssignment[]
+
+  @@index([employeeId])
+  @@index([status])
+  @@index([roleType])
+  @@index([department])
+  @@index([staffInviteId])
+}
+
+model StaffAttendance {
+  id                String       @id @default(cuid())
+  staffId           String
   gymId             String
-  classId           String?
-  checkInAt         DateTime         @default(now())
-  checkOutAt        DateTime?
-  source            AttendanceSource @default(MANUAL)
-  createdAt         DateTime         @default(now())
-  updatedAt         DateTime
-  staffProfileId    String?
+  date              DateTime     @db.Date
+  checkInTime       DateTime?
+  checkOutTime      DateTime?
+  regularHours      Decimal      @default(0) @db.Decimal(5, 2)
+  overtimeHours     Decimal      @default(0) @db.Decimal(5, 2)
+  totalHours        Decimal      @default(0) @db.Decimal(5, 2)
+  leaveType         String?      @db.VarChar(50)
+  leaveReason       String?
+  isApproved        Boolean?
+  attendanceStatus  String       @db.VarChar(50)
+  notes             String?
+  recordedBy        String?
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
   qrCodeId          String?
   verificationToken String?
-  GymClass          GymClass?        @relation(fields: [classId], references: [id])
-  Gym               Gym              @relation(fields: [gymId], references: [id], onDelete: Cascade)
-  GymQRCode         GymQRCode?       @relation(fields: [qrCodeId], references: [id])
-  StaffProfile      StaffProfile?    @relation(fields: [staffProfileId], references: [id])
-  User              User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  gym               Gym          @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  qrCode            GymQRCode?   @relation("StaffAttendanceQR", fields: [qrCodeId], references: [id])
+  staff             StaffProfile @relation(fields: [staffId], references: [id], onDelete: Cascade)
 
-  @@index([checkInAt])
-  @@index([gymId, checkInAt])
-  @@index([gymId, checkInAt, userId])
+  @@unique([staffId, gymId, date], name: "staffId_gymId_date")
+  @@index([staffId, date])
+  @@index([gymId, date])
+  @@index([attendanceStatus])
+  @@index([checkInTime])
+  @@index([leaveType])
   @@index([qrCodeId])
-  @@index([staffProfileId])
-  @@index([userId, checkInAt])
+  @@index([staffId, gymId, date])
 }
 
-model ClassCategory {
-  id          String     @id
-  name        String     @db.VarChar(100)
-  description String?
-  color       String?    @db.VarChar(7)
+model StaffLeaveRequest {
+  id         String       @id @default(cuid())
+  staffId    String
+  leaveType  String       @db.VarChar(50)
+  startDate  DateTime     @db.Date
+  endDate    DateTime     @db.Date
+  reason     String
+  status     String       @default("PENDING") @db.VarChar(20)
+  approvedBy String?
+  approvedAt DateTime?
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+  staff      StaffProfile @relation(fields: [staffId], references: [id], onDelete: Cascade)
+
+  @@index([staffId, startDate])
+  @@index([status])
+  @@index([leaveType])
+  @@index([approvedBy])
+}
+
+model StaffPayroll {
+  id                String       @id @default(cuid())
+  staffId           String
+  gymId             String
+  payPeriodStart    DateTime     @db.Date
+  payPeriodEnd      DateTime     @db.Date
+  payDate           DateTime     @db.Date
+  basePay           Decimal      @default(0) @db.Decimal(10, 2)
+  overtimePay       Decimal      @default(0) @db.Decimal(10, 2)
+  leavePayments     Decimal      @default(0) @db.Decimal(10, 2)
+  bonuses           Decimal      @default(0) @db.Decimal(10, 2)
+  grossPay          Decimal      @default(0) @db.Decimal(10, 2)
+  deductions        Json         @default("[]")
+  totalDeductions   Decimal      @default(0) @db.Decimal(10, 2)
+  netPay            Decimal      @default(0) @db.Decimal(10, 2)
+  status            String       @default("DRAFT") @db.VarChar(20)
+  calculatedBy      String?
+  approvedBy        String?
+  notes             String?
+  manualAdjustments Json         @default("[]")
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+  gym               Gym          @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  staff             StaffProfile @relation(fields: [staffId], references: [id], onDelete: Cascade)
+
+  @@index([staffId, payPeriodStart, payPeriodEnd])
+  @@index([gymId, payDate])
+  @@index([status])
+  @@index([payDate])
+  @@index([staffId, gymId, payPeriodStart, payPeriodEnd])
+}
+
+model StaffPaymentRecord {
+  id            String       @id @default(cuid())
+  staffId       String
+  gymId         String
+  amount        Decimal      @db.Decimal(10, 2)
+  paymentDate   DateTime     @db.Date
+  description   String
+  paymentMethod String       @default("CASH") @db.VarChar(50)
+  notes         String?
+  isManual      Boolean      @default(true)
+  recordedBy    String
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+  gym           Gym          @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  staff         StaffProfile @relation(fields: [staffId], references: [id], onDelete: Cascade)
+
+  @@index([staffId, paymentDate])
+  @@index([gymId, paymentDate])
+  @@index([paymentMethod])
+  @@index([recordedBy])
+}
+
+model StaffRoleDefinition {
+  id          String                @id @default(cuid())
   gymId       String
-  createdAt   DateTime   @default(now())
-  updatedAt   DateTime
-  Gym         Gym        @relation(fields: [gymId], references: [id], onDelete: Cascade)
-  GymClass    GymClass[]
+  name        String                @db.VarChar(100)
+  description String?
+  createdAt   DateTime              @default(now())
+  updatedAt   DateTime              @updatedAt
+  assignments StaffRoleAssignment[]
+  gym         Gym                   @relation(fields: [gymId], references: [id])
 
   @@unique([gymId, name])
 }
 
-model ClassEnrollment {
-  id               String           @id
-  classId          String
-  userId           String
-  enrolledAt       DateTime         @default(now())
-  status           EnrollmentStatus @default(ENROLLED)
-  waitlistPosition Int?
-  paymentRequired  Boolean          @default(false)
-  paymentStatus    PaymentStatus    @default(PENDING)
-  notes            String?
-  createdAt        DateTime         @default(now())
-  updatedAt        DateTime
-  GymClass         GymClass         @relation(fields: [classId], references: [id], onDelete: Cascade)
-  User             User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+model StaffRoleAssignment {
+  staffProfileId    String
+  roleDefinitionId  String
+  assignedByAdminId String?
+  assignedAt        DateTime            @default(now())
+  assignedByAdmin   AdminProfile?       @relation(fields: [assignedByAdminId], references: [id])
+  roleDefinition    StaffRoleDefinition @relation(fields: [roleDefinitionId], references: [id])
+  staffProfile      StaffProfile        @relation(fields: [staffProfileId], references: [id])
 
-  @@unique([classId, userId])
+  @@id([staffProfileId, roleDefinitionId])
+  @@index([roleDefinitionId])
+}
+
+model Notification {
+  id         String                @id @default(cuid())
+  userId     String
+  title      String                @db.VarChar(200)
+  message    String
+  link       String?
+  isRead     Boolean               @default(false)
+  createdAt  DateTime              @default(now())
+  updatedAt  DateTime              @updatedAt
+  gymId      String?
+  type       NotificationType
+  priority   NotificationPriority? @default(MEDIUM)
+  actionData Json?
+  metadata   Json?
+  readAt     DateTime?
+  expiresAt  DateTime?
+  Gym        Gym?                  @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  user       User                  @relation(fields: [userId], references: [id])
+
+  @@index([expiresAt])
+  @@index([gymId, createdAt])
+  @@index([type, createdAt])
+  @@index([userId, isRead, createdAt])
+}
+
+model PlatformPlan {
+  id                   String                 @id @default(cuid())
+  name                 String
+  description          String?
+  price                Decimal                @db.Decimal(10, 2)
+  duration             Int
+  trialDuration        Int                    @default(0)
+  gymLimit             Int                    @default(1)
+  tier                 Int                    @default(1)
+  razorpayPlanId       String?                @unique
+  createdAt            DateTime               @default(now())
+  updatedAt            DateTime               @updatedAt
+  status               PlatformPlanStatus     @default(ACTIVE)
+  platformPlanFeatures PlatformPlanFeature[]
+  subscriptions        PlatformSubscription[]
+
+  @@index([tier])
   @@index([status])
-  @@index([userId])
+}
+
+model PlatformSubscription {
+  id                     String             @id @default(cuid())
+  planId                 String
+  adminProfileId         String             @unique
+  providerSubscriptionId String?            @unique
+  razorpaySubscriptionId String?            @unique
+  startDate              DateTime
+  trialEndDate           DateTime?
+  currentPeriodEnd       DateTime?
+  nextBillingAt          DateTime?
+  status                 SubscriptionStatus
+  trialStatus            TrialStatus        @default(ACTIVE)
+  createdAt              DateTime           @default(now())
+  updatedAt              DateTime           @updatedAt
+  invoices               Invoice[]          @relation("PlatformSubscriptionInvoices")
+  payments               Payment[]          @relation("PlatformSubscriptionPayments")
+  adminProfile           AdminProfile       @relation(fields: [adminProfileId], references: [id], onDelete: Cascade)
+  plan                   PlatformPlan       @relation(fields: [planId], references: [id], onDelete: Cascade)
 }
 
 model FeatureDefinition {
-  id                  String                @id
-  code                String                @unique @db.VarChar(100)
-  name                String                @db.VarChar(200)
-  description         String?
-  category            String                @db.VarChar(100)
-  isCore              Boolean               @default(false)
-  requiredPlanTier    Int                   @default(1)
-  metadata            Json?
-  createdAt           DateTime              @default(now())
-  updatedAt           DateTime
-  PlatformPlanFeature PlatformPlanFeature[]
+  id                   String                @id @default(cuid())
+  code                 String                @unique @db.VarChar(100)
+  name                 String                @db.VarChar(200)
+  description          String?
+  category             String                @db.VarChar(100)
+  isCore               Boolean               @default(false)
+  requiredPlanTier     Int                   @default(1)
+  metadata             Json?
+  createdAt            DateTime              @default(now())
+  updatedAt            DateTime              @updatedAt
+  platformPlanFeatures PlatformPlanFeature[]
 
   @@index([category])
   @@index([isCore])
   @@index([requiredPlanTier])
 }
 
+model PlatformPlanFeature {
+  id              String            @id @default(cuid())
+  planId          String
+  featureId       String
+  isEnabled       Boolean           @default(true)
+  permissionLevel PermissionLevel   @default(READ)
+  limitations     Json?
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  feature         FeatureDefinition @relation(fields: [featureId], references: [id], onDelete: Cascade)
+  plan            PlatformPlan      @relation(fields: [planId], references: [id], onDelete: Cascade)
+
+  @@unique([planId, featureId])
+  @@index([planId])
+  @@index([featureId])
+  @@index([isEnabled])
+}
+
 model Gym {
-  id                                       String                @id
-  slug                                     String                @unique
-  name                                     String
-  address                                  String
-  phone                                    String?
-  email                                    String?
-  website                                  String?
-  latitude                                 Float?
-  longitude                                Float?
-  timezone                                 String
-  description                              String?
-  logoUrl                                  String?
-  coverImageUrl                            String?
-  workingHours                             Json?
-  amenitiesJson                            Json?
-  status                                   GymStatus             @default(PENDING)
-  deletedAt                                DateTime?
-  deletedByAdminId                         String?
-  creatorId                                String
-  createdAt                                DateTime              @default(now())
-  updatedAt                                DateTime
-  biometricSecret                          String?
-  Attendance                               Attendance[]
-  ClassCategory                            ClassCategory[]
-  AdminProfile_Gym_creatorIdToAdminProfile AdminProfile          @relation("Gym_creatorIdToAdminProfile", fields: [creatorId], references: [id], onDelete: Cascade)
-  GymClass                                 GymClass[]
-  GymImage                                 GymImage[]
-  GymPlan                                  GymPlan[]
-  GymQRCode                                GymQRCode[]
-  Invoice                                  Invoice[]
-  MemberInvite                             MemberInvite[]
-  MigrationRequest                         MigrationRequest[]
-  Notification                             Notification[]
-  Payment                                  Payment[]
-  PaymentMethodConfig                      PaymentMethodConfig[]
-  QueriedMember                            QueriedMember[]
-  SecurityAuditLog                         SecurityAuditLog[]
-  StaffAttendance                          StaffAttendance[]
-  StaffInvite                              StaffInvite[]
-  StaffPaymentRecord                       StaffPaymentRecord[]
-  StaffPayroll                             StaffPayroll[]
-  StaffRoleDefinition                      StaffRoleDefinition[]
-  SupportTicket                            SupportTicket[]
-  UserRole                                 UserRole[]
-  AdminProfile_GymAdmins                   AdminProfile[]        @relation("GymAdmins")
+  id                   String                @id @default(cuid())
+  slug                 String                @unique
+  name                 String
+  address              String
+  phone                String?
+  email                String?
+  website              String?
+  latitude             Float?
+  longitude            Float?
+  timezone             String
+  description          String?
+  logoUrl              String?
+  coverImageUrl        String?
+  workingHours         Json?
+  amenitiesJson        Json?
+  status               GymStatus             @default(PENDING)
+  deletedAt            DateTime?
+  deletedByAdminId     String?
+  creatorId            String
+  createdAt            DateTime              @default(now())
+  updatedAt            DateTime              @updatedAt
+  biometricSecret      String?               @default(cuid())
+  Attendance           Attendance[]
+  classCategories      ClassCategory[]
+  creator              AdminProfile          @relation("GymCreator", fields: [creatorId], references: [id], onDelete: Cascade)
+  classes              GymClass[]
+  images               GymImage[]
+  GymPlan              GymPlan[]
+  qrCodes              GymQRCode[]
+  invoices             Invoice[]             @relation("GymInvoices")
+  MemberInvite         MemberInvite[]
+  migrationRequests    MigrationRequest[]
+  Notification         Notification[]
+  Payment              Payment[]
+  PaymentMethodConfig  PaymentMethodConfig[]
+  QueriedMember        QueriedMember[]
+  SecurityAuditLog     SecurityAuditLog[]
+  StaffAttendance      StaffAttendance[]
+  StaffInvite          StaffInvite[]
+  StaffPaymentRecord   StaffPaymentRecord[]
+  StaffPayroll         StaffPayroll[]
+  staffRoleDefinitions StaffRoleDefinition[]
+  supportTickets       SupportTicket[]       @relation("GymSupportTickets")
+  userRoles            UserRole[]
+  admins               AdminProfile[]        @relation("GymAdmins")
 
   @@index([latitude, longitude])
   @@index([status])
 }
 
-model GymClass {
-  id                String            @id
-  title             String            @db.VarChar(200)
-  description       String?
-  gymId             String
-  categoryId        String?
-  instructorId      String?
-  startTime         DateTime
-  endTime           DateTime
-  maxCapacity       Int               @default(20)
-  currentEnrollment Int               @default(0)
-  price             Float             @default(0)
-  status            ClassStatus       @default(SCHEDULED)
-  isRecurring       Boolean           @default(false)
-  recurringPattern  Json?
-  location          String?           @db.VarChar(200)
-  equipment         String[]
-  difficulty        ClassDifficulty   @default(BEGINNER)
-  tags              String[]
-  imageUrl          String?
-  notes             String?
-  createdAt         DateTime          @default(now())
-  updatedAt         DateTime
-  Attendance        Attendance[]
-  ClassEnrollment   ClassEnrollment[]
-  ClassCategory     ClassCategory?    @relation(fields: [categoryId], references: [id])
-  Gym               Gym               @relation(fields: [gymId], references: [id], onDelete: Cascade)
-  User              User?             @relation(fields: [instructorId], references: [id])
-
-  @@index([gymId, startTime])
-  @@index([instructorId])
-  @@index([startTime])
-  @@index([status])
-}
-
 model GymImage {
-  id        String       @id
+  id        String       @id @default(cuid())
   gymId     String
   url       String
   caption   String?
   order     Int          @default(0)
   imageType GymImageType @default(GALLERY)
   createdAt DateTime     @default(now())
-  updatedAt DateTime
-  Gym       Gym          @relation(fields: [gymId], references: [id], onDelete: Cascade)
-}
-
-model GymPlan {
-  id              String            @id
-  gymId           String
-  name            String            @db.VarChar(100)
-  description     String?
-  benefits        String[]
-  price           Float
-  durationDays    Int
-  createdAt       DateTime          @default(now())
-  updatedAt       DateTime
-  Gym             Gym               @relation(fields: [gymId], references: [id], onDelete: Cascade)
-  GymSubscription GymSubscription[]
-
-  @@unique([gymId, name])
+  updatedAt DateTime     @updatedAt
+  gym       Gym          @relation(fields: [gymId], references: [id], onDelete: Cascade)
 }
 
 model GymQRCode {
-  id              String            @id
-  gymId           String
-  code            String            @unique
-  signature       String
-  name            String?           @db.VarChar(100)
-  description     String?
-  isActive        Boolean           @default(true)
-  scanCount       Int               @default(0)
-  lastScannedAt   DateTime?
-  createdBy       String
-  createdAt       DateTime          @default(now())
-  updatedAt       DateTime
-  Attendance      Attendance[]
-  Gym             Gym               @relation(fields: [gymId], references: [id], onDelete: Cascade)
-  StaffAttendance StaffAttendance[]
+  id                String            @id @default(cuid())
+  gymId             String
+  code              String            @unique
+  signature         String
+  name              String?           @db.VarChar(100)
+  description       String?
+  isActive          Boolean           @default(true)
+  scanCount         Int               @default(0)
+  lastScannedAt     DateTime?
+  createdBy         String
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+  memberAttendances Attendance[]      @relation("MemberAttendanceQR")
+  gym               Gym               @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  staffAttendances  StaffAttendance[] @relation("StaffAttendanceQR")
 
   @@index([code])
   @@index([gymId, isActive])
 }
 
+model GymPlan {
+  id            String            @id @default(cuid())
+  gymId         String
+  name          String            @db.VarChar(100)
+  description   String?
+  benefits      String[]
+  price         Float
+  durationDays  Int
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+  gym           Gym               @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  subscriptions GymSubscription[]
+
+  @@unique([gymId, name])
+}
+
 model GymSubscription {
-  id                     String                 @id
+  id                     String                 @id @default(cuid())
   planId                 String
   memberProfileId        String
   providerSubscriptionId String?                @unique
@@ -263,28 +550,77 @@ model GymSubscription {
   statusChangeReason     String?
   lastPaymentDate        DateTime?
   createdAt              DateTime               @default(now())
-  updatedAt              DateTime
+  updatedAt              DateTime               @updatedAt
   pausedAt               DateTime?
   pauseReason            String?
   pauseEndDate           DateTime?
-  MemberProfile          MemberProfile          @relation(fields: [memberProfileId], references: [id], onDelete: Cascade)
-  GymPlan                GymPlan                @relation(fields: [planId], references: [id], onDelete: Cascade)
-  Invoice                Invoice[]
-  MemberInvite           MemberInvite[]
-  Payment                Payment[]
-  SubscriptionAuditLog   SubscriptionAuditLog[]
+  memberProfile          MemberProfile          @relation(fields: [memberProfileId], references: [id], onDelete: Cascade)
+  plan                   GymPlan                @relation(fields: [planId], references: [id], onDelete: Cascade)
+  invoices               Invoice[]              @relation("GymSubscriptionInvoices")
+  memberInvites          MemberInvite[]
+  payments               Payment[]              @relation("GymSubscriptionPayments")
+  auditLogs              SubscriptionAuditLog[]
 
-  @@index([autoRenewal])
-  @@index([createdAt])
-  @@index([lastPaymentDate])
-  @@index([planId, createdAt])
   @@index([planId, status])
   @@index([status, startDate])
+  @@index([createdAt])
+  @@index([autoRenewal])
   @@index([suspendedAt])
+  @@index([lastPaymentDate])
+  @@index([planId, createdAt])
+}
+
+model Payment {
+  id                     String                @id @default(cuid())
+  userId                 String?
+  gymId                  String?
+  planScope              PlanScope
+  gymSubscriptionId      String?
+  platformSubscriptionId String?
+  amount                 Float
+  currency               String                @default("INR")
+  providerOrderId        String                @unique
+  providerPaymentId      String?               @unique
+  providerSignature      String?
+  metadata               Json?
+  status                 PaymentStatus
+  paymentType            PaymentType           @default(CASH)
+  discountAmount         Float?                @default(0)
+  discountType           DiscountType?
+  discountReason         String?
+  originalAmount         Float?
+  finalAmount            Float?
+  isManual               Boolean               @default(true)
+  recordedByAdminId      String?
+  receiptNumber          String?               @unique
+  notes                  String?
+  gatewayProvider        String?
+  gatewayTransactionId   String?
+  gatewayStatus          String?
+  gatewayResponse        Json?
+  createdAt              DateTime              @default(now())
+  updatedAt              DateTime              @updatedAt
+  adminProfileId         String?
+  invoice                Invoice?              @relation("PaymentInvoice")
+  MemberInvite           MemberInvite[]
+  AdminProfile           AdminProfile?         @relation(fields: [adminProfileId], references: [id])
+  gym                    Gym?                  @relation(fields: [gymId], references: [id])
+  gymSubscription        GymSubscription?      @relation("GymSubscriptionPayments", fields: [gymSubscriptionId], references: [id])
+  platformSubscription   PlatformSubscription? @relation("PlatformSubscriptionPayments", fields: [platformSubscriptionId], references: [id])
+  recordedByAdmin        AdminProfile?         @relation("AdminRecordedPayments", fields: [recordedByAdminId], references: [id])
+  user                   User?                 @relation(fields: [userId], references: [id])
+
+  @@index([gymId, status, createdAt])
+  @@index([status, createdAt])
+  @@index([gymSubscriptionId, createdAt])
+  @@index([paymentType])
+  @@index([recordedByAdminId])
+  @@index([receiptNumber])
+  @@index([gymId, planScope, status, createdAt])
 }
 
 model Invoice {
-  id                     String                @id
+  id                     String                @id @default(cuid())
   invoiceNumber          String                @unique
   userId                 String
   paymentId              String                @unique
@@ -310,235 +646,22 @@ model Invoice {
   emailSentAt            DateTime?
   emailSentTo            String?
   createdAt              DateTime              @default(now())
-  updatedAt              DateTime
-  Gym                    Gym?                  @relation(fields: [gymId], references: [id])
-  GymSubscription        GymSubscription?      @relation(fields: [gymSubscriptionId], references: [id])
-  Payment                Payment               @relation(fields: [paymentId], references: [id], onDelete: Cascade)
-  PlatformSubscription   PlatformSubscription? @relation(fields: [platformSubscriptionId], references: [id])
-  User                   User                  @relation(fields: [userId], references: [id], onDelete: Cascade, map: "Invoice_user_fkey")
+  updatedAt              DateTime              @updatedAt
+  gym                    Gym?                  @relation("GymInvoices", fields: [gymId], references: [id])
+  gymSubscription        GymSubscription?      @relation("GymSubscriptionInvoices", fields: [gymSubscriptionId], references: [id])
+  payment                Payment               @relation("PaymentInvoice", fields: [paymentId], references: [id], onDelete: Cascade)
+  platformSubscription   PlatformSubscription? @relation("PlatformSubscriptionInvoices", fields: [platformSubscriptionId], references: [id])
+  user                   User                  @relation("UserInvoices", fields: [userId], references: [id], onDelete: Cascade, map: "Invoice_user_fkey")
 
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
   @@index([gymId, createdAt])
   @@index([invoiceNumber])
   @@index([issueDate])
-  @@index([status, createdAt])
-  @@index([userId, createdAt])
-}
-
-model Measurement {
-  id              String          @id
-  memberProfileId String
-  typeId          String
-  value           Decimal         @db.Decimal(10, 2)
-  unit            String?         @db.VarChar(10)
-  recordedAt      DateTime        @default(now())
-  note            String?
-  isDeleted       Boolean         @default(false)
-  createdAt       DateTime        @default(now())
-  updatedAt       DateTime
-  MemberProfile   MemberProfile   @relation(fields: [memberProfileId], references: [id], onDelete: Cascade)
-  MeasurementType MeasurementType @relation(fields: [typeId], references: [id])
-
-  @@unique([memberProfileId, typeId, recordedAt])
-  @@index([memberProfileId, recordedAt])
-  @@index([typeId, recordedAt])
-}
-
-model MeasurementType {
-  id          String        @id
-  code        String        @unique @db.VarChar(50)
-  name        String        @db.VarChar(100)
-  unit        String        @db.VarChar(10)
-  description String?
-  createdAt   DateTime      @default(now())
-  updatedAt   DateTime
-  Measurement Measurement[]
-}
-
-model MemberInvite {
-  id                      String           @id
-  gymId                   String
-  name                    String           @db.VarChar(100)
-  phone                   String           @db.VarChar(20)
-  email                   String           @db.VarChar(255)
-  role                    GymRole
-  planId                  String
-  inviteStatus            InviteStatus     @default(PENDING)
-  invitedByAdminProfileId String?
-  createdUserId           String?
-  createdMemberProfileId  String?
-  createdSubscriptionId   String?
-  createdPaymentId        String?
-  createdAt               DateTime         @default(now())
-  updatedAt               DateTime
-  MemberProfile           MemberProfile?   @relation(fields: [createdMemberProfileId], references: [id])
-  Payment                 Payment?         @relation(fields: [createdPaymentId], references: [id])
-  GymSubscription         GymSubscription? @relation(fields: [createdSubscriptionId], references: [id])
-  User                    User?            @relation(fields: [createdUserId], references: [id])
-  Gym                     Gym              @relation(fields: [gymId], references: [id], onDelete: Cascade)
-  AdminProfile            AdminProfile?    @relation(fields: [invitedByAdminProfileId], references: [id])
-
-  @@unique([gymId, email])
-  @@index([createdUserId])
-  @@index([email])
-  @@index([gymId])
-  @@index([invitedByAdminProfileId])
-}
-
-model MemberProfile {
-  id                   String            @id
-  userId               String            @unique
-  firstName            String?           @db.VarChar(100)
-  lastName             String?           @db.VarChar(100)
-  dateOfBirth          DateTime?
-  gender               Gender?
-  address              String?
-  emergencyContact     String?           @db.VarChar(200)
-  emergencyPhone       String?           @db.VarChar(20)
-  fitnessGoals         String[]
-  medicalConditions    String?
-  previousInjuries     String?
-  occupation           String?           @db.VarChar(100)
-  preferredWorkoutTime String?           @db.VarChar(50)
-  sleepHours           SleepHours?
-  stressLevel          StressLevel?
-  availableDays        String[]
-  primaryGoal          String?           @db.VarChar(200)
-  targetTimeline       Timeline?
-  previousChallenges   String?
-  successMeasurement   String?
-  emailNotifications   Boolean           @default(true)
-  smsNotifications     Boolean           @default(false)
-  pushNotifications    Boolean           @default(true)
-  classReminders       Boolean           @default(true)
-  workoutReminders     Boolean           @default(true)
-  createdAt            DateTime          @default(now())
-  updatedAt            DateTime
-  biometricId          String?           @unique
-  GymSubscription      GymSubscription[]
-  Measurement          Measurement[]
-  MemberInvite         MemberInvite[]
-  User                 User              @relation(fields: [userId], references: [id], onDelete: Cascade)
-}
-
-model MigrationNotification {
-  id          String    @id
-  type        String    @db.VarChar(50)
-  title       String    @db.VarChar(200)
-  message     String
-  recipientId String
-  isRead      Boolean   @default(false)
-  readAt      DateTime?
-  createdAt   DateTime  @default(now())
-  User        User      @relation(fields: [recipientId], references: [id], onDelete: Cascade)
-
-  @@index([recipientId, isRead, createdAt])
-}
-
-model MigrationRequest {
-  id           String          @id
-  requesterId  String
-  gymId        String?
-  title        String          @db.VarChar(200)
-  description  String?
-  status       MigrationStatus @default(PENDING)
-  createdAt    DateTime        @default(now())
-  updatedAt    DateTime
-  Gym          Gym?            @relation(fields: [gymId], references: [id])
-  AdminProfile AdminProfile    @relation(fields: [requesterId], references: [id], onDelete: Cascade)
-
-  @@index([requesterId])
-  @@index([status, createdAt])
-}
-
-model Notification {
-  id         String                @id
-  userId     String
-  title      String                @db.VarChar(200)
-  message    String
-  link       String?
-  isRead     Boolean               @default(false)
-  createdAt  DateTime              @default(now())
-  updatedAt  DateTime
-  gymId      String?
-  type       NotificationType
-  priority   NotificationPriority? @default(MEDIUM)
-  actionData Json?
-  metadata   Json?
-  readAt     DateTime?
-  expiresAt  DateTime?
-  Gym        Gym?                  @relation(fields: [gymId], references: [id], onDelete: Cascade)
-  User       User                  @relation(fields: [userId], references: [id])
-
-  @@index([expiresAt])
-  @@index([gymId, createdAt])
-  @@index([type, createdAt])
-  @@index([userId, isRead, createdAt])
-}
-
-model NotificationPreference {
-  id              String   @id
-  userId          String   @unique
-  enabledTypes    String[]
-  enableToast     Boolean  @default(true)
-  enablePush      Boolean  @default(true)
-  quietHoursStart Int?
-  quietHoursEnd   Int?
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime
-  User            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-}
-
-model Payment {
-  id                                                   String                @id
-  userId                                               String?
-  gymId                                                String?
-  planScope                                            PlanScope
-  gymSubscriptionId                                    String?
-  platformSubscriptionId                               String?
-  amount                                               Float
-  currency                                             String                @default("INR")
-  providerOrderId                                      String                @unique
-  providerPaymentId                                    String?               @unique
-  providerSignature                                    String?
-  metadata                                             Json?
-  status                                               PaymentStatus
-  paymentType                                          PaymentType           @default(CASH)
-  discountAmount                                       Float?                @default(0)
-  discountType                                         DiscountType?
-  discountReason                                       String?
-  originalAmount                                       Float?
-  finalAmount                                          Float?
-  isManual                                             Boolean               @default(true)
-  recordedByAdminId                                    String?
-  receiptNumber                                        String?               @unique
-  notes                                                String?
-  gatewayProvider                                      String?
-  gatewayTransactionId                                 String?
-  gatewayStatus                                        String?
-  gatewayResponse                                      Json?
-  createdAt                                            DateTime              @default(now())
-  updatedAt                                            DateTime
-  adminProfileId                                       String?
-  Invoice                                              Invoice?
-  MemberInvite                                         MemberInvite[]
-  AdminProfile_Payment_adminProfileIdToAdminProfile    AdminProfile?         @relation("Payment_adminProfileIdToAdminProfile", fields: [adminProfileId], references: [id])
-  Gym                                                  Gym?                  @relation(fields: [gymId], references: [id])
-  GymSubscription                                      GymSubscription?      @relation(fields: [gymSubscriptionId], references: [id])
-  PlatformSubscription                                 PlatformSubscription? @relation(fields: [platformSubscriptionId], references: [id])
-  AdminProfile_Payment_recordedByAdminIdToAdminProfile AdminProfile?         @relation("Payment_recordedByAdminIdToAdminProfile", fields: [recordedByAdminId], references: [id])
-  User                                                 User?                 @relation(fields: [userId], references: [id])
-
-  @@index([gymId, planScope, status, createdAt])
-  @@index([gymId, status, createdAt])
-  @@index([gymSubscriptionId, createdAt])
-  @@index([paymentType])
-  @@index([receiptNumber])
-  @@index([recordedByAdminId])
-  @@index([status, createdAt])
 }
 
 model PaymentMethod {
-  id                 String            @id
+  id                 String            @id @default(cuid())
   userId             String
   razorpayCustomerId String?
   razorpayTokenId    String?
@@ -553,92 +676,48 @@ model PaymentMethod {
   expiryMonth        Int?
   expiryYear         Int?
   createdAt          DateTime          @default(now())
-  updatedAt          DateTime
+  updatedAt          DateTime          @updatedAt
   lastUsedAt         DateTime?
-  User               User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user               User              @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@index([isActive])
-  @@index([isDefault])
-  @@index([razorpayCustomerId])
   @@index([userId])
+  @@index([razorpayCustomerId])
+  @@index([isDefault])
+  @@index([isActive])
 }
 
-model PaymentMethodConfig {
-  id          String      @id
-  gymId       String
-  type        PaymentType
-  isEnabled   Boolean     @default(true)
-  displayName String
-  description String?
-  sortOrder   Int         @default(0)
-  createdAt   DateTime    @default(now())
-  updatedAt   DateTime
-  Gym         Gym         @relation(fields: [gymId], references: [id], onDelete: Cascade)
+model MemberInvite {
+  id                      String           @id @default(cuid())
+  gymId                   String
+  name                    String           @db.VarChar(100)
+  phone                   String           @db.VarChar(20)
+  email                   String           @db.VarChar(255)
+  role                    GymRole
+  planId                  String
+  inviteStatus            InviteStatus     @default(PENDING)
+  invitedByAdminProfileId String?
+  createdUserId           String?
+  createdMemberProfileId  String?
+  createdSubscriptionId   String?
+  createdPaymentId        String?
+  createdAt               DateTime         @default(now())
+  updatedAt               DateTime         @updatedAt
+  createdMemberProfile    MemberProfile?   @relation(fields: [createdMemberProfileId], references: [id])
+  createdPayment          Payment?         @relation(fields: [createdPaymentId], references: [id])
+  createdSubscription     GymSubscription? @relation(fields: [createdSubscriptionId], references: [id])
+  createdUser             User?            @relation(fields: [createdUserId], references: [id])
+  gym                     Gym              @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  invitedByAdminProfile   AdminProfile?    @relation(fields: [invitedByAdminProfileId], references: [id])
 
-  @@unique([gymId, type])
+  @@unique([gymId, email])
   @@index([gymId])
-}
-
-model PlatformPlan {
-  id                   String                 @id
-  name                 String
-  description          String?
-  price                Decimal                @db.Decimal(10, 2)
-  duration             Int
-  trialDuration        Int                    @default(0)
-  gymLimit             Int                    @default(1)
-  tier                 Int                    @default(1)
-  razorpayPlanId       String?                @unique
-  createdAt            DateTime               @default(now())
-  updatedAt            DateTime
-  status               PlatformPlanStatus     @default(ACTIVE)
-  PlatformPlanFeature  PlatformPlanFeature[]
-  PlatformSubscription PlatformSubscription[]
-
-  @@index([status])
-  @@index([tier])
-}
-
-model PlatformPlanFeature {
-  id                String            @id
-  planId            String
-  featureId         String
-  isEnabled         Boolean           @default(true)
-  permissionLevel   PermissionLevel   @default(READ)
-  limitations       Json?
-  createdAt         DateTime          @default(now())
-  updatedAt         DateTime
-  FeatureDefinition FeatureDefinition @relation(fields: [featureId], references: [id], onDelete: Cascade)
-  PlatformPlan      PlatformPlan      @relation(fields: [planId], references: [id], onDelete: Cascade)
-
-  @@unique([planId, featureId])
-  @@index([featureId])
-  @@index([isEnabled])
-  @@index([planId])
-}
-
-model PlatformSubscription {
-  id                     String             @id
-  planId                 String
-  adminProfileId         String             @unique
-  providerSubscriptionId String?            @unique
-  razorpaySubscriptionId String?            @unique
-  startDate              DateTime
-  trialEndDate           DateTime?
-  currentPeriodEnd       DateTime?
-  nextBillingAt          DateTime?
-  status                 SubscriptionStatus
-  trialStatus            TrialStatus        @default(ACTIVE)
-  createdAt              DateTime           @default(now())
-  updatedAt              DateTime
-  Invoice                Invoice[]
-  Payment                Payment[]
-  AdminProfile           AdminProfile       @relation(fields: [adminProfileId], references: [id], onDelete: Cascade)
-  PlatformPlan           PlatformPlan       @relation(fields: [planId], references: [id], onDelete: Cascade)
+  @@index([email])
+  @@index([invitedByAdminProfileId])
+  @@index([createdUserId])
 }
 
 model QueriedMember {
-  id                    String        @id
+  id                    String        @id @default(cuid())
   gymId                 String
   name                  String        @db.VarChar(100)
   phone                 String        @db.VarChar(20)
@@ -652,10 +731,55 @@ model QueriedMember {
 
   @@index([gymId])
   @@index([phone])
+  @@index([email])
+  @@index([addedByAdminProfileId])
+}
+
+model StaffInvite {
+  id                        String         @id @default(cuid())
+  gymId                     String
+  name                      String         @db.VarChar(100)
+  phone                     String         @db.VarChar(20)
+  email                     String         @db.VarChar(255)
+  role                      GymRole
+  roleType                  String?        @db.VarChar(50)
+  department                String?        @db.VarChar(100)
+  startDate                 DateTime
+  salary                    Float
+  inviteStatus              InviteStatus   @default(PENDING)
+  invitedByAdminProfileId   String?
+  enhancedEmploymentDetails Json?
+  employmentDetails         Json?
+  message                   String?
+  expiresAt                 DateTime?
+  status                    String         @default("PENDING")
+  emailAttempts             Int?           @default(0)
+  lastEmailAttemptAt        DateTime?
+  emailSentAt               DateTime?
+  emailDeliveryStatus       String?
+  lastEmailError            String?
+  createdUserId             String?
+  createdStaffProfileId     String?
+  createdAt                 DateTime       @default(now())
+  updatedAt                 DateTime       @updatedAt
+  adminProfileId            String?
+  AdminProfile              AdminProfile?  @relation(fields: [adminProfileId], references: [id])
+  createdStaffProfile       StaffProfile?  @relation(fields: [createdStaffProfileId], references: [id])
+  createdUser               User?          @relation(fields: [createdUserId], references: [id])
+  gym                       Gym            @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  invitedByAdminProfile     AdminProfile?  @relation("AdminStaffInvites", fields: [invitedByAdminProfileId], references: [id])
+  staffProfiles             StaffProfile[] @relation("StaffInviteProfiles")
+
+  @@unique([gymId, email])
+  @@index([gymId])
+  @@index([email])
+  @@index([invitedByAdminProfileId])
+  @@index([createdUserId])
+  @@index([gymId, status])
 }
 
 model SecurityAuditLog {
-  id         String                @id
+  id         String                @id @default(cuid())
   userId     String
   sessionId  String?
   action     String                @db.VarChar(100)
@@ -671,229 +795,19 @@ model SecurityAuditLog {
   metadata   Json?
   timestamp  DateTime              @default(now())
   createdAt  DateTime              @default(now())
-  Gym        Gym?                  @relation(fields: [gymId], references: [id])
-  User       User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  gym        Gym?                  @relation(fields: [gymId], references: [id])
+  user       User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@index([action, timestamp])
-  @@index([gymId, timestamp])
-  @@index([ipAddress, timestamp])
-  @@index([result, severity, timestamp])
-  @@index([timestamp])
   @@index([userId, timestamp])
-}
-
-model StaffAttendance {
-  id                String       @id
-  staffId           String
-  gymId             String
-  date              DateTime     @db.Date
-  checkInTime       DateTime?
-  checkOutTime      DateTime?
-  regularHours      Decimal      @default(0) @db.Decimal(5, 2)
-  overtimeHours     Decimal      @default(0) @db.Decimal(5, 2)
-  totalHours        Decimal      @default(0) @db.Decimal(5, 2)
-  leaveType         String?      @db.VarChar(50)
-  leaveReason       String?
-  isApproved        Boolean?
-  attendanceStatus  String       @db.VarChar(50)
-  notes             String?
-  recordedBy        String?
-  createdAt         DateTime     @default(now())
-  updatedAt         DateTime
-  qrCodeId          String?
-  verificationToken String?
-  Gym               Gym          @relation(fields: [gymId], references: [id], onDelete: Cascade)
-  GymQRCode         GymQRCode?   @relation(fields: [qrCodeId], references: [id])
-  StaffProfile      StaffProfile @relation(fields: [staffId], references: [id], onDelete: Cascade)
-
-  @@unique([staffId, gymId, date])
-  @@index([attendanceStatus])
-  @@index([checkInTime])
-  @@index([gymId, date])
-  @@index([leaveType])
-  @@index([qrCodeId])
-  @@index([staffId, date])
-  @@index([staffId, gymId, date])
-}
-
-model StaffInvite {
-  id                                                             String         @id
-  gymId                                                          String
-  name                                                           String         @db.VarChar(100)
-  phone                                                          String         @db.VarChar(20)
-  email                                                          String         @db.VarChar(255)
-  role                                                           GymRole
-  roleType                                                       String?        @db.VarChar(50)
-  department                                                     String?        @db.VarChar(100)
-  startDate                                                      DateTime
-  salary                                                         Float
-  inviteStatus                                                   InviteStatus   @default(PENDING)
-  invitedByAdminProfileId                                        String?
-  enhancedEmploymentDetails                                      Json?
-  employmentDetails                                              Json?
-  message                                                        String?
-  expiresAt                                                      DateTime?
-  status                                                         String         @default("PENDING")
-  emailAttempts                                                  Int?           @default(0)
-  lastEmailAttemptAt                                             DateTime?
-  emailSentAt                                                    DateTime?
-  emailDeliveryStatus                                            String?
-  lastEmailError                                                 String?
-  createdUserId                                                  String?
-  createdStaffProfileId                                          String?
-  createdAt                                                      DateTime       @default(now())
-  updatedAt                                                      DateTime
-  adminProfileId                                                 String?
-  AdminProfile_StaffInvite_adminProfileIdToAdminProfile          AdminProfile?  @relation("StaffInvite_adminProfileIdToAdminProfile", fields: [adminProfileId], references: [id])
-  StaffProfile_StaffInvite_createdStaffProfileIdToStaffProfile   StaffProfile?  @relation("StaffInvite_createdStaffProfileIdToStaffProfile", fields: [createdStaffProfileId], references: [id])
-  User                                                           User?          @relation(fields: [createdUserId], references: [id])
-  Gym                                                            Gym            @relation(fields: [gymId], references: [id], onDelete: Cascade)
-  AdminProfile_StaffInvite_invitedByAdminProfileIdToAdminProfile AdminProfile?  @relation("StaffInvite_invitedByAdminProfileIdToAdminProfile", fields: [invitedByAdminProfileId], references: [id])
-  StaffProfile_StaffProfile_staffInviteIdToStaffInvite           StaffProfile[] @relation("StaffProfile_staffInviteIdToStaffInvite")
-
-  @@unique([gymId, email])
-  @@index([createdUserId])
-  @@index([email])
-  @@index([gymId])
-  @@index([gymId, status])
-  @@index([invitedByAdminProfileId])
-}
-
-model StaffLeaveRequest {
-  id           String       @id
-  staffId      String
-  leaveType    String       @db.VarChar(50)
-  startDate    DateTime     @db.Date
-  endDate      DateTime     @db.Date
-  reason       String
-  status       String       @default("PENDING") @db.VarChar(20)
-  approvedBy   String?
-  approvedAt   DateTime?
-  createdAt    DateTime     @default(now())
-  updatedAt    DateTime
-  StaffProfile StaffProfile @relation(fields: [staffId], references: [id], onDelete: Cascade)
-
-  @@index([approvedBy])
-  @@index([leaveType])
-  @@index([staffId, startDate])
-  @@index([status])
-}
-
-model StaffPaymentRecord {
-  id            String       @id
-  staffId       String
-  gymId         String
-  amount        Decimal      @db.Decimal(10, 2)
-  paymentDate   DateTime     @db.Date
-  description   String
-  paymentMethod String       @default("CASH") @db.VarChar(50)
-  notes         String?
-  isManual      Boolean      @default(true)
-  recordedBy    String
-  createdAt     DateTime     @default(now())
-  updatedAt     DateTime
-  Gym           Gym          @relation(fields: [gymId], references: [id], onDelete: Cascade)
-  StaffProfile  StaffProfile @relation(fields: [staffId], references: [id], onDelete: Cascade)
-
-  @@index([gymId, paymentDate])
-  @@index([paymentMethod])
-  @@index([recordedBy])
-  @@index([staffId, paymentDate])
-}
-
-model StaffPayroll {
-  id                String       @id
-  staffId           String
-  gymId             String
-  payPeriodStart    DateTime     @db.Date
-  payPeriodEnd      DateTime     @db.Date
-  payDate           DateTime     @db.Date
-  basePay           Decimal      @default(0) @db.Decimal(10, 2)
-  overtimePay       Decimal      @default(0) @db.Decimal(10, 2)
-  leavePayments     Decimal      @default(0) @db.Decimal(10, 2)
-  bonuses           Decimal      @default(0) @db.Decimal(10, 2)
-  grossPay          Decimal      @default(0) @db.Decimal(10, 2)
-  deductions        Json         @default("[]")
-  totalDeductions   Decimal      @default(0) @db.Decimal(10, 2)
-  netPay            Decimal      @default(0) @db.Decimal(10, 2)
-  status            String       @default("DRAFT") @db.VarChar(20)
-  calculatedBy      String?
-  approvedBy        String?
-  notes             String?
-  manualAdjustments Json         @default("[]")
-  createdAt         DateTime     @default(now())
-  updatedAt         DateTime
-  Gym               Gym          @relation(fields: [gymId], references: [id], onDelete: Cascade)
-  StaffProfile      StaffProfile @relation(fields: [staffId], references: [id], onDelete: Cascade)
-
-  @@index([gymId, payDate])
-  @@index([payDate])
-  @@index([staffId, gymId, payPeriodStart, payPeriodEnd])
-  @@index([staffId, payPeriodStart, payPeriodEnd])
-  @@index([status])
-}
-
-model StaffProfile {
-  id                                                          String                @id
-  userId                                                      String                @unique
-  startDate                                                   DateTime?
-  salary                                                      Float?
-  employeeId                                                  String?               @db.VarChar(50)
-  status                                                      String                @default("PENDING") @db.VarChar(20)
-  roleType                                                    String?               @db.VarChar(50)
-  department                                                  String?               @db.VarChar(100)
-  employmentDetails                                           Json?
-  endDate                                                     DateTime?
-  createdAt                                                   DateTime              @default(now())
-  updatedAt                                                   DateTime
-  staffInviteId                                               String?
-  activatedAt                                                 DateTime?
-  biometricId                                                 String?               @unique
-  Attendance                                                  Attendance[]
-  StaffAttendance                                             StaffAttendance[]
-  StaffInvite_StaffInvite_createdStaffProfileIdToStaffProfile StaffInvite[]         @relation("StaffInvite_createdStaffProfileIdToStaffProfile")
-  StaffLeaveRequest                                           StaffLeaveRequest[]
-  StaffPaymentRecord                                          StaffPaymentRecord[]
-  StaffPayroll                                                StaffPayroll[]
-  StaffInvite_StaffProfile_staffInviteIdToStaffInvite         StaffInvite?          @relation("StaffProfile_staffInviteIdToStaffInvite", fields: [staffInviteId], references: [id])
-  User                                                        User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
-  StaffRoleAssignment                                         StaffRoleAssignment[]
-
-  @@index([department])
-  @@index([employeeId])
-  @@index([roleType])
-  @@index([staffInviteId])
-  @@index([status])
-}
-
-model StaffRoleAssignment {
-  staffProfileId      String
-  roleDefinitionId    String
-  assignedByAdminId   String?
-  assignedAt          DateTime            @default(now())
-  AdminProfile        AdminProfile?       @relation(fields: [assignedByAdminId], references: [id])
-  StaffRoleDefinition StaffRoleDefinition @relation(fields: [roleDefinitionId], references: [id])
-  StaffProfile        StaffProfile        @relation(fields: [staffProfileId], references: [id])
-
-  @@id([staffProfileId, roleDefinitionId])
-  @@index([roleDefinitionId])
-}
-
-model StaffRoleDefinition {
-  id                  String                @id
-  gymId               String
-  name                String                @db.VarChar(100)
-  description         String?
-  createdAt           DateTime              @default(now())
-  updatedAt           DateTime
-  StaffRoleAssignment StaffRoleAssignment[]
-  Gym                 Gym                   @relation(fields: [gymId], references: [id])
-
-  @@unique([gymId, name])
+  @@index([result, severity, timestamp])
+  @@index([gymId, timestamp])
+  @@index([action, timestamp])
+  @@index([ipAddress, timestamp])
+  @@index([timestamp])
 }
 
 model SubscriptionAuditLog {
-  id              String          @id
+  id              String          @id @default(cuid())
   subscriptionId  String
   action          AuditAction
   oldValue        Json?
@@ -901,29 +815,32 @@ model SubscriptionAuditLog {
   reason          String?
   performedBy     String
   createdAt       DateTime        @default(now())
-  User            User            @relation(fields: [performedBy], references: [id])
-  GymSubscription GymSubscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+  performedByUser User            @relation(fields: [performedBy], references: [id])
+  subscription    GymSubscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
 
-  @@index([createdAt])
-  @@index([performedBy])
   @@index([subscriptionId])
+  @@index([performedBy])
+  @@index([createdAt])
 }
 
-model SupportMessage {
-  id            String                   @id
-  content       String
-  ticketId      String
-  senderId      String
-  messageType   SimpleSupportMessageType @default(USER)
-  createdAt     DateTime                 @default(now())
-  User          User                     @relation(fields: [senderId], references: [id], onDelete: Cascade)
-  SupportTicket SupportTicket            @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+model PaymentMethodConfig {
+  id          String      @id @default(cuid())
+  gymId       String
+  type        PaymentType
+  isEnabled   Boolean     @default(true)
+  displayName String
+  description String?
+  sortOrder   Int         @default(0)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  gym         Gym         @relation(fields: [gymId], references: [id], onDelete: Cascade)
 
-  @@index([ticketId, createdAt])
+  @@unique([gymId, type])
+  @@index([gymId])
 }
 
 model SupportTicket {
-  id              String                @id
+  id              String                @id @default(cuid())
   ticketNumber    String                @unique @db.VarChar(20)
   subject         String                @db.VarChar(200)
   description     String
@@ -932,69 +849,310 @@ model SupportTicket {
   createdByUserId String
   gymId           String?
   createdAt       DateTime              @default(now())
-  updatedAt       DateTime
-  SupportMessage  SupportMessage[]
-  User            User                  @relation(fields: [createdByUserId], references: [id], onDelete: Cascade)
-  Gym             Gym?                  @relation(fields: [gymId], references: [id])
+  updatedAt       DateTime              @updatedAt
+  messages        SupportMessage[]
+  createdByUser   User                  @relation("SupportTicketCreator", fields: [createdByUserId], references: [id], onDelete: Cascade)
+  gym             Gym?                  @relation("GymSupportTickets", fields: [gymId], references: [id])
 
-  @@index([createdAt])
+  @@index([status])
   @@index([createdByUserId])
   @@index([gymId])
+  @@index([createdAt])
+}
+
+model SupportMessage {
+  id          String                   @id @default(cuid())
+  content     String
+  ticketId    String
+  senderId    String
+  messageType SimpleSupportMessageType @default(USER)
+  createdAt   DateTime                 @default(now())
+  sender      User                     @relation("SupportMessageSender", fields: [senderId], references: [id], onDelete: Cascade)
+  ticket      SupportTicket            @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+
+  @@index([ticketId, createdAt])
+}
+
+model ClassCategory {
+  id          String     @id @default(cuid())
+  name        String     @db.VarChar(100)
+  description String?
+  color       String?    @db.VarChar(7)
+  gymId       String
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  gym         Gym        @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  classes     GymClass[]
+
+  @@unique([gymId, name])
+}
+
+model GymClass {
+  id                String            @id @default(cuid())
+  title             String            @db.VarChar(200)
+  description       String?
+  gymId             String
+  categoryId        String?
+  instructorId      String?
+  startTime         DateTime
+  endTime           DateTime
+  maxCapacity       Int               @default(20)
+  currentEnrollment Int               @default(0)
+  price             Float             @default(0)
+  status            ClassStatus       @default(SCHEDULED)
+  isRecurring       Boolean           @default(false)
+  recurringPattern  Json?
+  location          String?           @db.VarChar(200)
+  equipment         String[]
+  difficulty        ClassDifficulty   @default(BEGINNER)
+  tags              String[]
+  imageUrl          String?
+  notes             String?
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+  attendances       Attendance[]      @relation("ClassAttendances")
+  enrollments       ClassEnrollment[]
+  category          ClassCategory?    @relation(fields: [categoryId], references: [id])
+  gym               Gym               @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  instructor        User?             @relation("ClassInstructor", fields: [instructorId], references: [id])
+
+  @@index([gymId, startTime])
+  @@index([instructorId])
+  @@index([status])
+  @@index([startTime])
+}
+
+model ClassEnrollment {
+  id               String           @id @default(cuid())
+  classId          String
+  userId           String
+  enrolledAt       DateTime         @default(now())
+  status           EnrollmentStatus @default(ENROLLED)
+  waitlistPosition Int?
+  paymentRequired  Boolean          @default(false)
+  paymentStatus    PaymentStatus    @default(PENDING)
+  notes            String?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+  class            GymClass         @relation(fields: [classId], references: [id], onDelete: Cascade)
+  user             User             @relation("ClassEnrollments", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([classId, userId])
+  @@index([userId])
   @@index([status])
 }
 
-model User {
-  id                     String                  @id
-  clerkId                String                  @unique
-  name                   String?
-  email                  String                  @unique
-  phone                  String?
-  imageUrl               String?
-  platformRoles          Role                    @default(USER)
-  createdAt              DateTime                @default(now())
-  updatedAt              DateTime
-  AdminProfile           AdminProfile?
-  Attendance             Attendance[]
-  ClassEnrollment        ClassEnrollment[]
-  GymClass               GymClass[]
-  Invoice                Invoice[]
-  MemberInvite           MemberInvite[]
-  MemberProfile          MemberProfile?
-  MigrationNotification  MigrationNotification[]
-  Notification           Notification[]
-  NotificationPreference NotificationPreference?
-  Payment                Payment[]
-  PaymentMethod          PaymentMethod[]
-  SecurityAuditLog       SecurityAuditLog[]
-  StaffInvite            StaffInvite[]
-  StaffProfile           StaffProfile?
-  SubscriptionAuditLog   SubscriptionAuditLog[]
-  SupportMessage         SupportMessage[]
-  SupportTicket          SupportTicket[]
-  UserRole               UserRole[]
+model Attendance {
+  id                String           @id @default(cuid())
+  userId            String
+  gymId             String
+  classId           String?
+  checkInAt         DateTime         @default(now())
+  checkOutAt        DateTime?
+  source            AttendanceSource @default(MANUAL)
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+  staffProfileId    String?
+  qrCodeId          String?
+  verificationToken String?
+  class             GymClass?        @relation("ClassAttendances", fields: [classId], references: [id])
+  gym               Gym              @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  qrCode            GymQRCode?       @relation("MemberAttendanceQR", fields: [qrCodeId], references: [id])
+  StaffProfile      StaffProfile?    @relation(fields: [staffProfileId], references: [id])
+  user              User             @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@index([createdAt])
-  @@index([email])
-  @@index([platformRoles])
+  @@index([userId, checkInAt])
+  @@index([gymId, checkInAt])
+  @@index([staffProfileId])
+  @@index([qrCodeId])
+  @@index([gymId, checkInAt, userId])
+  @@index([checkInAt])
 }
 
-model UserRole {
-  id        String   @id
-  userId    String
-  gymId     String
-  role      GymRole
-  createdAt DateTime @default(now())
-  Gym       Gym      @relation(fields: [gymId], references: [id], onDelete: Cascade)
-  User      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+model MigrationRequest {
+  id          String          @id @default(cuid())
+  requesterId String
+  gymId       String?
+  title       String          @db.VarChar(200)
+  description String?
+  status      MigrationStatus @default(PENDING)
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  gym         Gym?            @relation(fields: [gymId], references: [id])
+  requester   AdminProfile    @relation(fields: [requesterId], references: [id], onDelete: Cascade)
 
-  @@unique([userId, gymId])
+  @@index([status, createdAt])
+  @@index([requesterId])
 }
 
-enum AttendanceSource {
-  MANUAL
-  CLASS
-  QR
-  BIOMETRIC
+model MigrationNotification {
+  id          String    @id @default(cuid())
+  type        String    @db.VarChar(50)
+  title       String    @db.VarChar(200)
+  message     String
+  recipientId String
+  isRead      Boolean   @default(false)
+  readAt      DateTime?
+  createdAt   DateTime  @default(now())
+  recipient   User      @relation(fields: [recipientId], references: [id], onDelete: Cascade)
+
+  @@index([recipientId, isRead, createdAt])
+}
+
+model NotificationPreference {
+  id              String   @id
+  userId          String   @unique
+  enabledTypes    String[]
+  enableToast     Boolean  @default(true)
+  enablePush      Boolean  @default(true)
+  quietHoursStart Int?
+  quietHoursEnd   Int?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime
+  User            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+enum Role {
+  SUPERADMIN
+  ADMIN
+  USER
+}
+
+enum GymRole {
+  ADMIN
+  STAFF
+  MEMBER
+}
+
+enum Gender {
+  MALE
+  FEMALE
+  OTHER
+}
+
+enum SleepHours {
+  FIVE_TO_SIX
+  SIX_TO_SEVEN
+  SEVEN_TO_EIGHT
+  EIGHT_PLUS
+}
+
+enum StressLevel {
+  LOW
+  MODERATE
+  HIGH
+}
+
+enum Timeline {
+  THREE_MONTHS
+  SIX_MONTHS
+  TWELVE_MONTHS
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  INACTIVE
+  CANCELLED
+  EXPIRED
+  PAUSED
+}
+
+enum PlatformPlanStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum PermissionLevel {
+  NONE
+  READ
+  LIMITED
+  FULL
+}
+
+enum TrialStatus {
+  ACTIVE
+  EXPIRING_SOON
+  EXPIRED
+  CONVERTED
+}
+
+enum GymStatus {
+  PENDING
+  ON_TRIAL
+  ACTIVE
+  SUSPENDED
+  EXPIRED
+  CLOSED
+}
+
+enum GymImageType {
+  LOGO
+  COVER
+  GALLERY
+}
+
+enum PlanScope {
+  PLATFORM
+  GYM
+}
+
+enum PaymentStatus {
+  PENDING
+  AUTHORIZED
+  CAPTURED
+  FAILED
+  REFUNDED
+}
+
+enum PaymentType {
+  CASH
+  BANK_TRANSFER
+  UPI
+  CARD
+  CHEQUE
+  ONLINE
+  OTHER
+}
+
+enum DiscountType {
+  PERCENTAGE
+  FIXED_AMOUNT
+}
+
+enum InvoiceStatus {
+  GENERATED
+  SENT
+  PAID
+  OVERDUE
+  CANCELLED
+  REFUNDED
+}
+
+enum PaymentMethodType {
+  CARD
+  UPI
+  NETBANKING
+  WALLET
+}
+
+enum InviteStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+  EXPIRED
+  QUERIED
+}
+
+enum SecurityAuditResult {
+  ALLOWED
+  DENIED
+}
+
+enum SecurityAuditSeverity {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
 }
 
 enum AuditAction {
@@ -1010,11 +1168,23 @@ enum AuditAction {
   DOWNGRADED
 }
 
-enum ClassDifficulty {
-  BEGINNER
-  INTERMEDIATE
-  ADVANCED
-  ALL_LEVELS
+enum SimpleSupportStatus {
+  OPEN
+  PENDING
+  RESOLVED
+  CLOSED
+}
+
+enum SimpleSupportPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum SimpleSupportMessageType {
+  USER
+  SYSTEM
 }
 
 enum ClassStatus {
@@ -1025,9 +1195,11 @@ enum ClassStatus {
   IN_PROGRESS
 }
 
-enum DiscountType {
-  PERCENTAGE
-  FIXED_AMOUNT
+enum ClassDifficulty {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+  ALL_LEVELS
 }
 
 enum EnrollmentStatus {
@@ -1038,55 +1210,11 @@ enum EnrollmentStatus {
   ATTENDED
 }
 
-enum Gender {
-  MALE
-  FEMALE
-  OTHER
-}
-
-enum GymImageType {
-  LOGO
-  COVER
-  GALLERY
-}
-
-enum GymRole {
-  ADMIN
-  STAFF
-  MEMBER
-}
-
-enum GymStatus {
-  PENDING
-  ON_TRIAL
-  ACTIVE
-  SUSPENDED
-  EXPIRED
-  CLOSED
-}
-
-enum InviteStatus {
-  PENDING
-  ACCEPTED
-  DECLINED
-  EXPIRED
-  QUERIED
-}
-
-enum InvoiceStatus {
-  GENERATED
-  SENT
-  PAID
-  OVERDUE
-  CANCELLED
-  REFUNDED
-}
-
-enum MigrationPriority {
-  LOW
-  MEDIUM
-  HIGH
-  URGENT
+enum AttendanceSource {
+  MANUAL
+  CLASS
+  QR
+  BIOMETRIC
 }
 
 enum MigrationStatus {
@@ -1096,6 +1224,13 @@ enum MigrationStatus {
   COMPLETED
   FAILED
   CANCELLED
+}
+
+enum MigrationPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
 }
 
 enum NotificationPriority {
@@ -1120,117 +1255,4 @@ enum NotificationType {
   NEW_MEMBER_REGISTERED
   PAYMENT_PENDING_APPROVAL
   MEMBER_ISSUE_REPORTED
-}
-
-enum PaymentMethodType {
-  CARD
-  UPI
-  NETBANKING
-  WALLET
-}
-
-enum PaymentStatus {
-  PENDING
-  AUTHORIZED
-  CAPTURED
-  FAILED
-  REFUNDED
-}
-
-enum PaymentType {
-  CASH
-  BANK_TRANSFER
-  UPI
-  CARD
-  CHEQUE
-  ONLINE
-  OTHER
-}
-
-enum PermissionLevel {
-  NONE
-  READ
-  LIMITED
-  FULL
-}
-
-enum PlanScope {
-  PLATFORM
-  GYM
-}
-
-enum PlatformPlanStatus {
-  ACTIVE
-  INACTIVE
-}
-
-enum Role {
-  SUPERADMIN
-  ADMIN
-  USER
-}
-
-enum SecurityAuditResult {
-  ALLOWED
-  DENIED
-}
-
-enum SecurityAuditSeverity {
-  LOW
-  MEDIUM
-  HIGH
-  CRITICAL
-}
-
-enum SimpleSupportMessageType {
-  USER
-  SYSTEM
-}
-
-enum SimpleSupportPriority {
-  LOW
-  MEDIUM
-  HIGH
-  URGENT
-}
-
-enum SimpleSupportStatus {
-  OPEN
-  PENDING
-  RESOLVED
-  CLOSED
-}
-
-enum SleepHours {
-  FIVE_TO_SIX
-  SIX_TO_SEVEN
-  SEVEN_TO_EIGHT
-  EIGHT_PLUS
-}
-
-enum StressLevel {
-  LOW
-  MODERATE
-  HIGH
-}
-
-enum SubscriptionStatus {
-  ACTIVE
-  INACTIVE
-  CANCELLED
-  EXPIRED
-  PAUSED
-}
-
-enum Timeline {
-  THREE_MONTHS
-  SIX_MONTHS
-  TWELVE_MONTHS
-}
-
-enum TrialStatus {
-  ACTIVE
-  EXPIRING_SOON
-  EXPIRED
-  CONVERTED
 }
