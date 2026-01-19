@@ -39,11 +39,6 @@ const sections = [
   { id: "info", label: "Basic Info", icon: "ri-information-line", hasCompletion: true },
   { id: "amenities", label: "Amenities", icon: "ri-settings-line", hasCompletion: true },
   { id: "gallery", label: "Gallery", icon: "ri-image-line", hasCompletion: true },
-  { id: "schedule", label: "Schedule", icon: "ri-calendar-line", hasCompletion: true },
-  { id: "staff", label: "Staff", icon: "ri-team-line" },
-  { id: "plans", label: "Plans", icon: "ri-vip-crown-line" },
-  { id: "members", label: "Members", icon: "ri-group-line" },
-  { id: "analytics", label: "Analytics", icon: "ri-bar-chart-line" },
 ];
 
 interface GymsPageInnerProps {
