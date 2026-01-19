@@ -194,28 +194,49 @@ export const ourFileRouter = {
     image: { maxFileSize: "16MB", maxFileCount: 20 }, // Screenshots, photos of documents
     pdf: { maxFileSize: "32MB", maxFileCount: 10 }, // PDF documents and reports
     "text/csv": { maxFileSize: "32MB", maxFileCount: 5 }, // CSV data exports
-    "application/vnd.ms-excel": { maxFileSize: "32MB", maxFileCount: 5 }, // Excel files
+    "application/vnd.ms-excel": { maxFileSize: "32MB", maxFileCount: 5 }, // Excel files (.xls)
     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": { maxFileSize: "32MB", maxFileCount: 5 }, // .xlsx files
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document": { maxFileSize: "16MB", maxFileCount: 5 }, // .docx files
+    "application/msword": { maxFileSize: "16MB", maxFileCount: 5 }, // .doc files
     "application/json": { maxFileSize: "16MB", maxFileCount: 5 }, // JSON data exports
     "text/plain": { maxFileSize: "8MB", maxFileCount: 10 }, // Text files
-    "application/zip": { maxFileSize: "128MB", maxFileCount: 2 } // Compressed archives
+    "application/zip": { maxFileSize: "128MB", maxFileCount: 2 }, // Compressed archives
   })
-    .middleware(async ({ req }) => {
+    .input(z.object({
+      migrationRequestId: z.string().optional(),
+      gymId: z.string().optional()
+    }).optional())
+    .middleware(async ({ req, input }) => {
       const { userId } = await auth();
 
       if (!userId) {
         throw new UploadThingError("Unauthorized - Please sign in to upload migration files");
       }
 
-      return { userId };
+      return {
+        userId,
+        migrationRequestId: input?.migrationRequestId,
+        gymId: input?.gymId
+      };
     })
     .onUploadComplete(async ({ metadata, file }) => {
+      console.log('Migration file uploaded:', {
+        userId: metadata.userId,
+        migrationRequestId: metadata.migrationRequestId,
+        gymId: metadata.gymId,
+        fileName: file.name,
+        fileSize: file.size,
+        fileType: file.type
+      });
+
       return {
         uploadedBy: metadata.userId,
-        url: file.ufsUrl,
+        url: file.url,
         name: file.name,
         size: file.size,
-        type: file.type
+        type: file.type,
+        migrationRequestId: metadata.migrationRequestId,
+        gymId: metadata.gymId
       };
     }),
 } satisfies FileRouter;

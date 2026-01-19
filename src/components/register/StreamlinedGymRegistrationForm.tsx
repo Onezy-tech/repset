@@ -152,29 +152,33 @@ export function StreamlinedGymRegistrationForm() {
       setSubmissionProgress(0);
       setSubmissionStage("Validating form data...");
     },
-    onSuccess: (gym: any) => {
+    onSuccess: (result: any) => {
       // End performance monitoring
       const duration = registrationPerformanceMonitor.end('gym-creation');
 
       setSubmissionProgress(100);
       setSubmissionStage("Registration complete!");
 
+      // Log result structure in development
+      if (process.env.NODE_ENV === 'development') {
+        console.log('[GymRegistration] Mutation result:', result);
+        console.log('[GymRegistration] Gym ID:', result?.gym?.id);
+        registrationPerformanceMonitor.report();
+      }
+
       toast.success("🎉 Gym registered successfully! Redirecting to plan selection...");
       FormStateManager.clearFormData(); // Clear saved data on success
       RegistrationErrorHandler.clearStoredErrors(); // Clear any stored errors
 
-      // Log performance metrics in development
-      if (process.env.NODE_ENV === 'development') {
-
-        registrationPerformanceMonitor.report();
-      }
-
       setTimeout(() => {
-        const gymId = gym?.id;
+        // The mutation returns { gym: {...}, requiresPayment, redirectTo, ... }
+        const gymId = result?.gym?.id;
         if (gymId) {
+          console.log('[GymRegistration] Redirecting to:', `/gym/pending?gymId=${gymId}`);
           // Redirect to pending page to select plan, not dashboard
           router.push(`/gym/pending?gymId=${gymId}`);
         } else {
+          console.warn('[GymRegistration] No gym ID found in result, redirecting without gymId');
           router.push('/gym/pending');
         }
       }, 1500);
