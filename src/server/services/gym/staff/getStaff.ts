@@ -82,6 +82,10 @@ export async function getStaff(
             }
           }
         }
+      }).catch((error) => {
+        console.error('Error fetching user roles:', error);
+        // Return empty array instead of throwing error when no staff data exists
+        return [];
       });
 
       // Get pending staff invitations
@@ -109,6 +113,10 @@ export async function getStaff(
             }
           }
         }
+      }).catch((error) => {
+        console.error('Error fetching staff invites:', error);
+        // Return empty array if staff invites fail to load
+        return [];
       });
 
       // Helper function to format working hours
@@ -121,22 +129,22 @@ export async function getStaff(
         return `${days} ${hours}${weekly}`;
       };
 
-      // Transform active staff data
-      const activeStaff = userRoles.map((userRole) => {
-        const staffProfile = userRole.user.staffProfile;
+      // Transform active staff data - handle empty results gracefully
+      const activeStaff = (userRoles || []).map((userRole) => {
+        const staffProfile = userRole.user?.staffProfile;
         const employmentDetails = staffProfile?.employmentDetails as any;
 
         return {
-          id: userRole.user.id,
+          id: userRole.user?.id || userRole.id,
           staffProfileId: staffProfile?.id || null,
           user: {
-            id: userRole.user.id,
-            name: userRole.user.name,
-            email: userRole.user.email,
-            phone: userRole.user.phone,
-            imageUrl: userRole.user.imageUrl,
-            createdAt: userRole.user.createdAt,
-            updatedAt: userRole.user.updatedAt,
+            id: userRole.user?.id || userRole.id,
+            name: userRole.user?.name || 'Unknown',
+            email: userRole.user?.email || '',
+            phone: userRole.user?.phone || null,
+            imageUrl: userRole.user?.imageUrl || null,
+            createdAt: userRole.user?.createdAt || new Date(),
+            updatedAt: userRole.user?.updatedAt || new Date(),
             staffProfile: {
               biometricId: staffProfile?.biometricId || null,
             },
@@ -145,27 +153,27 @@ export async function getStaff(
           role: userRole.role,
           roleDefinition: staffProfile?.roleType || userRole.role,
           department: staffProfile?.department || "General",
-          employeeId: staffProfile?.employeeId,
+          employeeId: staffProfile?.employeeId || null,
           startDate: staffProfile?.startDate || userRole.createdAt,
-          endDate: staffProfile?.endDate,
+          endDate: staffProfile?.endDate || null,
           salary: employmentDetails?.baseSalary || null,
           status: staffProfile?.status?.toLowerCase() || "active",
-          avatar: userRole.user.imageUrl,
+          avatar: userRole.user?.imageUrl || null,
           certifications: [],
           workingHours: formatWorkingHours(employmentDetails),
           contractType: employmentDetails?.contractType || "Full-time",
           lastActive: new Date(),
           createdAt: staffProfile?.createdAt || userRole.createdAt,
-          updatedAt: userRole.user.updatedAt,
-          activatedAt: staffProfile?.activatedAt,
-          employmentDetails: employmentDetails,
+          updatedAt: userRole.user?.updatedAt || new Date(),
+          activatedAt: staffProfile?.activatedAt || null,
+          employmentDetails: employmentDetails || null,
           invitationStatus: null,
           invitationId: null
         };
       });
 
-      // Transform pending staff data
-      const pendingStaff = staffInvites.map((invite) => {
+      // Transform pending staff data - handle empty results gracefully
+      const pendingStaff = (staffInvites || []).map((invite) => {
         const staffProfile = invite.createdStaffProfile;
         const employmentDetails = (invite.employmentDetails || invite.enhancedEmploymentDetails) as any;
 
@@ -174,9 +182,9 @@ export async function getStaff(
           staffProfileId: staffProfile?.id || null,
           user: {
             id: invite.id,
-            name: invite.name,
-            email: invite.email,
-            phone: invite.phone,
+            name: invite.name || 'Unknown',
+            email: invite.email || '',
+            phone: invite.phone || null,
             imageUrl: null,
             createdAt: invite.createdAt,
             updatedAt: invite.updatedAt,
@@ -188,10 +196,10 @@ export async function getStaff(
           role: invite.role,
           roleDefinition: invite.roleType || invite.role,
           department: invite.department || staffProfile?.department || "General",
-          employeeId: staffProfile?.employeeId,
+          employeeId: staffProfile?.employeeId || null,
           startDate: staffProfile?.startDate || invite.createdAt,
-          endDate: staffProfile?.endDate,
-          salary: employmentDetails?.baseSalary || invite.salary,
+          endDate: staffProfile?.endDate || null,
+          salary: employmentDetails?.baseSalary || invite.salary || null,
           status: "pending",
           avatar: null,
           certifications: [],
@@ -201,10 +209,9 @@ export async function getStaff(
           createdAt: invite.createdAt,
           updatedAt: invite.updatedAt,
           activatedAt: null,
-          employmentDetails: employmentDetails,
+          employmentDetails: employmentDetails || null,
           invitationStatus: invite.status,
           invitationId: invite.id,
-
           inviteStatus: invite.inviteStatus,
           expiresAt: invite.expiresAt
         };
