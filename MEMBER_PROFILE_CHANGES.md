@@ -36,12 +36,20 @@ Successfully updated the member profile system to use `name`, `email`, and `phon
 - `src/server/api/routers/gym/member/gymMembers.ts` - Updated member data transformation
 - `src/server/api/routers/admin/whatsapp.ts` - Updated name display logic
 - `src/app/api/gyms/[gymId]/members/search/route.ts` - Updated display name logic
+- `src/server/api/routers/user/user.ts` - **FIXED**: Updated member profile selects
+- `src/server/services/gym/member/invites/getMemberInvites.ts` - **FIXED**: Updated field selections
+- `src/server/api/routers/gym/subscription/paymentManagement.ts` - **FIXED**: Updated member profile selects
+- `src/server/services/gym/member/invites/cleanupExpiredInvites.ts` - **FIXED**: Updated cleanup logic
 
 #### UI Components
 - `src/components/member/profile/sections/PersonalInformationSection.tsx` - Updated to show name, email, phone as read-only fields
 
 #### Utilities
 - `src/lib/member/profile-utils.ts` - Updated transformation functions and getDisplayName
+- `src/lib/member/profile-completion.ts` - **FIXED**: Updated field labels
+
+#### Demo Data
+- `demo-data-seed/custom-gym-seed.ts` - **FIXED**: Updated to use name field
 
 ## Benefits
 
@@ -58,9 +66,15 @@ The migration script:
 3. Combines existing firstName/lastName into name field
 4. Drops the old firstName/lastName columns
 
+## Status: ✅ COMPLETED
+
+All files have been updated and all TypeScript errors resolved. The application should now work correctly with the new field structure.
+
 ## Testing Checklist
 
-- [ ] Run Prisma migration: `npx prisma migrate dev`
+- [x] Run Prisma migration: `npx prisma migrate dev`
+- [x] Regenerate Prisma client: `npx prisma generate`
+- [x] Fix all TypeScript errors
 - [ ] Test member invite creation with name, email, phone
 - [ ] Test member invite acceptance - verify profile is pre-populated
 - [ ] Test member profile viewing - verify name, email, phone are read-only

@@ -27,9 +27,6 @@ export type AggregateMemberProfile = {
 export type MemberProfileMinAggregateOutputType = {
   id: string | null
   userId: string | null
-  name: string | null
-  email: string | null
-  phone: string | null
   dateOfBirth: Date | null
   gender: $Enums.Gender | null
   address: string | null
@@ -53,14 +50,14 @@ export type MemberProfileMinAggregateOutputType = {
   createdAt: Date | null
   updatedAt: Date | null
   biometricId: string | null
+  email: string | null
+  name: string | null
+  phone: string | null
 }
 
 export type MemberProfileMaxAggregateOutputType = {
   id: string | null
   userId: string | null
-  name: string | null
-  email: string | null
-  phone: string | null
   dateOfBirth: Date | null
   gender: $Enums.Gender | null
   address: string | null
@@ -84,14 +81,14 @@ export type MemberProfileMaxAggregateOutputType = {
   createdAt: Date | null
   updatedAt: Date | null
   biometricId: string | null
+  email: string | null
+  name: string | null
+  phone: string | null
 }
 
 export type MemberProfileCountAggregateOutputType = {
   id: number
   userId: number
-  name: number
-  email: number
-  phone: number
   dateOfBirth: number
   gender: number
   address: number
@@ -117,6 +114,9 @@ export type MemberProfileCountAggregateOutputType = {
   createdAt: number
   updatedAt: number
   biometricId: number
+  email: number
+  name: number
+  phone: number
   _all: number
 }
 
@@ -124,9 +124,6 @@ export type MemberProfileCountAggregateOutputType = {
 export type MemberProfileMinAggregateInputType = {
   id?: true
   userId?: true
-  name?: true
-  email?: true
-  phone?: true
   dateOfBirth?: true
   gender?: true
   address?: true
@@ -150,14 +147,14 @@ export type MemberProfileMinAggregateInputType = {
   createdAt?: true
   updatedAt?: true
   biometricId?: true
+  email?: true
+  name?: true
+  phone?: true
 }
 
 export type MemberProfileMaxAggregateInputType = {
   id?: true
   userId?: true
-  name?: true
-  email?: true
-  phone?: true
   dateOfBirth?: true
   gender?: true
   address?: true
@@ -181,14 +178,14 @@ export type MemberProfileMaxAggregateInputType = {
   createdAt?: true
   updatedAt?: true
   biometricId?: true
+  email?: true
+  name?: true
+  phone?: true
 }
 
 export type MemberProfileCountAggregateInputType = {
   id?: true
   userId?: true
-  name?: true
-  email?: true
-  phone?: true
   dateOfBirth?: true
   gender?: true
   address?: true
@@ -214,6 +211,9 @@ export type MemberProfileCountAggregateInputType = {
   createdAt?: true
   updatedAt?: true
   biometricId?: true
+  email?: true
+  name?: true
+  phone?: true
   _all?: true
 }
 
@@ -292,9 +292,6 @@ export type MemberProfileGroupByArgs<ExtArgs extends runtime.Types.Extensions.In
 export type MemberProfileGroupByOutputType = {
   id: string
   userId: string
-  name: string | null
-  email: string | null
-  phone: string | null
   dateOfBirth: Date | null
   gender: $Enums.Gender | null
   address: string | null
@@ -320,6 +317,9 @@ export type MemberProfileGroupByOutputType = {
   createdAt: Date
   updatedAt: Date
   biometricId: string | null
+  email: string | null
+  name: string | null
+  phone: string | null
   _count: MemberProfileCountAggregateOutputType | null
   _min: MemberProfileMinAggregateOutputType | null
   _max: MemberProfileMaxAggregateOutputType | null
@@ -346,9 +346,6 @@ export type MemberProfileWhereInput = {
   NOT?: Prisma.MemberProfileWhereInput | Prisma.MemberProfileWhereInput[]
   id?: Prisma.StringFilter<"MemberProfile"> | string
   userId?: Prisma.StringFilter<"MemberProfile"> | string
-  name?: Prisma.StringNullableFilter<"MemberProfile"> | string | null
-  email?: Prisma.StringNullableFilter<"MemberProfile"> | string | null
-  phone?: Prisma.StringNullableFilter<"MemberProfile"> | string | null
   dateOfBirth?: Prisma.DateTimeNullableFilter<"MemberProfile"> | Date | string | null
   gender?: Prisma.EnumGenderNullableFilter<"MemberProfile"> | $Enums.Gender | null
   address?: Prisma.StringNullableFilter<"MemberProfile"> | string | null
@@ -374,6 +371,9 @@ export type MemberProfileWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"MemberProfile"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"MemberProfile"> | Date | string
   biometricId?: Prisma.StringNullableFilter<"MemberProfile"> | string | null
+  email?: Prisma.StringNullableFilter<"MemberProfile"> | string | null
+  name?: Prisma.StringNullableFilter<"MemberProfile"> | string | null
+  phone?: Prisma.StringNullableFilter<"MemberProfile"> | string | null
   gymSubscriptions?: Prisma.GymSubscriptionListRelationFilter
   measurements?: Prisma.MeasurementListRelationFilter
   memberInvites?: Prisma.MemberInviteListRelationFilter
@@ -383,9 +383,6 @@ export type MemberProfileWhereInput = {
 export type MemberProfileOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
-  name?: Prisma.SortOrderInput | Prisma.SortOrder
-  email?: Prisma.SortOrderInput | Prisma.SortOrder
-  phone?: Prisma.SortOrderInput | Prisma.SortOrder
   dateOfBirth?: Prisma.SortOrderInput | Prisma.SortOrder
   gender?: Prisma.SortOrderInput | Prisma.SortOrder
   address?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -411,6 +408,9 @@ export type MemberProfileOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   biometricId?: Prisma.SortOrderInput | Prisma.SortOrder
+  email?: Prisma.SortOrderInput | Prisma.SortOrder
+  name?: Prisma.SortOrderInput | Prisma.SortOrder
+  phone?: Prisma.SortOrderInput | Prisma.SortOrder
   gymSubscriptions?: Prisma.GymSubscriptionOrderByRelationAggregateInput
   measurements?: Prisma.MeasurementOrderByRelationAggregateInput
   memberInvites?: Prisma.MemberInviteOrderByRelationAggregateInput
@@ -424,9 +424,6 @@ export type MemberProfileWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.MemberProfileWhereInput | Prisma.MemberProfileWhereInput[]
   OR?: Prisma.MemberProfileWhereInput[]
   NOT?: Prisma.MemberProfileWhereInput | Prisma.MemberProfileWhereInput[]
-  name?: Prisma.StringNullableFilter<"MemberProfile"> | string | null
-  email?: Prisma.StringNullableFilter<"MemberProfile"> | string | null
-  phone?: Prisma.StringNullableFilter<"MemberProfile"> | string | null
   dateOfBirth?: Prisma.DateTimeNullableFilter<"MemberProfile"> | Date | string | null
   gender?: Prisma.EnumGenderNullableFilter<"MemberProfile"> | $Enums.Gender | null
   address?: Prisma.StringNullableFilter<"MemberProfile"> | string | null
@@ -451,6 +448,9 @@ export type MemberProfileWhereUniqueInput = Prisma.AtLeast<{
   workoutReminders?: Prisma.BoolFilter<"MemberProfile"> | boolean
   createdAt?: Prisma.DateTimeFilter<"MemberProfile"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"MemberProfile"> | Date | string
+  email?: Prisma.StringNullableFilter<"MemberProfile"> | string | null
+  name?: Prisma.StringNullableFilter<"MemberProfile"> | string | null
+  phone?: Prisma.StringNullableFilter<"MemberProfile"> | string | null
   gymSubscriptions?: Prisma.GymSubscriptionListRelationFilter
   measurements?: Prisma.MeasurementListRelationFilter
   memberInvites?: Prisma.MemberInviteListRelationFilter
@@ -460,9 +460,6 @@ export type MemberProfileWhereUniqueInput = Prisma.AtLeast<{
 export type MemberProfileOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
-  name?: Prisma.SortOrderInput | Prisma.SortOrder
-  email?: Prisma.SortOrderInput | Prisma.SortOrder
-  phone?: Prisma.SortOrderInput | Prisma.SortOrder
   dateOfBirth?: Prisma.SortOrderInput | Prisma.SortOrder
   gender?: Prisma.SortOrderInput | Prisma.SortOrder
   address?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -488,6 +485,9 @@ export type MemberProfileOrderByWithAggregationInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   biometricId?: Prisma.SortOrderInput | Prisma.SortOrder
+  email?: Prisma.SortOrderInput | Prisma.SortOrder
+  name?: Prisma.SortOrderInput | Prisma.SortOrder
+  phone?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.MemberProfileCountOrderByAggregateInput
   _max?: Prisma.MemberProfileMaxOrderByAggregateInput
   _min?: Prisma.MemberProfileMinOrderByAggregateInput
@@ -499,9 +499,6 @@ export type MemberProfileScalarWhereWithAggregatesInput = {
   NOT?: Prisma.MemberProfileScalarWhereWithAggregatesInput | Prisma.MemberProfileScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"MemberProfile"> | string
   userId?: Prisma.StringWithAggregatesFilter<"MemberProfile"> | string
-  name?: Prisma.StringNullableWithAggregatesFilter<"MemberProfile"> | string | null
-  email?: Prisma.StringNullableWithAggregatesFilter<"MemberProfile"> | string | null
-  phone?: Prisma.StringNullableWithAggregatesFilter<"MemberProfile"> | string | null
   dateOfBirth?: Prisma.DateTimeNullableWithAggregatesFilter<"MemberProfile"> | Date | string | null
   gender?: Prisma.EnumGenderNullableWithAggregatesFilter<"MemberProfile"> | $Enums.Gender | null
   address?: Prisma.StringNullableWithAggregatesFilter<"MemberProfile"> | string | null
@@ -527,13 +524,13 @@ export type MemberProfileScalarWhereWithAggregatesInput = {
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"MemberProfile"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"MemberProfile"> | Date | string
   biometricId?: Prisma.StringNullableWithAggregatesFilter<"MemberProfile"> | string | null
+  email?: Prisma.StringNullableWithAggregatesFilter<"MemberProfile"> | string | null
+  name?: Prisma.StringNullableWithAggregatesFilter<"MemberProfile"> | string | null
+  phone?: Prisma.StringNullableWithAggregatesFilter<"MemberProfile"> | string | null
 }
 
 export type MemberProfileCreateInput = {
   id?: string
-  name?: string | null
-  email?: string | null
-  phone?: string | null
   dateOfBirth?: Date | string | null
   gender?: $Enums.Gender | null
   address?: string | null
@@ -559,6 +556,9 @@ export type MemberProfileCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   biometricId?: string | null
+  email?: string | null
+  name?: string | null
+  phone?: string | null
   gymSubscriptions?: Prisma.GymSubscriptionCreateNestedManyWithoutMemberProfileInput
   measurements?: Prisma.MeasurementCreateNestedManyWithoutMemberProfileInput
   memberInvites?: Prisma.MemberInviteCreateNestedManyWithoutCreatedMemberProfileInput
@@ -568,9 +568,6 @@ export type MemberProfileCreateInput = {
 export type MemberProfileUncheckedCreateInput = {
   id?: string
   userId: string
-  name?: string | null
-  email?: string | null
-  phone?: string | null
   dateOfBirth?: Date | string | null
   gender?: $Enums.Gender | null
   address?: string | null
@@ -596,6 +593,9 @@ export type MemberProfileUncheckedCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   biometricId?: string | null
+  email?: string | null
+  name?: string | null
+  phone?: string | null
   gymSubscriptions?: Prisma.GymSubscriptionUncheckedCreateNestedManyWithoutMemberProfileInput
   measurements?: Prisma.MeasurementUncheckedCreateNestedManyWithoutMemberProfileInput
   memberInvites?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutCreatedMemberProfileInput
@@ -603,9 +603,6 @@ export type MemberProfileUncheckedCreateInput = {
 
 export type MemberProfileUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -631,6 +628,9 @@ export type MemberProfileUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   biometricId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gymSubscriptions?: Prisma.GymSubscriptionUpdateManyWithoutMemberProfileNestedInput
   measurements?: Prisma.MeasurementUpdateManyWithoutMemberProfileNestedInput
   memberInvites?: Prisma.MemberInviteUpdateManyWithoutCreatedMemberProfileNestedInput
@@ -640,9 +640,6 @@ export type MemberProfileUpdateInput = {
 export type MemberProfileUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
-  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -668,6 +665,9 @@ export type MemberProfileUncheckedUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   biometricId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gymSubscriptions?: Prisma.GymSubscriptionUncheckedUpdateManyWithoutMemberProfileNestedInput
   measurements?: Prisma.MeasurementUncheckedUpdateManyWithoutMemberProfileNestedInput
   memberInvites?: Prisma.MemberInviteUncheckedUpdateManyWithoutCreatedMemberProfileNestedInput
@@ -676,9 +676,6 @@ export type MemberProfileUncheckedUpdateInput = {
 export type MemberProfileCreateManyInput = {
   id?: string
   userId: string
-  name?: string | null
-  email?: string | null
-  phone?: string | null
   dateOfBirth?: Date | string | null
   gender?: $Enums.Gender | null
   address?: string | null
@@ -704,13 +701,13 @@ export type MemberProfileCreateManyInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   biometricId?: string | null
+  email?: string | null
+  name?: string | null
+  phone?: string | null
 }
 
 export type MemberProfileUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -736,14 +733,14 @@ export type MemberProfileUpdateManyMutationInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   biometricId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type MemberProfileUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
-  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -769,6 +766,9 @@ export type MemberProfileUncheckedUpdateManyInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   biometricId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type MemberProfileNullableScalarRelationFilter = {
@@ -787,9 +787,6 @@ export type StringNullableListFilter<$PrismaModel = never> = {
 export type MemberProfileCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
-  name?: Prisma.SortOrder
-  email?: Prisma.SortOrder
-  phone?: Prisma.SortOrder
   dateOfBirth?: Prisma.SortOrder
   gender?: Prisma.SortOrder
   address?: Prisma.SortOrder
@@ -815,14 +812,14 @@ export type MemberProfileCountOrderByAggregateInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   biometricId?: Prisma.SortOrder
+  email?: Prisma.SortOrder
+  name?: Prisma.SortOrder
+  phone?: Prisma.SortOrder
 }
 
 export type MemberProfileMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
-  name?: Prisma.SortOrder
-  email?: Prisma.SortOrder
-  phone?: Prisma.SortOrder
   dateOfBirth?: Prisma.SortOrder
   gender?: Prisma.SortOrder
   address?: Prisma.SortOrder
@@ -846,14 +843,14 @@ export type MemberProfileMaxOrderByAggregateInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   biometricId?: Prisma.SortOrder
+  email?: Prisma.SortOrder
+  name?: Prisma.SortOrder
+  phone?: Prisma.SortOrder
 }
 
 export type MemberProfileMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
-  name?: Prisma.SortOrder
-  email?: Prisma.SortOrder
-  phone?: Prisma.SortOrder
   dateOfBirth?: Prisma.SortOrder
   gender?: Prisma.SortOrder
   address?: Prisma.SortOrder
@@ -877,6 +874,9 @@ export type MemberProfileMinOrderByAggregateInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   biometricId?: Prisma.SortOrder
+  email?: Prisma.SortOrder
+  name?: Prisma.SortOrder
+  phone?: Prisma.SortOrder
 }
 
 export type MemberProfileScalarRelationFilter = {
@@ -1004,9 +1004,6 @@ export type MemberProfileUpdateOneWithoutMemberInvitesNestedInput = {
 
 export type MemberProfileCreateWithoutUserInput = {
   id?: string
-  name?: string | null
-  email?: string | null
-  phone?: string | null
   dateOfBirth?: Date | string | null
   gender?: $Enums.Gender | null
   address?: string | null
@@ -1032,6 +1029,9 @@ export type MemberProfileCreateWithoutUserInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   biometricId?: string | null
+  email?: string | null
+  name?: string | null
+  phone?: string | null
   gymSubscriptions?: Prisma.GymSubscriptionCreateNestedManyWithoutMemberProfileInput
   measurements?: Prisma.MeasurementCreateNestedManyWithoutMemberProfileInput
   memberInvites?: Prisma.MemberInviteCreateNestedManyWithoutCreatedMemberProfileInput
@@ -1039,9 +1039,6 @@ export type MemberProfileCreateWithoutUserInput = {
 
 export type MemberProfileUncheckedCreateWithoutUserInput = {
   id?: string
-  name?: string | null
-  email?: string | null
-  phone?: string | null
   dateOfBirth?: Date | string | null
   gender?: $Enums.Gender | null
   address?: string | null
@@ -1067,6 +1064,9 @@ export type MemberProfileUncheckedCreateWithoutUserInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   biometricId?: string | null
+  email?: string | null
+  name?: string | null
+  phone?: string | null
   gymSubscriptions?: Prisma.GymSubscriptionUncheckedCreateNestedManyWithoutMemberProfileInput
   measurements?: Prisma.MeasurementUncheckedCreateNestedManyWithoutMemberProfileInput
   memberInvites?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutCreatedMemberProfileInput
@@ -1090,9 +1090,6 @@ export type MemberProfileUpdateToOneWithWhereWithoutUserInput = {
 
 export type MemberProfileUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1118,6 +1115,9 @@ export type MemberProfileUpdateWithoutUserInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   biometricId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gymSubscriptions?: Prisma.GymSubscriptionUpdateManyWithoutMemberProfileNestedInput
   measurements?: Prisma.MeasurementUpdateManyWithoutMemberProfileNestedInput
   memberInvites?: Prisma.MemberInviteUpdateManyWithoutCreatedMemberProfileNestedInput
@@ -1125,9 +1125,6 @@ export type MemberProfileUpdateWithoutUserInput = {
 
 export type MemberProfileUncheckedUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1153,6 +1150,9 @@ export type MemberProfileUncheckedUpdateWithoutUserInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   biometricId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gymSubscriptions?: Prisma.GymSubscriptionUncheckedUpdateManyWithoutMemberProfileNestedInput
   measurements?: Prisma.MeasurementUncheckedUpdateManyWithoutMemberProfileNestedInput
   memberInvites?: Prisma.MemberInviteUncheckedUpdateManyWithoutCreatedMemberProfileNestedInput
@@ -1160,9 +1160,6 @@ export type MemberProfileUncheckedUpdateWithoutUserInput = {
 
 export type MemberProfileCreateWithoutMeasurementsInput = {
   id?: string
-  name?: string | null
-  email?: string | null
-  phone?: string | null
   dateOfBirth?: Date | string | null
   gender?: $Enums.Gender | null
   address?: string | null
@@ -1188,6 +1185,9 @@ export type MemberProfileCreateWithoutMeasurementsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   biometricId?: string | null
+  email?: string | null
+  name?: string | null
+  phone?: string | null
   gymSubscriptions?: Prisma.GymSubscriptionCreateNestedManyWithoutMemberProfileInput
   memberInvites?: Prisma.MemberInviteCreateNestedManyWithoutCreatedMemberProfileInput
   user: Prisma.UserCreateNestedOneWithoutMemberProfileInput
@@ -1196,9 +1196,6 @@ export type MemberProfileCreateWithoutMeasurementsInput = {
 export type MemberProfileUncheckedCreateWithoutMeasurementsInput = {
   id?: string
   userId: string
-  name?: string | null
-  email?: string | null
-  phone?: string | null
   dateOfBirth?: Date | string | null
   gender?: $Enums.Gender | null
   address?: string | null
@@ -1224,6 +1221,9 @@ export type MemberProfileUncheckedCreateWithoutMeasurementsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   biometricId?: string | null
+  email?: string | null
+  name?: string | null
+  phone?: string | null
   gymSubscriptions?: Prisma.GymSubscriptionUncheckedCreateNestedManyWithoutMemberProfileInput
   memberInvites?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutCreatedMemberProfileInput
 }
@@ -1246,9 +1246,6 @@ export type MemberProfileUpdateToOneWithWhereWithoutMeasurementsInput = {
 
 export type MemberProfileUpdateWithoutMeasurementsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1274,6 +1271,9 @@ export type MemberProfileUpdateWithoutMeasurementsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   biometricId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gymSubscriptions?: Prisma.GymSubscriptionUpdateManyWithoutMemberProfileNestedInput
   memberInvites?: Prisma.MemberInviteUpdateManyWithoutCreatedMemberProfileNestedInput
   user?: Prisma.UserUpdateOneRequiredWithoutMemberProfileNestedInput
@@ -1282,9 +1282,6 @@ export type MemberProfileUpdateWithoutMeasurementsInput = {
 export type MemberProfileUncheckedUpdateWithoutMeasurementsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
-  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1310,15 +1307,15 @@ export type MemberProfileUncheckedUpdateWithoutMeasurementsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   biometricId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gymSubscriptions?: Prisma.GymSubscriptionUncheckedUpdateManyWithoutMemberProfileNestedInput
   memberInvites?: Prisma.MemberInviteUncheckedUpdateManyWithoutCreatedMemberProfileNestedInput
 }
 
 export type MemberProfileCreateWithoutGymSubscriptionsInput = {
   id?: string
-  name?: string | null
-  email?: string | null
-  phone?: string | null
   dateOfBirth?: Date | string | null
   gender?: $Enums.Gender | null
   address?: string | null
@@ -1344,6 +1341,9 @@ export type MemberProfileCreateWithoutGymSubscriptionsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   biometricId?: string | null
+  email?: string | null
+  name?: string | null
+  phone?: string | null
   measurements?: Prisma.MeasurementCreateNestedManyWithoutMemberProfileInput
   memberInvites?: Prisma.MemberInviteCreateNestedManyWithoutCreatedMemberProfileInput
   user: Prisma.UserCreateNestedOneWithoutMemberProfileInput
@@ -1352,9 +1352,6 @@ export type MemberProfileCreateWithoutGymSubscriptionsInput = {
 export type MemberProfileUncheckedCreateWithoutGymSubscriptionsInput = {
   id?: string
   userId: string
-  name?: string | null
-  email?: string | null
-  phone?: string | null
   dateOfBirth?: Date | string | null
   gender?: $Enums.Gender | null
   address?: string | null
@@ -1380,6 +1377,9 @@ export type MemberProfileUncheckedCreateWithoutGymSubscriptionsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   biometricId?: string | null
+  email?: string | null
+  name?: string | null
+  phone?: string | null
   measurements?: Prisma.MeasurementUncheckedCreateNestedManyWithoutMemberProfileInput
   memberInvites?: Prisma.MemberInviteUncheckedCreateNestedManyWithoutCreatedMemberProfileInput
 }
@@ -1402,9 +1402,6 @@ export type MemberProfileUpdateToOneWithWhereWithoutGymSubscriptionsInput = {
 
 export type MemberProfileUpdateWithoutGymSubscriptionsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1430,6 +1427,9 @@ export type MemberProfileUpdateWithoutGymSubscriptionsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   biometricId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   measurements?: Prisma.MeasurementUpdateManyWithoutMemberProfileNestedInput
   memberInvites?: Prisma.MemberInviteUpdateManyWithoutCreatedMemberProfileNestedInput
   user?: Prisma.UserUpdateOneRequiredWithoutMemberProfileNestedInput
@@ -1438,9 +1438,6 @@ export type MemberProfileUpdateWithoutGymSubscriptionsInput = {
 export type MemberProfileUncheckedUpdateWithoutGymSubscriptionsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
-  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1466,15 +1463,15 @@ export type MemberProfileUncheckedUpdateWithoutGymSubscriptionsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   biometricId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   measurements?: Prisma.MeasurementUncheckedUpdateManyWithoutMemberProfileNestedInput
   memberInvites?: Prisma.MemberInviteUncheckedUpdateManyWithoutCreatedMemberProfileNestedInput
 }
 
 export type MemberProfileCreateWithoutMemberInvitesInput = {
   id?: string
-  name?: string | null
-  email?: string | null
-  phone?: string | null
   dateOfBirth?: Date | string | null
   gender?: $Enums.Gender | null
   address?: string | null
@@ -1500,6 +1497,9 @@ export type MemberProfileCreateWithoutMemberInvitesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   biometricId?: string | null
+  email?: string | null
+  name?: string | null
+  phone?: string | null
   gymSubscriptions?: Prisma.GymSubscriptionCreateNestedManyWithoutMemberProfileInput
   measurements?: Prisma.MeasurementCreateNestedManyWithoutMemberProfileInput
   user: Prisma.UserCreateNestedOneWithoutMemberProfileInput
@@ -1508,9 +1508,6 @@ export type MemberProfileCreateWithoutMemberInvitesInput = {
 export type MemberProfileUncheckedCreateWithoutMemberInvitesInput = {
   id?: string
   userId: string
-  name?: string | null
-  email?: string | null
-  phone?: string | null
   dateOfBirth?: Date | string | null
   gender?: $Enums.Gender | null
   address?: string | null
@@ -1536,6 +1533,9 @@ export type MemberProfileUncheckedCreateWithoutMemberInvitesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   biometricId?: string | null
+  email?: string | null
+  name?: string | null
+  phone?: string | null
   gymSubscriptions?: Prisma.GymSubscriptionUncheckedCreateNestedManyWithoutMemberProfileInput
   measurements?: Prisma.MeasurementUncheckedCreateNestedManyWithoutMemberProfileInput
 }
@@ -1558,9 +1558,6 @@ export type MemberProfileUpdateToOneWithWhereWithoutMemberInvitesInput = {
 
 export type MemberProfileUpdateWithoutMemberInvitesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1586,6 +1583,9 @@ export type MemberProfileUpdateWithoutMemberInvitesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   biometricId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gymSubscriptions?: Prisma.GymSubscriptionUpdateManyWithoutMemberProfileNestedInput
   measurements?: Prisma.MeasurementUpdateManyWithoutMemberProfileNestedInput
   user?: Prisma.UserUpdateOneRequiredWithoutMemberProfileNestedInput
@@ -1594,9 +1594,6 @@ export type MemberProfileUpdateWithoutMemberInvitesInput = {
 export type MemberProfileUncheckedUpdateWithoutMemberInvitesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
-  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1622,6 +1619,9 @@ export type MemberProfileUncheckedUpdateWithoutMemberInvitesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   biometricId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gymSubscriptions?: Prisma.GymSubscriptionUncheckedUpdateManyWithoutMemberProfileNestedInput
   measurements?: Prisma.MeasurementUncheckedUpdateManyWithoutMemberProfileNestedInput
 }
@@ -1678,9 +1678,6 @@ export type MemberProfileCountOutputTypeCountMemberInvitesArgs<ExtArgs extends r
 export type MemberProfileSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   userId?: boolean
-  name?: boolean
-  email?: boolean
-  phone?: boolean
   dateOfBirth?: boolean
   gender?: boolean
   address?: boolean
@@ -1706,6 +1703,9 @@ export type MemberProfileSelect<ExtArgs extends runtime.Types.Extensions.Interna
   createdAt?: boolean
   updatedAt?: boolean
   biometricId?: boolean
+  email?: boolean
+  name?: boolean
+  phone?: boolean
   gymSubscriptions?: boolean | Prisma.MemberProfile$gymSubscriptionsArgs<ExtArgs>
   measurements?: boolean | Prisma.MemberProfile$measurementsArgs<ExtArgs>
   memberInvites?: boolean | Prisma.MemberProfile$memberInvitesArgs<ExtArgs>
@@ -1716,9 +1716,6 @@ export type MemberProfileSelect<ExtArgs extends runtime.Types.Extensions.Interna
 export type MemberProfileSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   userId?: boolean
-  name?: boolean
-  email?: boolean
-  phone?: boolean
   dateOfBirth?: boolean
   gender?: boolean
   address?: boolean
@@ -1744,15 +1741,15 @@ export type MemberProfileSelectCreateManyAndReturn<ExtArgs extends runtime.Types
   createdAt?: boolean
   updatedAt?: boolean
   biometricId?: boolean
+  email?: boolean
+  name?: boolean
+  phone?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["memberProfile"]>
 
 export type MemberProfileSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   userId?: boolean
-  name?: boolean
-  email?: boolean
-  phone?: boolean
   dateOfBirth?: boolean
   gender?: boolean
   address?: boolean
@@ -1778,15 +1775,15 @@ export type MemberProfileSelectUpdateManyAndReturn<ExtArgs extends runtime.Types
   createdAt?: boolean
   updatedAt?: boolean
   biometricId?: boolean
+  email?: boolean
+  name?: boolean
+  phone?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["memberProfile"]>
 
 export type MemberProfileSelectScalar = {
   id?: boolean
   userId?: boolean
-  name?: boolean
-  email?: boolean
-  phone?: boolean
   dateOfBirth?: boolean
   gender?: boolean
   address?: boolean
@@ -1812,9 +1809,12 @@ export type MemberProfileSelectScalar = {
   createdAt?: boolean
   updatedAt?: boolean
   biometricId?: boolean
+  email?: boolean
+  name?: boolean
+  phone?: boolean
 }
 
-export type MemberProfileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "name" | "email" | "phone" | "dateOfBirth" | "gender" | "address" | "emergencyContact" | "emergencyPhone" | "fitnessGoals" | "medicalConditions" | "previousInjuries" | "occupation" | "preferredWorkoutTime" | "sleepHours" | "stressLevel" | "availableDays" | "primaryGoal" | "targetTimeline" | "previousChallenges" | "successMeasurement" | "emailNotifications" | "smsNotifications" | "pushNotifications" | "classReminders" | "workoutReminders" | "createdAt" | "updatedAt" | "biometricId", ExtArgs["result"]["memberProfile"]>
+export type MemberProfileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "dateOfBirth" | "gender" | "address" | "emergencyContact" | "emergencyPhone" | "fitnessGoals" | "medicalConditions" | "previousInjuries" | "occupation" | "preferredWorkoutTime" | "sleepHours" | "stressLevel" | "availableDays" | "primaryGoal" | "targetTimeline" | "previousChallenges" | "successMeasurement" | "emailNotifications" | "smsNotifications" | "pushNotifications" | "classReminders" | "workoutReminders" | "createdAt" | "updatedAt" | "biometricId" | "email" | "name" | "phone", ExtArgs["result"]["memberProfile"]>
 export type MemberProfileInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   gymSubscriptions?: boolean | Prisma.MemberProfile$gymSubscriptionsArgs<ExtArgs>
   measurements?: boolean | Prisma.MemberProfile$measurementsArgs<ExtArgs>
@@ -1840,9 +1840,6 @@ export type $MemberProfilePayload<ExtArgs extends runtime.Types.Extensions.Inter
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     userId: string
-    name: string | null
-    email: string | null
-    phone: string | null
     dateOfBirth: Date | null
     gender: $Enums.Gender | null
     address: string | null
@@ -1868,6 +1865,9 @@ export type $MemberProfilePayload<ExtArgs extends runtime.Types.Extensions.Inter
     createdAt: Date
     updatedAt: Date
     biometricId: string | null
+    email: string | null
+    name: string | null
+    phone: string | null
   }, ExtArgs["result"]["memberProfile"]>
   composites: {}
 }
@@ -2297,9 +2297,6 @@ export interface Prisma__MemberProfileClient<T, Null = never, ExtArgs extends ru
 export interface MemberProfileFieldRefs {
   readonly id: Prisma.FieldRef<"MemberProfile", 'String'>
   readonly userId: Prisma.FieldRef<"MemberProfile", 'String'>
-  readonly name: Prisma.FieldRef<"MemberProfile", 'String'>
-  readonly email: Prisma.FieldRef<"MemberProfile", 'String'>
-  readonly phone: Prisma.FieldRef<"MemberProfile", 'String'>
   readonly dateOfBirth: Prisma.FieldRef<"MemberProfile", 'DateTime'>
   readonly gender: Prisma.FieldRef<"MemberProfile", 'Gender'>
   readonly address: Prisma.FieldRef<"MemberProfile", 'String'>
@@ -2325,6 +2322,9 @@ export interface MemberProfileFieldRefs {
   readonly createdAt: Prisma.FieldRef<"MemberProfile", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"MemberProfile", 'DateTime'>
   readonly biometricId: Prisma.FieldRef<"MemberProfile", 'String'>
+  readonly email: Prisma.FieldRef<"MemberProfile", 'String'>
+  readonly name: Prisma.FieldRef<"MemberProfile", 'String'>
+  readonly phone: Prisma.FieldRef<"MemberProfile", 'String'>
 }
     
 

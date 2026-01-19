@@ -111,8 +111,9 @@ export async function getMemberInvites(
           createdMemberProfile: {
             select: {
               id: true,
-              firstName: true,
-              lastName: true,
+              name: true,
+              email: true,
+              phone: true,
               dateOfBirth: true,
               gender: true,
               address: true,

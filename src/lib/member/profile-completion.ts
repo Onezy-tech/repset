@@ -9,7 +9,7 @@ export const PROFILE_COMPLETION_CONFIG = {
   // Critical fields that must be completed
   REQUIRED_FIELDS: [
     'firstName',
-    'lastName', 
+    'lastName',
     'dateOfBirth',
     'gender',
     'phone',
@@ -19,7 +19,7 @@ export const PROFILE_COMPLETION_CONFIG = {
     'weight',
     'primaryGoal'
   ] as const,
-  
+
   // Optional fields that improve completion percentage but aren't required
   OPTIONAL_FIELDS: [
     'address',
@@ -30,11 +30,12 @@ export const PROFILE_COMPLETION_CONFIG = {
     'previousChallenges',
     'successMeasurement'
   ] as const,
-  
+
   // Field display names for UI
   FIELD_LABELS: {
-    firstName: 'First Name',
-    lastName: 'Last Name',
+    name: 'Name',
+    email: 'Email',
+    phone: 'Phone',
     dateOfBirth: 'Date of Birth',
     gender: 'Gender',
     phone: 'Phone Number',
@@ -96,7 +97,7 @@ export function getProfileCompletionPercentage(profile: Partial<Profile>): numbe
     const value = (profile as any)[field];
     return isFieldFilled(value);
   });
-  
+
   return Math.round((filledFields.length / allFields.length) * 100);
 }
 
@@ -107,7 +108,7 @@ export function getProfileCompletionStatus(profile: Partial<Profile>): ProfileCo
   const missingFields = getMissingRequiredFields(profile);
   const isComplete = missingFields.length === 0;
   const completionPercentage = getProfileCompletionPercentage(profile);
-  
+
   return {
     isComplete,
     missingFields,

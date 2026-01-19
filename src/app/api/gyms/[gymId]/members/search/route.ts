@@ -94,8 +94,9 @@ export async function GET(
                 memberProfile: {
                     select: {
                         id: true,
-                        firstName: true,
-                        lastName: true,
+                        name: true,
+                        email: true,
+                        phone: true,
                         biometricId: true,
                     },
                 },
