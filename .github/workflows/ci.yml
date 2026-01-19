@@ -82,6 +82,19 @@ jobs:
       if: steps.changes.outputs.should-build == 'true'
       run: npx prisma generate
 
+    - name: Validate Prisma Schema
+      if: steps.changes.outputs.should-build == 'true'
+      run: npx prisma validate
+
+    - name: Check for uncommitted migrations
+      if: steps.changes.outputs.should-build == 'true'
+      run: |
+        if git status --porcelain prisma/migrations | grep -q '^??'; then
+          echo "❌ ERROR: Uncommitted migration files detected!"
+          echo "Please commit all migration files before pushing."
+          exit 1
+        fi
+
     - name: Lint code
       if: steps.changes.outputs.should-build == 'true'
       run: npm run lint

@@ -61,15 +61,38 @@ export default function BiometricPanel({ gymId, gymName, isModal = false, preSel
         }
     );
 
+    // Fetch all staff for pre-selection
+    const { data: staffData } = api.gym.staff.getStaff.useQuery(
+        {
+            gymId,
+            limit: 100,
+        },
+        {
+            enabled: !!gymId && !!preSelectedUserId,
+        }
+    );
+
     // Search members using tRPC
-    const { data: searchData, isLoading: isSearchLoading } = api.gym.members.getMembers.useQuery(
+    const { data: searchMembersData, isLoading: isSearchMembersLoading } = api.gym.members.getMembers.useQuery(
         {
             gymId,
             search: searchQuery,
             limit: 20,
         },
         {
-            enabled: !!gymId && searchQuery.length >= 2,
+            enabled: !!gymId && searchQuery.length >= 2 && !selectedUser,
+        }
+    );
+
+    // Search staff using tRPC
+    const { data: searchStaffData, isLoading: isSearchStaffLoading } = api.gym.staff.getStaff.useQuery(
+        {
+            gymId,
+            search: searchQuery,
+            limit: 20,
+        },
+        {
+            enabled: !!gymId && searchQuery.length >= 2 && !selectedUser,
         }
     );
 
@@ -179,31 +202,61 @@ export default function BiometricPanel({ gymId, gymName, isModal = false, preSel
 
     // Pre-select user if preSelectedUserId is provided
     useEffect(() => {
-        if (preSelectedUserId && !selectedUser && membersData?.data?.members) {
-            const member = membersData.data.members.find((m: any) => m.id === preSelectedUserId);
-            if (member) {
-                const memberAny = member as any;
-                const user: GymUser = {
-                    id: memberAny.id,
-                    name: memberAny.user?.name || 'Unknown',
-                    email: memberAny.user?.email || '',
-                    phone: memberAny.user?.phone || null,
-                    imageUrl: memberAny.user?.imageUrl || null,
-                    biometricId: memberAny.biometricId || null,
-                    userType: "MEMBER",
-                    roles: [],
-                };
-                setSelectedUser(user);
-                setSearchQuery(user.name);
-                addLog(`👤 Pre-selected user: ${user.name}`);
+        if (preSelectedUserId && !selectedUser) {
+            // Check in members first
+            if (membersData?.data?.members) {
+                const member = membersData.data.members.find((m: any) => m.id === preSelectedUserId);
+                if (member) {
+                    const memberAny = member as any;
+                    const user: GymUser = {
+                        id: memberAny.id,
+                        name: memberAny.user?.name || 'Unknown',
+                        email: memberAny.user?.email || '',
+                        phone: memberAny.user?.phone || null,
+                        imageUrl: memberAny.user?.imageUrl || null,
+                        biometricId: memberAny.biometricId || null,
+                        userType: "MEMBER",
+                        roles: [],
+                    };
+                    setSelectedUser(user);
+                    // Don't set search query for pre-selected users
+                    addLog(`👤 Pre-selected member: ${user.name}`);
+                    return;
+                }
+            }
+
+            // Check in staff if not found in members
+            if (staffData?.data?.staff) {
+                const staff = staffData.data.staff.find((s: any) => s.userId === preSelectedUserId);
+                if (staff) {
+                    const staffAny = staff as any;
+                    const user: GymUser = {
+                        id: staffAny.userId,
+                        name: staffAny.user?.name || 'Unknown',
+                        email: staffAny.user?.email || '',
+                        phone: staffAny.user?.phone || null,
+                        imageUrl: staffAny.user?.imageUrl || null,
+                        biometricId: staffAny.user?.staffProfile?.biometricId || null,
+                        userType: staffAny.role === "ADMIN" ? "ADMIN" : "STAFF",
+                        roles: [staffAny.role],
+                        employeeId: staffAny.user?.staffProfile?.employeeId,
+                        roleType: staffAny.user?.staffProfile?.roleType,
+                    };
+                    setSelectedUser(user);
+                    // Don't set search query for pre-selected users
+                    addLog(`👤 Pre-selected staff: ${user.name}`);
+                }
             }
         }
-    }, [preSelectedUserId, membersData, selectedUser]);
+    }, [preSelectedUserId, membersData, staffData, selectedUser]);
 
-    // Update search results from tRPC query
+    // Update search results from tRPC queries (both members and staff)
     useEffect(() => {
-        if (searchData?.data?.members) {
-            const users: GymUser[] = searchData.data.members.map((member: any) => ({
+        const users: GymUser[] = [];
+
+        // Add members to search results
+        if (searchMembersData?.data?.members) {
+            const memberUsers: GymUser[] = searchMembersData.data.members.map((member: any) => ({
                 id: member.id,
                 name: member.user?.name || 'Unknown',
                 email: member.user?.email || '',
@@ -213,6 +266,27 @@ export default function BiometricPanel({ gymId, gymName, isModal = false, preSel
                 userType: "MEMBER",
                 roles: [],
             }));
+            users.push(...memberUsers);
+        }
+
+        // Add staff to search results
+        if (searchStaffData?.data?.staff) {
+            const staffUsers: GymUser[] = searchStaffData.data.staff.map((staff: any) => ({
+                id: staff.userId,
+                name: staff.user?.name || 'Unknown',
+                email: staff.user?.email || '',
+                phone: staff.user?.phone || null,
+                imageUrl: staff.user?.imageUrl || null,
+                biometricId: staff.user?.staffProfile?.biometricId || null,
+                userType: staff.role === "ADMIN" ? "ADMIN" : "STAFF",
+                roles: [staff.role],
+                employeeId: staff.user?.staffProfile?.employeeId,
+                roleType: staff.user?.staffProfile?.roleType,
+            }));
+            users.push(...staffUsers);
+        }
+
+        if (users.length > 0) {
             setSearchResults(users);
             setShowResults(true);
             setIsSearching(false);
@@ -220,14 +294,14 @@ export default function BiometricPanel({ gymId, gymName, isModal = false, preSel
             setSearchResults([]);
             setShowResults(false);
         }
-    }, [searchData, searchQuery]);
+    }, [searchMembersData, searchStaffData, searchQuery]);
 
     // Set searching state
     useEffect(() => {
         if (searchQuery.length >= 2) {
-            setIsSearching(isSearchLoading);
+            setIsSearching(isSearchMembersLoading || isSearchStaffLoading);
         }
-    }, [isSearchLoading, searchQuery]);
+    }, [isSearchMembersLoading, isSearchStaffLoading, searchQuery]);
 
     const addLog = (msg: string) => {
         const time = new Date().toLocaleTimeString();
@@ -340,7 +414,7 @@ export default function BiometricPanel({ gymId, gymName, isModal = false, preSel
                                     setTimeout(() => setShowResults(false), 200);
                                 }}
                                 disabled={!isBridgeOnline}
-                                placeholder="Search member by name, email, or phone..."
+                                placeholder="Search member or staff by name, email, or phone..."
                                 className="w-full pl-11 pr-11 py-3.5 bg-gray-800/50 border border-gray-700/50 rounded-xl text-white text-sm placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-red-500/50 focus:border-red-500/50 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                             />
                             {searchQuery && !isSearching && (

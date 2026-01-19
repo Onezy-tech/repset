@@ -36,13 +36,15 @@ export default function MembersPage() {
     inviteStatus: ''
   });
 
-  // Fetch member stats with error handling
+  // Fetch member stats with error handling and auto-refresh
   const { data: memberStats, error: statsError, isLoading: statsLoading } = api.gym.members.getMemberStats.useQuery(
     { gymId },
     {
       enabled: !!gymId,
       retry: 3,
       retryDelay: 1000,
+      refetchInterval: 30000, // Refetch every 30 seconds to catch new check-ins
+      staleTime: 10000, // Consider data stale after 10 seconds
     }
   );
 

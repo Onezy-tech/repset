@@ -201,14 +201,19 @@ export class AttendanceService {
                 );
             }
 
-            // Update QR code scan count
-            await this.prisma.gymQRCode.update({
-                where: { id: qrCodeId },
-                data: {
-                    scanCount: { increment: 1 },
-                    lastScannedAt: new Date(),
-                },
-            });
+            // Update QR code scan count (skip for biometric check-ins)
+            if (qrCodeId && qrCodeId !== "BIOMETRIC") {
+                await this.prisma.gymQRCode.update({
+                    where: { id: qrCodeId },
+                    data: {
+                        scanCount: { increment: 1 },
+                        lastScannedAt: new Date(),
+                    },
+                }).catch((error) => {
+                    // Log error but don't fail the check-in
+                    console.error("Failed to update QR code scan count:", error);
+                });
+            }
 
             // Create attendance record based on user type
             let attendance: AttendanceRecord | StaffAttendanceRecord;
@@ -775,15 +780,22 @@ export class AttendanceService {
         qrCodeId: string;
         verificationToken: string;
     }): Promise<AttendanceRecord> {
+        // For biometric check-ins, don't include qrCodeId to avoid foreign key constraint
+        const data: any = {
+            userId: params.userId,
+            gymId: params.gymId,
+            verificationToken: params.verificationToken,
+            source: params.qrCodeId === "BIOMETRIC" ? AttendanceSource.BIOMETRIC : AttendanceSource.QR,
+            checkInAt: new Date(),
+        };
+
+        // Only include qrCodeId if it's a real QR code (not "BIOMETRIC")
+        if (params.qrCodeId !== "BIOMETRIC") {
+            data.qrCodeId = params.qrCodeId;
+        }
+
         return await this.prisma.attendance.create({
-            data: {
-                userId: params.userId,
-                gymId: params.gymId,
-                qrCodeId: params.qrCodeId,
-                verificationToken: params.verificationToken,
-                source: AttendanceSource.QR,
-                checkInAt: new Date(),
-            },
+            data,
         });
     }
 
@@ -799,19 +811,26 @@ export class AttendanceService {
         const today = new Date();
         today.setHours(0, 0, 0, 0);
 
+        // For biometric check-ins, don't include qrCodeId to avoid foreign key constraint
+        const data: any = {
+            staffId: params.staffId,
+            gymId: params.gymId,
+            verificationToken: params.verificationToken,
+            date: today,
+            checkInTime: new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Kolkata' })),
+            attendanceStatus: "PRESENT",
+            regularHours: new Prisma.Decimal(0),
+            overtimeHours: new Prisma.Decimal(0),
+            totalHours: new Prisma.Decimal(0),
+        };
+
+        // Only include qrCodeId if it's a real QR code (not "BIOMETRIC")
+        if (params.qrCodeId !== "BIOMETRIC") {
+            data.qrCodeId = params.qrCodeId;
+        }
+
         const attendance = await this.prisma.staffAttendance.create({
-            data: {
-                staffId: params.staffId,
-                gymId: params.gymId,
-                qrCodeId: params.qrCodeId,
-                verificationToken: params.verificationToken,
-                date: today,
-                checkInTime: new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Kolkata' })),
-                attendanceStatus: "PRESENT",
-                regularHours: new Prisma.Decimal(0),
-                overtimeHours: new Prisma.Decimal(0),
-                totalHours: new Prisma.Decimal(0),
-            },
+            data,
         });
 
         return {

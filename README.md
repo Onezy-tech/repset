@@ -266,6 +266,8 @@ RepSet is a multi-tenant gym management system that allows gym owners to manage 
 ## 📚 Documentation
 
 - **[DOCUMENTATION.md](./DOCUMENTATION.md)** - Complete guide (setup, development, architecture, deployment)
+- **[MIGRATION_GUIDE.md](./MIGRATION_GUIDE.md)** - Database migration best practices
+- **[MIGRATION_QUICK_REFERENCE.md](./MIGRATION_QUICK_REFERENCE.md)** - Quick migration commands
 - **[demo-data-seed/README.md](./demo-data-seed/README.md)** - Demo data seeding
 
 ## 🚀 Quick Start
@@ -277,8 +279,10 @@ npm install
 # Set up environment variables
 cp .env.example .env
 
-# Run database migrations
-npx prisma generate
+# Run database migrations (recommended)
+npm run db:migrate
+
+# OR for quick prototyping only
 npx prisma db push
 
 # Start development server
@@ -286,6 +290,33 @@ npm run dev
 ```
 
 Visit `http://localhost:3000`
+
+## 🗄️ Database Migrations
+
+**Important:** This project uses Prisma Migrate for safe, version-controlled schema changes.
+
+✅ **Migration system is fully configured!** See [MIGRATION_SETUP_COMPLETE.md](./MIGRATION_SETUP_COMPLETE.md) for details.
+
+### Development
+```bash
+# Create and apply migration
+npm run db:migrate
+
+# Check migration status
+npm run db:migrate:status
+```
+
+### Production/Deployment
+Migrations are automatically applied during deployment:
+- **Vercel**: Runs during build
+- **Docker**: Runs on container start
+- **Manual**: `npm run db:migrate:deploy`
+
+## 📚 Documentation
+
+- **[Complete Documentation](./docs/DOCUMENTATION.md)** - Full platform documentation
+- **[Deployment Guide](./docs/DEPLOYMENT.md)** - Production deployment instructions
+- **[Scripts Reference](./scripts/README.md)** - Utility scripts documentation
 
 ---
 

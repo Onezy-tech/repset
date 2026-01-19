@@ -177,6 +177,7 @@ model StaffProfile {
   updatedAt         DateTime              @updatedAt
   staffInviteId     String?
   activatedAt       DateTime?
+  biometricId       String?               @unique
   attendances       Attendance[]
   staffAttendances  StaffAttendance[]
   StaffInvite       StaffInvite[]
@@ -721,12 +722,12 @@ model QueriedMember {
   name                  String        @db.VarChar(100)
   phone                 String        @db.VarChar(20)
   email                 String?       @db.VarChar(255)
-  notes                 String?
+  notes                 String?       @db.Text
   addedByAdminProfileId String?
   createdAt             DateTime      @default(now())
   updatedAt             DateTime      @updatedAt
-  addedByAdminProfile   AdminProfile? @relation(fields: [addedByAdminProfileId], references: [id])
   gym                   Gym           @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  addedByAdminProfile   AdminProfile? @relation(fields: [addedByAdminProfileId], references: [id])
 
   @@index([gymId])
   @@index([phone])

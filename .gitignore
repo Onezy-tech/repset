@@ -35,6 +35,9 @@ next-env.d.ts
 *.sqlite3
 src/lib/prisma/generated
 
+# IMPORTANT: Do NOT ignore prisma/migrations/ - migrations must be committed!
+# Prisma migrations are version control for your database schema
+
 # Logs
 logs
 *.log
