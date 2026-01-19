@@ -201,7 +201,6 @@ export const ourFileRouter = {
     "application/json": { maxFileSize: "16MB", maxFileCount: 5 }, // JSON data exports
     "text/plain": { maxFileSize: "8MB", maxFileCount: 10 }, // Text files
     "application/zip": { maxFileSize: "128MB", maxFileCount: 2 }, // Compressed archives
-    "application/x-zip-compressed": { maxFileSize: "128MB", maxFileCount: 2 } // Alternative zip MIME type
   })
     .input(z.object({
       migrationRequestId: z.string().optional(),
