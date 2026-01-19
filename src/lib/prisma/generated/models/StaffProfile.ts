@@ -48,7 +48,6 @@ export type StaffProfileMinAggregateOutputType = {
   updatedAt: Date | null
   staffInviteId: string | null
   activatedAt: Date | null
-  biometricId: string | null
 }
 
 export type StaffProfileMaxAggregateOutputType = {
@@ -65,7 +64,6 @@ export type StaffProfileMaxAggregateOutputType = {
   updatedAt: Date | null
   staffInviteId: string | null
   activatedAt: Date | null
-  biometricId: string | null
 }
 
 export type StaffProfileCountAggregateOutputType = {
@@ -83,7 +81,6 @@ export type StaffProfileCountAggregateOutputType = {
   updatedAt: number
   staffInviteId: number
   activatedAt: number
-  biometricId: number
   _all: number
 }
 
@@ -110,7 +107,6 @@ export type StaffProfileMinAggregateInputType = {
   updatedAt?: true
   staffInviteId?: true
   activatedAt?: true
-  biometricId?: true
 }
 
 export type StaffProfileMaxAggregateInputType = {
@@ -127,7 +123,6 @@ export type StaffProfileMaxAggregateInputType = {
   updatedAt?: true
   staffInviteId?: true
   activatedAt?: true
-  biometricId?: true
 }
 
 export type StaffProfileCountAggregateInputType = {
@@ -145,7 +140,6 @@ export type StaffProfileCountAggregateInputType = {
   updatedAt?: true
   staffInviteId?: true
   activatedAt?: true
-  biometricId?: true
   _all?: true
 }
 
@@ -250,7 +244,6 @@ export type StaffProfileGroupByOutputType = {
   updatedAt: Date
   staffInviteId: string | null
   activatedAt: Date | null
-  biometricId: string | null
   _count: StaffProfileCountAggregateOutputType | null
   _avg: StaffProfileAvgAggregateOutputType | null
   _sum: StaffProfileSumAggregateOutputType | null
@@ -291,7 +284,6 @@ export type StaffProfileWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"StaffProfile"> | Date | string
   staffInviteId?: Prisma.StringNullableFilter<"StaffProfile"> | string | null
   activatedAt?: Prisma.DateTimeNullableFilter<"StaffProfile"> | Date | string | null
-  biometricId?: Prisma.StringNullableFilter<"StaffProfile"> | string | null
   attendances?: Prisma.AttendanceListRelationFilter
   staffAttendances?: Prisma.StaffAttendanceListRelationFilter
   StaffInvite?: Prisma.StaffInviteListRelationFilter
@@ -318,7 +310,6 @@ export type StaffProfileOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   staffInviteId?: Prisma.SortOrderInput | Prisma.SortOrder
   activatedAt?: Prisma.SortOrderInput | Prisma.SortOrder
-  biometricId?: Prisma.SortOrderInput | Prisma.SortOrder
   attendances?: Prisma.AttendanceOrderByRelationAggregateInput
   staffAttendances?: Prisma.StaffAttendanceOrderByRelationAggregateInput
   StaffInvite?: Prisma.StaffInviteOrderByRelationAggregateInput
@@ -333,7 +324,6 @@ export type StaffProfileOrderByWithRelationInput = {
 export type StaffProfileWhereUniqueInput = Prisma.AtLeast<{
   id?: string
   userId?: string
-  biometricId?: string
   AND?: Prisma.StaffProfileWhereInput | Prisma.StaffProfileWhereInput[]
   OR?: Prisma.StaffProfileWhereInput[]
   NOT?: Prisma.StaffProfileWhereInput | Prisma.StaffProfileWhereInput[]
@@ -358,7 +348,7 @@ export type StaffProfileWhereUniqueInput = Prisma.AtLeast<{
   staffInvite?: Prisma.XOR<Prisma.StaffInviteNullableScalarRelationFilter, Prisma.StaffInviteWhereInput> | null
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   roleAssignments?: Prisma.StaffRoleAssignmentListRelationFilter
-}, "id" | "userId" | "biometricId">
+}, "id" | "userId">
 
 export type StaffProfileOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -375,7 +365,6 @@ export type StaffProfileOrderByWithAggregationInput = {
   updatedAt?: Prisma.SortOrder
   staffInviteId?: Prisma.SortOrderInput | Prisma.SortOrder
   activatedAt?: Prisma.SortOrderInput | Prisma.SortOrder
-  biometricId?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.StaffProfileCountOrderByAggregateInput
   _avg?: Prisma.StaffProfileAvgOrderByAggregateInput
   _max?: Prisma.StaffProfileMaxOrderByAggregateInput
@@ -401,7 +390,6 @@ export type StaffProfileScalarWhereWithAggregatesInput = {
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"StaffProfile"> | Date | string
   staffInviteId?: Prisma.StringNullableWithAggregatesFilter<"StaffProfile"> | string | null
   activatedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"StaffProfile"> | Date | string | null
-  biometricId?: Prisma.StringNullableWithAggregatesFilter<"StaffProfile"> | string | null
 }
 
 export type StaffProfileCreateInput = {
@@ -417,7 +405,6 @@ export type StaffProfileCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   activatedAt?: Date | string | null
-  biometricId?: string | null
   attendances?: Prisma.AttendanceCreateNestedManyWithoutStaffProfileInput
   staffAttendances?: Prisma.StaffAttendanceCreateNestedManyWithoutStaffInput
   StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutCreatedStaffProfileInput
@@ -444,7 +431,6 @@ export type StaffProfileUncheckedCreateInput = {
   updatedAt?: Date | string
   staffInviteId?: string | null
   activatedAt?: Date | string | null
-  biometricId?: string | null
   attendances?: Prisma.AttendanceUncheckedCreateNestedManyWithoutStaffProfileInput
   staffAttendances?: Prisma.StaffAttendanceUncheckedCreateNestedManyWithoutStaffInput
   StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutCreatedStaffProfileInput
@@ -467,7 +453,6 @@ export type StaffProfileUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  biometricId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attendances?: Prisma.AttendanceUpdateManyWithoutStaffProfileNestedInput
   staffAttendances?: Prisma.StaffAttendanceUpdateManyWithoutStaffNestedInput
   StaffInvite?: Prisma.StaffInviteUpdateManyWithoutCreatedStaffProfileNestedInput
@@ -494,7 +479,6 @@ export type StaffProfileUncheckedUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   staffInviteId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  biometricId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attendances?: Prisma.AttendanceUncheckedUpdateManyWithoutStaffProfileNestedInput
   staffAttendances?: Prisma.StaffAttendanceUncheckedUpdateManyWithoutStaffNestedInput
   StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutCreatedStaffProfileNestedInput
@@ -519,7 +503,6 @@ export type StaffProfileCreateManyInput = {
   updatedAt?: Date | string
   staffInviteId?: string | null
   activatedAt?: Date | string | null
-  biometricId?: string | null
 }
 
 export type StaffProfileUpdateManyMutationInput = {
@@ -535,7 +518,6 @@ export type StaffProfileUpdateManyMutationInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  biometricId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type StaffProfileUncheckedUpdateManyInput = {
@@ -553,7 +535,6 @@ export type StaffProfileUncheckedUpdateManyInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   staffInviteId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  biometricId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type StaffProfileNullableScalarRelationFilter = {
@@ -576,7 +557,6 @@ export type StaffProfileCountOrderByAggregateInput = {
   updatedAt?: Prisma.SortOrder
   staffInviteId?: Prisma.SortOrder
   activatedAt?: Prisma.SortOrder
-  biometricId?: Prisma.SortOrder
 }
 
 export type StaffProfileAvgOrderByAggregateInput = {
@@ -597,7 +577,6 @@ export type StaffProfileMaxOrderByAggregateInput = {
   updatedAt?: Prisma.SortOrder
   staffInviteId?: Prisma.SortOrder
   activatedAt?: Prisma.SortOrder
-  biometricId?: Prisma.SortOrder
 }
 
 export type StaffProfileMinOrderByAggregateInput = {
@@ -614,7 +593,6 @@ export type StaffProfileMinOrderByAggregateInput = {
   updatedAt?: Prisma.SortOrder
   staffInviteId?: Prisma.SortOrder
   activatedAt?: Prisma.SortOrder
-  biometricId?: Prisma.SortOrder
 }
 
 export type StaffProfileSumOrderByAggregateInput = {
@@ -833,7 +811,6 @@ export type StaffProfileCreateWithoutUserInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   activatedAt?: Date | string | null
-  biometricId?: string | null
   attendances?: Prisma.AttendanceCreateNestedManyWithoutStaffProfileInput
   staffAttendances?: Prisma.StaffAttendanceCreateNestedManyWithoutStaffInput
   StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutCreatedStaffProfileInput
@@ -858,7 +835,6 @@ export type StaffProfileUncheckedCreateWithoutUserInput = {
   updatedAt?: Date | string
   staffInviteId?: string | null
   activatedAt?: Date | string | null
-  biometricId?: string | null
   attendances?: Prisma.AttendanceUncheckedCreateNestedManyWithoutStaffProfileInput
   staffAttendances?: Prisma.StaffAttendanceUncheckedCreateNestedManyWithoutStaffInput
   StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutCreatedStaffProfileInput
@@ -897,7 +873,6 @@ export type StaffProfileUpdateWithoutUserInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  biometricId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attendances?: Prisma.AttendanceUpdateManyWithoutStaffProfileNestedInput
   staffAttendances?: Prisma.StaffAttendanceUpdateManyWithoutStaffNestedInput
   StaffInvite?: Prisma.StaffInviteUpdateManyWithoutCreatedStaffProfileNestedInput
@@ -922,7 +897,6 @@ export type StaffProfileUncheckedUpdateWithoutUserInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   staffInviteId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  biometricId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attendances?: Prisma.AttendanceUncheckedUpdateManyWithoutStaffProfileNestedInput
   staffAttendances?: Prisma.StaffAttendanceUncheckedUpdateManyWithoutStaffNestedInput
   StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutCreatedStaffProfileNestedInput
@@ -945,7 +919,6 @@ export type StaffProfileCreateWithoutStaffAttendancesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   activatedAt?: Date | string | null
-  biometricId?: string | null
   attendances?: Prisma.AttendanceCreateNestedManyWithoutStaffProfileInput
   StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutCreatedStaffProfileInput
   leaveRequests?: Prisma.StaffLeaveRequestCreateNestedManyWithoutStaffInput
@@ -971,7 +944,6 @@ export type StaffProfileUncheckedCreateWithoutStaffAttendancesInput = {
   updatedAt?: Date | string
   staffInviteId?: string | null
   activatedAt?: Date | string | null
-  biometricId?: string | null
   attendances?: Prisma.AttendanceUncheckedCreateNestedManyWithoutStaffProfileInput
   StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutCreatedStaffProfileInput
   leaveRequests?: Prisma.StaffLeaveRequestUncheckedCreateNestedManyWithoutStaffInput
@@ -1009,7 +981,6 @@ export type StaffProfileUpdateWithoutStaffAttendancesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  biometricId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attendances?: Prisma.AttendanceUpdateManyWithoutStaffProfileNestedInput
   StaffInvite?: Prisma.StaffInviteUpdateManyWithoutCreatedStaffProfileNestedInput
   leaveRequests?: Prisma.StaffLeaveRequestUpdateManyWithoutStaffNestedInput
@@ -1035,7 +1006,6 @@ export type StaffProfileUncheckedUpdateWithoutStaffAttendancesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   staffInviteId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  biometricId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attendances?: Prisma.AttendanceUncheckedUpdateManyWithoutStaffProfileNestedInput
   StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutCreatedStaffProfileNestedInput
   leaveRequests?: Prisma.StaffLeaveRequestUncheckedUpdateManyWithoutStaffNestedInput
@@ -1057,7 +1027,6 @@ export type StaffProfileCreateWithoutLeaveRequestsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   activatedAt?: Date | string | null
-  biometricId?: string | null
   attendances?: Prisma.AttendanceCreateNestedManyWithoutStaffProfileInput
   staffAttendances?: Prisma.StaffAttendanceCreateNestedManyWithoutStaffInput
   StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutCreatedStaffProfileInput
@@ -1083,7 +1052,6 @@ export type StaffProfileUncheckedCreateWithoutLeaveRequestsInput = {
   updatedAt?: Date | string
   staffInviteId?: string | null
   activatedAt?: Date | string | null
-  biometricId?: string | null
   attendances?: Prisma.AttendanceUncheckedCreateNestedManyWithoutStaffProfileInput
   staffAttendances?: Prisma.StaffAttendanceUncheckedCreateNestedManyWithoutStaffInput
   StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutCreatedStaffProfileInput
@@ -1121,7 +1089,6 @@ export type StaffProfileUpdateWithoutLeaveRequestsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  biometricId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attendances?: Prisma.AttendanceUpdateManyWithoutStaffProfileNestedInput
   staffAttendances?: Prisma.StaffAttendanceUpdateManyWithoutStaffNestedInput
   StaffInvite?: Prisma.StaffInviteUpdateManyWithoutCreatedStaffProfileNestedInput
@@ -1147,7 +1114,6 @@ export type StaffProfileUncheckedUpdateWithoutLeaveRequestsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   staffInviteId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  biometricId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attendances?: Prisma.AttendanceUncheckedUpdateManyWithoutStaffProfileNestedInput
   staffAttendances?: Prisma.StaffAttendanceUncheckedUpdateManyWithoutStaffNestedInput
   StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutCreatedStaffProfileNestedInput
@@ -1169,7 +1135,6 @@ export type StaffProfileCreateWithoutPayrollRecordsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   activatedAt?: Date | string | null
-  biometricId?: string | null
   attendances?: Prisma.AttendanceCreateNestedManyWithoutStaffProfileInput
   staffAttendances?: Prisma.StaffAttendanceCreateNestedManyWithoutStaffInput
   StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutCreatedStaffProfileInput
@@ -1195,7 +1160,6 @@ export type StaffProfileUncheckedCreateWithoutPayrollRecordsInput = {
   updatedAt?: Date | string
   staffInviteId?: string | null
   activatedAt?: Date | string | null
-  biometricId?: string | null
   attendances?: Prisma.AttendanceUncheckedCreateNestedManyWithoutStaffProfileInput
   staffAttendances?: Prisma.StaffAttendanceUncheckedCreateNestedManyWithoutStaffInput
   StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutCreatedStaffProfileInput
@@ -1233,7 +1197,6 @@ export type StaffProfileUpdateWithoutPayrollRecordsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  biometricId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attendances?: Prisma.AttendanceUpdateManyWithoutStaffProfileNestedInput
   staffAttendances?: Prisma.StaffAttendanceUpdateManyWithoutStaffNestedInput
   StaffInvite?: Prisma.StaffInviteUpdateManyWithoutCreatedStaffProfileNestedInput
@@ -1259,7 +1222,6 @@ export type StaffProfileUncheckedUpdateWithoutPayrollRecordsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   staffInviteId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  biometricId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attendances?: Prisma.AttendanceUncheckedUpdateManyWithoutStaffProfileNestedInput
   staffAttendances?: Prisma.StaffAttendanceUncheckedUpdateManyWithoutStaffNestedInput
   StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutCreatedStaffProfileNestedInput
@@ -1281,7 +1243,6 @@ export type StaffProfileCreateWithoutPaymentRecordsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   activatedAt?: Date | string | null
-  biometricId?: string | null
   attendances?: Prisma.AttendanceCreateNestedManyWithoutStaffProfileInput
   staffAttendances?: Prisma.StaffAttendanceCreateNestedManyWithoutStaffInput
   StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutCreatedStaffProfileInput
@@ -1307,7 +1268,6 @@ export type StaffProfileUncheckedCreateWithoutPaymentRecordsInput = {
   updatedAt?: Date | string
   staffInviteId?: string | null
   activatedAt?: Date | string | null
-  biometricId?: string | null
   attendances?: Prisma.AttendanceUncheckedCreateNestedManyWithoutStaffProfileInput
   staffAttendances?: Prisma.StaffAttendanceUncheckedCreateNestedManyWithoutStaffInput
   StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutCreatedStaffProfileInput
@@ -1345,7 +1305,6 @@ export type StaffProfileUpdateWithoutPaymentRecordsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  biometricId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attendances?: Prisma.AttendanceUpdateManyWithoutStaffProfileNestedInput
   staffAttendances?: Prisma.StaffAttendanceUpdateManyWithoutStaffNestedInput
   StaffInvite?: Prisma.StaffInviteUpdateManyWithoutCreatedStaffProfileNestedInput
@@ -1371,7 +1330,6 @@ export type StaffProfileUncheckedUpdateWithoutPaymentRecordsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   staffInviteId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  biometricId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attendances?: Prisma.AttendanceUncheckedUpdateManyWithoutStaffProfileNestedInput
   staffAttendances?: Prisma.StaffAttendanceUncheckedUpdateManyWithoutStaffNestedInput
   StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutCreatedStaffProfileNestedInput
@@ -1393,7 +1351,6 @@ export type StaffProfileCreateWithoutRoleAssignmentsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   activatedAt?: Date | string | null
-  biometricId?: string | null
   attendances?: Prisma.AttendanceCreateNestedManyWithoutStaffProfileInput
   staffAttendances?: Prisma.StaffAttendanceCreateNestedManyWithoutStaffInput
   StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutCreatedStaffProfileInput
@@ -1419,7 +1376,6 @@ export type StaffProfileUncheckedCreateWithoutRoleAssignmentsInput = {
   updatedAt?: Date | string
   staffInviteId?: string | null
   activatedAt?: Date | string | null
-  biometricId?: string | null
   attendances?: Prisma.AttendanceUncheckedCreateNestedManyWithoutStaffProfileInput
   staffAttendances?: Prisma.StaffAttendanceUncheckedCreateNestedManyWithoutStaffInput
   StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutCreatedStaffProfileInput
@@ -1457,7 +1413,6 @@ export type StaffProfileUpdateWithoutRoleAssignmentsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  biometricId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attendances?: Prisma.AttendanceUpdateManyWithoutStaffProfileNestedInput
   staffAttendances?: Prisma.StaffAttendanceUpdateManyWithoutStaffNestedInput
   StaffInvite?: Prisma.StaffInviteUpdateManyWithoutCreatedStaffProfileNestedInput
@@ -1483,7 +1438,6 @@ export type StaffProfileUncheckedUpdateWithoutRoleAssignmentsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   staffInviteId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  biometricId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attendances?: Prisma.AttendanceUncheckedUpdateManyWithoutStaffProfileNestedInput
   staffAttendances?: Prisma.StaffAttendanceUncheckedUpdateManyWithoutStaffNestedInput
   StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutCreatedStaffProfileNestedInput
@@ -1505,7 +1459,6 @@ export type StaffProfileCreateWithoutStaffInviteInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   activatedAt?: Date | string | null
-  biometricId?: string | null
   attendances?: Prisma.AttendanceCreateNestedManyWithoutStaffProfileInput
   staffAttendances?: Prisma.StaffAttendanceCreateNestedManyWithoutStaffInput
   leaveRequests?: Prisma.StaffLeaveRequestCreateNestedManyWithoutStaffInput
@@ -1531,7 +1484,6 @@ export type StaffProfileUncheckedCreateWithoutStaffInviteInput = {
   updatedAt?: Date | string
   staffInviteId?: string | null
   activatedAt?: Date | string | null
-  biometricId?: string | null
   attendances?: Prisma.AttendanceUncheckedCreateNestedManyWithoutStaffProfileInput
   staffAttendances?: Prisma.StaffAttendanceUncheckedCreateNestedManyWithoutStaffInput
   leaveRequests?: Prisma.StaffLeaveRequestUncheckedCreateNestedManyWithoutStaffInput
@@ -1558,7 +1510,6 @@ export type StaffProfileCreateWithoutStaffInviteInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   activatedAt?: Date | string | null
-  biometricId?: string | null
   attendances?: Prisma.AttendanceCreateNestedManyWithoutStaffProfileInput
   staffAttendances?: Prisma.StaffAttendanceCreateNestedManyWithoutStaffInput
   StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutCreatedStaffProfileInput
@@ -1583,7 +1534,6 @@ export type StaffProfileUncheckedCreateWithoutStaffInviteInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   activatedAt?: Date | string | null
-  biometricId?: string | null
   attendances?: Prisma.AttendanceUncheckedCreateNestedManyWithoutStaffProfileInput
   staffAttendances?: Prisma.StaffAttendanceUncheckedCreateNestedManyWithoutStaffInput
   StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutCreatedStaffProfileInput
@@ -1622,7 +1572,6 @@ export type StaffProfileUpdateWithoutStaffInviteInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  biometricId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attendances?: Prisma.AttendanceUpdateManyWithoutStaffProfileNestedInput
   staffAttendances?: Prisma.StaffAttendanceUpdateManyWithoutStaffNestedInput
   leaveRequests?: Prisma.StaffLeaveRequestUpdateManyWithoutStaffNestedInput
@@ -1648,7 +1597,6 @@ export type StaffProfileUncheckedUpdateWithoutStaffInviteInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   staffInviteId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  biometricId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attendances?: Prisma.AttendanceUncheckedUpdateManyWithoutStaffProfileNestedInput
   staffAttendances?: Prisma.StaffAttendanceUncheckedUpdateManyWithoutStaffNestedInput
   leaveRequests?: Prisma.StaffLeaveRequestUncheckedUpdateManyWithoutStaffNestedInput
@@ -1691,7 +1639,6 @@ export type StaffProfileScalarWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"StaffProfile"> | Date | string
   staffInviteId?: Prisma.StringNullableFilter<"StaffProfile"> | string | null
   activatedAt?: Prisma.DateTimeNullableFilter<"StaffProfile"> | Date | string | null
-  biometricId?: Prisma.StringNullableFilter<"StaffProfile"> | string | null
 }
 
 export type StaffProfileCreateWithoutAttendancesInput = {
@@ -1707,7 +1654,6 @@ export type StaffProfileCreateWithoutAttendancesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   activatedAt?: Date | string | null
-  biometricId?: string | null
   staffAttendances?: Prisma.StaffAttendanceCreateNestedManyWithoutStaffInput
   StaffInvite?: Prisma.StaffInviteCreateNestedManyWithoutCreatedStaffProfileInput
   leaveRequests?: Prisma.StaffLeaveRequestCreateNestedManyWithoutStaffInput
@@ -1733,7 +1679,6 @@ export type StaffProfileUncheckedCreateWithoutAttendancesInput = {
   updatedAt?: Date | string
   staffInviteId?: string | null
   activatedAt?: Date | string | null
-  biometricId?: string | null
   staffAttendances?: Prisma.StaffAttendanceUncheckedCreateNestedManyWithoutStaffInput
   StaffInvite?: Prisma.StaffInviteUncheckedCreateNestedManyWithoutCreatedStaffProfileInput
   leaveRequests?: Prisma.StaffLeaveRequestUncheckedCreateNestedManyWithoutStaffInput
@@ -1771,7 +1716,6 @@ export type StaffProfileUpdateWithoutAttendancesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  biometricId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   staffAttendances?: Prisma.StaffAttendanceUpdateManyWithoutStaffNestedInput
   StaffInvite?: Prisma.StaffInviteUpdateManyWithoutCreatedStaffProfileNestedInput
   leaveRequests?: Prisma.StaffLeaveRequestUpdateManyWithoutStaffNestedInput
@@ -1797,7 +1741,6 @@ export type StaffProfileUncheckedUpdateWithoutAttendancesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   staffInviteId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  biometricId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   staffAttendances?: Prisma.StaffAttendanceUncheckedUpdateManyWithoutStaffNestedInput
   StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutCreatedStaffProfileNestedInput
   leaveRequests?: Prisma.StaffLeaveRequestUncheckedUpdateManyWithoutStaffNestedInput
@@ -1820,7 +1763,6 @@ export type StaffProfileCreateManyStaffInviteInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   activatedAt?: Date | string | null
-  biometricId?: string | null
 }
 
 export type StaffProfileUpdateWithoutStaffInviteInput = {
@@ -1836,7 +1778,6 @@ export type StaffProfileUpdateWithoutStaffInviteInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  biometricId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attendances?: Prisma.AttendanceUpdateManyWithoutStaffProfileNestedInput
   staffAttendances?: Prisma.StaffAttendanceUpdateManyWithoutStaffNestedInput
   StaffInvite?: Prisma.StaffInviteUpdateManyWithoutCreatedStaffProfileNestedInput
@@ -1861,7 +1802,6 @@ export type StaffProfileUncheckedUpdateWithoutStaffInviteInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  biometricId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attendances?: Prisma.AttendanceUncheckedUpdateManyWithoutStaffProfileNestedInput
   staffAttendances?: Prisma.StaffAttendanceUncheckedUpdateManyWithoutStaffNestedInput
   StaffInvite?: Prisma.StaffInviteUncheckedUpdateManyWithoutCreatedStaffProfileNestedInput
@@ -1885,7 +1825,6 @@ export type StaffProfileUncheckedUpdateManyWithoutStaffInviteInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  biometricId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 
@@ -1988,7 +1927,6 @@ export type StaffProfileSelect<ExtArgs extends runtime.Types.Extensions.Internal
   updatedAt?: boolean
   staffInviteId?: boolean
   activatedAt?: boolean
-  biometricId?: boolean
   attendances?: boolean | Prisma.StaffProfile$attendancesArgs<ExtArgs>
   staffAttendances?: boolean | Prisma.StaffProfile$staffAttendancesArgs<ExtArgs>
   StaffInvite?: boolean | Prisma.StaffProfile$StaffInviteArgs<ExtArgs>
@@ -2016,7 +1954,6 @@ export type StaffProfileSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   updatedAt?: boolean
   staffInviteId?: boolean
   activatedAt?: boolean
-  biometricId?: boolean
   staffInvite?: boolean | Prisma.StaffProfile$staffInviteArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["staffProfile"]>
@@ -2036,7 +1973,6 @@ export type StaffProfileSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   updatedAt?: boolean
   staffInviteId?: boolean
   activatedAt?: boolean
-  biometricId?: boolean
   staffInvite?: boolean | Prisma.StaffProfile$staffInviteArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["staffProfile"]>
@@ -2056,10 +1992,9 @@ export type StaffProfileSelectScalar = {
   updatedAt?: boolean
   staffInviteId?: boolean
   activatedAt?: boolean
-  biometricId?: boolean
 }
 
-export type StaffProfileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "startDate" | "salary" | "employeeId" | "status" | "roleType" | "department" | "employmentDetails" | "endDate" | "createdAt" | "updatedAt" | "staffInviteId" | "activatedAt" | "biometricId", ExtArgs["result"]["staffProfile"]>
+export type StaffProfileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "startDate" | "salary" | "employeeId" | "status" | "roleType" | "department" | "employmentDetails" | "endDate" | "createdAt" | "updatedAt" | "staffInviteId" | "activatedAt", ExtArgs["result"]["staffProfile"]>
 export type StaffProfileInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   attendances?: boolean | Prisma.StaffProfile$attendancesArgs<ExtArgs>
   staffAttendances?: boolean | Prisma.StaffProfile$staffAttendancesArgs<ExtArgs>
@@ -2109,7 +2044,6 @@ export type $StaffProfilePayload<ExtArgs extends runtime.Types.Extensions.Intern
     updatedAt: Date
     staffInviteId: string | null
     activatedAt: Date | null
-    biometricId: string | null
   }, ExtArgs["result"]["staffProfile"]>
   composites: {}
 }
@@ -2556,7 +2490,6 @@ export interface StaffProfileFieldRefs {
   readonly updatedAt: Prisma.FieldRef<"StaffProfile", 'DateTime'>
   readonly staffInviteId: Prisma.FieldRef<"StaffProfile", 'String'>
   readonly activatedAt: Prisma.FieldRef<"StaffProfile", 'DateTime'>
-  readonly biometricId: Prisma.FieldRef<"StaffProfile", 'String'>
 }
     
 
