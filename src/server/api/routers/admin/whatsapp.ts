@@ -110,7 +110,7 @@ async function getMemberDetails(memberId: string, gymId: string, prisma: any) {
         });
     }
 
-    const phone = member.user.phone;
+    const phone = member.phone || member.user.phone;
     const name = member.name || member.user.name || 'Unknown';
 
     if (!phone) {

@@ -8,8 +8,7 @@ import type { ProfileCompletionStatus } from "@/types/service";
 export const PROFILE_COMPLETION_CONFIG = {
   // Critical fields that must be completed
   REQUIRED_FIELDS: [
-    'firstName',
-    'lastName',
+    'name',
     'dateOfBirth',
     'gender',
     'phone',
@@ -35,10 +34,9 @@ export const PROFILE_COMPLETION_CONFIG = {
   FIELD_LABELS: {
     name: 'Name',
     email: 'Email',
-    phone: 'Phone',
+    phone: 'Phone Number',
     dateOfBirth: 'Date of Birth',
     gender: 'Gender',
-    phone: 'Phone Number',
     emergencyContact: 'Emergency Contact',
     emergencyPhone: 'Emergency Phone',
     height: 'Height',
