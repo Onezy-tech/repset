@@ -3558,8 +3558,9 @@ export type AdminProfileScalarFieldEnum = (typeof AdminProfileScalarFieldEnum)[k
 export const MemberProfileScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
-  firstName: 'firstName',
-  lastName: 'lastName',
+  name: 'name',
+  email: 'email',
+  phone: 'phone',
   dateOfBirth: 'dateOfBirth',
   gender: 'gender',
   address: 'address',

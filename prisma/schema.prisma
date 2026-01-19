@@ -79,8 +79,9 @@ model AdminProfile {
 model MemberProfile {
   id                   String            @id @default(cuid())
   userId               String            @unique
-  firstName            String?           @db.VarChar(100)
-  lastName             String?           @db.VarChar(100)
+  name                 String?           @db.VarChar(200)
+  email                String?           @db.VarChar(255)
+  phone                String?           @db.VarChar(20)
   dateOfBirth          DateTime?
   gender               Gender?
   address              String?

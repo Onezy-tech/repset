@@ -182,9 +182,9 @@ export const gymMembersRouter = router({
             success: true,
             data: {
               id: memberProfile.id,
-              name: memberProfile.user.name || `${memberProfile.firstName || ''} ${memberProfile.lastName || ''}`.trim(),
-              email: memberProfile.user.email,
-              phone: memberProfile.user.phone,
+              name: memberProfile.name || memberProfile.user.name || 'Unknown',
+              email: memberProfile.email || memberProfile.user.email,
+              phone: memberProfile.phone || memberProfile.user.phone,
               avatar: memberProfile.user.imageUrl,
               joinDate: activeSubscription?.startDate || memberProfile.createdAt,
               dateOfBirth: memberProfile.dateOfBirth,
@@ -398,7 +398,7 @@ export const gymMembersRouter = router({
           }
 
           // Check if email is being changed and if it already exists
-          if (input.email && input.email !== memberProfile.user.email) {
+          if (input.email && input.email !== memberProfile.email) {
             const existingUser = await ctx.prisma.user.findUnique({
               where: { email: input.email },
             });
@@ -408,14 +408,21 @@ export const gymMembersRouter = router({
             }
           }
 
-          // Update user details
+          // Update both User and MemberProfile
           const updateData: any = {};
           if (input.name) updateData.name = input.name;
           if (input.email) updateData.email = input.email;
           if (input.phone) updateData.phone = input.phone;
 
-          const updatedUser = await ctx.prisma.user.update({
+          // Update User table
+          await ctx.prisma.user.update({
             where: { id: memberProfile.user.id },
+            data: updateData,
+          });
+
+          // Update MemberProfile table
+          const updatedProfile = await ctx.prisma.memberProfile.update({
+            where: { id: input.memberId },
             data: updateData,
           });
 
@@ -423,10 +430,10 @@ export const gymMembersRouter = router({
             success: true,
             message: "Member details updated successfully",
             data: {
-              id: memberProfile.id,
-              name: updatedUser.name,
-              email: updatedUser.email,
-              phone: updatedUser.phone,
+              id: updatedProfile.id,
+              name: updatedProfile.name,
+              email: updatedProfile.email,
+              phone: updatedProfile.phone,
             },
           };
         },

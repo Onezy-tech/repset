@@ -38,40 +38,18 @@ export const PersonalInformationSection: React.FC<PersonalInformationSectionProp
 
       <fieldset disabled={!isEditing} className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
         <div>
-          <RequiredLabel>First Name</RequiredLabel>
-          {isEditing ? (
-            <input
-              type="text"
-              value={draft?.firstName || ""}
-              onChange={(e) => onUpdateDraft({ firstName: e.target.value })}
-              required
-              className={`w-full px-3 py-3 sm:py-2 bg-gray-700/50 border border-gray-600 rounded-lg text-white focus:outline-none focus:border-red-500 transition-all duration-300 text-base touch-manipulation hover:bg-gray-700/70 focus:scale-[1.02] ${!draft?.firstName ? "border-red-500" : ""}`}
-            />
-          ) : (
-            <div className="px-3 py-3 sm:py-2 bg-gray-700/30 rounded-lg text-white text-base">{draft?.firstName || profile.firstName || ""}</div>
-          )}
-        </div>
-        <div>
-          <RequiredLabel>Last Name</RequiredLabel>
-          {isEditing ? (
-            <input
-              type="text"
-              value={draft?.lastName || ""}
-              onChange={(e) => onUpdateDraft({ lastName: e.target.value })}
-              required
-              className={`w-full px-3 py-3 sm:py-2 bg-gray-700/50 border border-gray-600 rounded-lg text-white focus:outline-none focus:border-red-500 transition-all duration-300 text-base touch-manipulation hover:bg-gray-700/70 focus:scale-[1.02] ${!draft?.lastName ? "border-red-500" : ""}`}
-            />
-          ) : (
-            <div className="px-3 py-3 sm:py-2 bg-gray-700/30 rounded-lg text-white text-base">{draft?.lastName || profile.lastName || ""}</div>
-          )}
+          <RequiredLabel>Name</RequiredLabel>
+          <div className="px-3 py-3 sm:py-2 bg-gray-700/30 rounded-lg text-white text-base cursor-not-allowed" title="Name cannot be changed">
+            {profile.name || ""}
+          </div>
         </div>
 
         <div>
-          <Label>Email</Label>
+          <RequiredLabel>Email</RequiredLabel>
           <div className="relative">
             <Mail className="absolute left-3 top-3 sm:top-2.5 h-4 w-4 text-gray-400 flex-shrink-0" />
-            <div className="pl-9 px-3 py-3 sm:py-2 bg-gray-700/30 rounded-lg text-white cursor-not-allowed text-base" title="Email cannot be changed">
-              {profile.email}
+            <div className="pl-9 px-3 py-3 sm:py-2 bg-gray-700/30 rounded-lg text-white text-base cursor-not-allowed" title="Email cannot be changed">
+              {profile.email || ""}
             </div>
           </div>
         </div>
@@ -80,16 +58,10 @@ export const PersonalInformationSection: React.FC<PersonalInformationSectionProp
           <RequiredLabel>Phone</RequiredLabel>
           <div className="relative">
             <Phone className="absolute left-3 top-3 sm:top-2.5 h-4 w-4 text-gray-400 flex-shrink-0" />
-            <div 
-              className={`pl-9 px-3 py-3 sm:py-2 bg-gray-700/30 rounded-lg text-white cursor-not-allowed text-base ${!profile.phone ? "border border-red-500" : ""}`}
-              title="Phone number is managed through your account settings"
-            >
+            <div className="pl-9 px-3 py-3 sm:py-2 bg-gray-700/30 rounded-lg text-white text-base cursor-not-allowed" title="Phone cannot be changed">
               {profile.phone || ""}
             </div>
           </div>
-          {!profile.phone && isEditing && (
-            <p className="text-sm text-red-400 mt-1">Please update your phone number in account settings</p>
-          )}
         </div>
 
         <div>
