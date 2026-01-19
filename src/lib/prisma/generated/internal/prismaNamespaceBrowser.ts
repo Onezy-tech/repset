@@ -227,7 +227,8 @@ export const StaffProfileScalarFieldEnum = {
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
   staffInviteId: 'staffInviteId',
-  activatedAt: 'activatedAt'
+  activatedAt: 'activatedAt',
+  biometricId: 'biometricId'
 } as const
 
 export type StaffProfileScalarFieldEnum = (typeof StaffProfileScalarFieldEnum)[keyof typeof StaffProfileScalarFieldEnum]
