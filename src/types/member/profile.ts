@@ -12,8 +12,7 @@ export type NotificationPrefs = {
 };
 
 export type Profile = {
-  firstName: string;
-  lastName: string;
+  name: string;
   email: string;
   phone: string;
   dateOfBirth: string;

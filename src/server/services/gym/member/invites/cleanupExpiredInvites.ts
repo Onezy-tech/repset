@@ -1,6 +1,6 @@
+import { InviteStatus, PaymentStatus, SubscriptionStatus } from "@/lib/prisma/generated/client";
 import { ServiceContext } from "@/server/types/serviceContext";
 import { withServiceErrorHandling } from "@/server/utils/errorHandling";
-import {  InviteStatus, SubscriptionStatus, PaymentStatus  } from "@/lib/prisma/generated/client";
 
 export interface CleanupResult {
   processedInvites: number;
@@ -108,8 +108,9 @@ export async function cleanupExpiredInvites(
                   await tx.memberProfile.update({
                     where: { id: invite.createdMemberProfile.id },
                     data: {
-                      firstName: '[DELETED]',
-                      lastName: '[DELETED]',
+                      name: '[DELETED]',
+                      email: null,
+                      phone: null,
                       address: null,
                       emergencyContact: null,
                       emergencyPhone: null,
@@ -165,7 +166,7 @@ export async function cleanupExpiredInvites(
 
             result.processedInvites++;
 
-            } catch (error) {
+          } catch (error) {
             const errorMsg = `Failed to cleanup invite ${invite.id}: ${error instanceof Error ? error.message : 'Unknown error'}`;
             result.errors.push(errorMsg);
             process.env.NODE_ENV === "development" && console.error(`[CLEANUP] ${errorMsg}`);
@@ -259,8 +260,9 @@ async function cleanupOrphanedRecords(
               await tx.memberProfile.update({
                 where: { id: memberProfile.id },
                 data: {
-                  firstName: '[ORPHANED-DELETED]',
-                  lastName: '[ORPHANED-DELETED]',
+                  name: '[ORPHANED-DELETED]',
+                  email: null,
+                  phone: null,
                   address: null,
                   emergencyContact: null,
                   emergencyPhone: null,

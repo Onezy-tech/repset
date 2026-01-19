@@ -59,8 +59,9 @@ export const userRouter = router({
           where: { userId: ctx.user.id },
           select: {
             id: true,
-            firstName: true,
-            lastName: true,
+            name: true,
+            email: true,
+            phone: true,
             dateOfBirth: true,
             gender: true,
           },
@@ -114,8 +115,9 @@ export const userRouter = router({
         memberProfile: {
           select: {
             id: true,
-            firstName: true,
-            lastName: true,
+            name: true,
+            email: true,
+            phone: true,
             dateOfBirth: true,
             gender: true,
             biometricId: true,
