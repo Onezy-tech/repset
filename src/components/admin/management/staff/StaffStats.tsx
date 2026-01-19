@@ -32,7 +32,7 @@ export default function StaffStats({ staff, stats, loading, error, onRetry, gymC
   }, []);
 
   // Filter out gym creator from staff calculations
-  const filteredStaff = staff.filter(s => !gymCreatorId || s.user.id !== gymCreatorId);
+  const filteredStaff = staff?.filter(s => !gymCreatorId || s.user.id !== gymCreatorId) || [];
 
   // Use API stats if available, otherwise calculate from staff data
   const calculatedStats = {
@@ -44,6 +44,33 @@ export default function StaffStats({ staff, stats, loading, error, onRetry, gymC
     staffCount: stats?.staffCount ?? filteredStaff.filter(s => s.role === 'STAFF').length,
     avgSalary: stats?.avgSalary ?? 0
   };
+
+  // Show error state only for critical errors, not empty data
+  if (error && !loading && calculatedStats.total === 0) {
+    return (
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4 mb-6">
+        <div className="col-span-full">
+          <div className="bg-yellow-500/10 border border-yellow-500/20 rounded-lg p-4 text-center">
+            <div className="flex items-center justify-center gap-2 text-yellow-400 mb-2">
+              <i className="ri-information-line text-xl"></i>
+              <span className="font-medium">No Staff Data Available</span>
+            </div>
+            <p className="text-sm text-yellow-300 mb-3">
+              Unable to load staff statistics. This might be because no staff members have been added yet.
+            </p>
+            {onRetry && (
+              <button
+                onClick={onRetry}
+                className="px-4 py-2 bg-yellow-500 hover:bg-yellow-600 text-white rounded-md text-sm font-medium transition-colors"
+              >
+                Retry
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   const statCards = [
     {

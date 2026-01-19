@@ -1,10 +1,10 @@
 import { AuthenticationError } from "@/lib/errors";
 
+import { GymRole } from "@/lib/prisma/generated/client";
 import { getStaff } from "@/server/services/gym/staff/getStaff";
 import { getStaffById } from "@/server/services/gym/staff/getStaffById";
 import { protectedProcedure, router } from "@/server/trpc";
 import { withServiceErrorHandling } from "@/server/utils/errorHandling";
-import {  GymRole  } from "@/lib/prisma/generated/client";
 import { z } from "zod";
 
 const getStaffInput = z.object({
@@ -104,48 +104,66 @@ export const gymStaffRouter = router({
             });
           }
 
-          // Get all staff for stats calculation
-          const result = await getStaff(
-            {
-              prisma: ctx.prisma,
-              user: ctx.user,
-            },
-            input.gymId,
-            { limit: 1000 } // Get all staff for stats
-          );
+          try {
+            // Get all staff for stats calculation with error handling
+            const result = await getStaff(
+              {
+                prisma: ctx.prisma,
+                user: ctx.user,
+              },
+              input.gymId,
+              { limit: 1000 } // Get all staff for stats
+            );
 
-          const staff = result.staff;
-          const totalStaff = staff.length;
-          const activeStaff = staff.filter((s) => s.status === "active").length;
-          const pendingStaff = staff.filter(
-            (s) => s.status === "pending"
-          ).length;
-          const inactiveStaff = staff.filter(
-            (s) => s.status === "inactive"
-          ).length;
+            const staff = result.staff || [];
+            const totalStaff = staff.length;
+            const activeStaff = staff.filter((s) => s.status === "active").length;
+            const pendingStaff = staff.filter(
+              (s) => s.status === "pending"
+            ).length;
+            const inactiveStaff = staff.filter(
+              (s) => s.status === "inactive"
+            ).length;
 
-          // Calculate average salary (only for staff with salary data)
-          const staffWithSalary = staff.filter((s) => s.salary && s.salary > 0);
-          const avgSalary =
-            staffWithSalary.length > 0
-              ? Math.round(
-                staffWithSalary.reduce((sum, s) => sum + (s.salary || 0), 0) /
-                staffWithSalary.length
-              )
-              : 0;
+            // Calculate average salary (only for staff with salary data)
+            const staffWithSalary = staff.filter((s) => s.salary && s.salary > 0);
+            const avgSalary =
+              staffWithSalary.length > 0
+                ? Math.round(
+                  staffWithSalary.reduce((sum, s) => sum + (s.salary || 0), 0) /
+                  staffWithSalary.length
+                )
+                : 0;
 
-          return {
-            success: true,
-            data: {
-              totalStaff,
-              activeStaff,
-              pendingStaff,
-              inactiveStaff,
-              avgSalary,
-              adminCount: staff.filter((s) => s.role === GymRole.ADMIN).length,
-              staffCount: staff.filter((s) => s.role === GymRole.STAFF).length,
-            },
-          };
+            return {
+              success: true,
+              data: {
+                totalStaff,
+                activeStaff,
+                pendingStaff,
+                inactiveStaff,
+                avgSalary,
+                adminCount: staff.filter((s) => s.role === GymRole.ADMIN).length,
+                staffCount: staff.filter((s) => s.role === GymRole.STAFF).length,
+              },
+            };
+          } catch (error) {
+            console.error('Error in getStaffStats:', error);
+            // Return default stats if there's an error
+            return {
+              success: false,
+              data: {
+                totalStaff: 0,
+                activeStaff: 0,
+                pendingStaff: 0,
+                inactiveStaff: 0,
+                avgSalary: 0,
+                adminCount: 0,
+                staffCount: 0,
+              },
+              error: error instanceof Error ? error.message : 'Failed to load staff statistics'
+            };
+          }
         },
         {
           operationName: "getStaffStats",
