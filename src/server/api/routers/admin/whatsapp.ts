@@ -110,8 +110,8 @@ async function getMemberDetails(memberId: string, gymId: string, prisma: any) {
         });
     }
 
-    const phone = member.user.phone;
-    const name = member.user.name || `${member.firstName || ''} ${member.lastName || ''}`.trim() || 'Unknown';
+    const phone = member.phone || member.user.phone;
+    const name = member.name || member.user.name || 'Unknown';
 
     if (!phone) {
         throw new TRPCError({
@@ -163,9 +163,9 @@ async function getBulkMemberDetails(memberIds: string[], gymId: string, prisma: 
     }
 
     // Transform members to match expected format
-    const transformedMembers = members.map((member: { id: any; user: { name: any; phone: any; }; firstName: any; lastName: any; }) => ({
+    const transformedMembers = members.map((member: { id: any; name: any; user: { name: any; phone: any; }; }) => ({
         id: member.id,
-        name: member.user.name || `${member.firstName || ''} ${member.lastName || ''}`.trim() || 'Unknown',
+        name: member.name || member.user.name || 'Unknown',
         phone: member.user.phone,
     }));
 

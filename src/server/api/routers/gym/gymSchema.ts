@@ -176,8 +176,6 @@ export const createMemberInviteInput = z.object({
 
   // Optional member profile details
   memberDetails: z.object({
-    firstName: z.string().min(1, "First name cannot be empty").optional(),
-    lastName: z.string().min(1, "Last name cannot be empty").optional(),
     dateOfBirth: z.date().max(new Date(), "Date of birth cannot be in the future").refine((date) => {
       const age = new Date().getFullYear() - date.getFullYear();
       return age <= 120;
@@ -189,6 +187,8 @@ export const createMemberInviteInput = z.object({
     emergencyContact: z.string().optional(),
     emergencyPhone: z.string().min(1, "Emergency phone cannot be empty").optional(),
   }).optional(),
+
+  // Note: name, email, and phone are taken from the main invite fields and stored in MemberProfile
 });
 
 // Enhanced employment details schemas

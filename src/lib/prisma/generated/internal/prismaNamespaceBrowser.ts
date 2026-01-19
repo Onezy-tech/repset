@@ -151,8 +151,6 @@ export type AdminProfileScalarFieldEnum = (typeof AdminProfileScalarFieldEnum)[k
 export const MemberProfileScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
-  firstName: 'firstName',
-  lastName: 'lastName',
   dateOfBirth: 'dateOfBirth',
   gender: 'gender',
   address: 'address',
@@ -177,7 +175,10 @@ export const MemberProfileScalarFieldEnum = {
   workoutReminders: 'workoutReminders',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
-  biometricId: 'biometricId'
+  biometricId: 'biometricId',
+  email: 'email',
+  name: 'name',
+  phone: 'phone'
 } as const
 
 export type MemberProfileScalarFieldEnum = (typeof MemberProfileScalarFieldEnum)[keyof typeof MemberProfileScalarFieldEnum]

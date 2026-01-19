@@ -94,8 +94,9 @@ export async function GET(
                 memberProfile: {
                     select: {
                         id: true,
-                        firstName: true,
-                        lastName: true,
+                        name: true,
+                        email: true,
+                        phone: true,
                         biometricId: true,
                     },
                 },
@@ -131,7 +132,7 @@ export async function GET(
             }
 
             const displayName = user.name ||
-                (user.memberProfile ? `${user.memberProfile.firstName || ""} ${user.memberProfile.lastName || ""}`.trim() : "") ||
+                (user.memberProfile ? user.memberProfile.name : "") ||
                 user.email;
 
             return {
