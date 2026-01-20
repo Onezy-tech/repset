@@ -7,10 +7,9 @@ export const StressLevelEnum = z.enum(["LOW", "MODERATE", "HIGH"]);
 export const TimelineEnum = z.enum(["THREE_MONTHS", "SIX_MONTHS", "TWELVE_MONTHS"]);
 
 // Input schema for updating member profile
+// Note: name, email, and phone are read-only and managed during invite creation
 export const updateMemberProfileInput = z.object({
   // Personal Information
-  firstName: z.string().optional(),
-  lastName: z.string().optional(),
   dateOfBirth: z.string().datetime().optional().nullable(),
   gender: GenderEnum.optional().nullable(),
   address: z.string().optional().nullable(),
@@ -49,10 +48,11 @@ export const updateMemberProfileInput = z.object({
 export const memberProfileOutput = z.object({
   id: z.string(),
   userId: z.string(),
-  
+
   // Personal Information
-  firstName: z.string().nullable(),
-  lastName: z.string().nullable(),
+  name: z.string().nullable(),
+  email: z.string().nullable(),
+  phone: z.string().nullable(),
   dateOfBirth: z.date().nullable(),
   gender: GenderEnum.nullable(),
   address: z.string().nullable(),

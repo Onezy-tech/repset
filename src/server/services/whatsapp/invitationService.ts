@@ -125,7 +125,9 @@ export class WhatsAppInvitationService {
       }
 
     } catch (error) {
-      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error sending member WhatsApp invitation:', error);
+      if (process.env.NODE_ENV === "development") {
+        console.error('Error sending member WhatsApp invitation:', error);
+      }
       return {
         success: false,
         sent: false,
@@ -239,7 +241,9 @@ export class WhatsAppInvitationService {
       }
 
     } catch (error) {
-      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error sending staff WhatsApp invitation:', error);
+      if (process.env.NODE_ENV === "development") {
+        console.error('Error sending staff WhatsApp invitation:', error);
+      }
       return {
         success: false,
         sent: false,
@@ -289,7 +293,9 @@ export class WhatsAppInvitationService {
 
       return memberWhatsAppInvitationTemplate(templateData);
     } catch (error) {
-      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error generating member WhatsApp message, using simple template:', error);
+      if (process.env.NODE_ENV === "development") {
+        console.error('Error generating member WhatsApp message, using simple template:', error);
+      }
       return simpleWhatsAppInvitationTemplate('member', invite.name, invite.gym.name, data.acceptUrl);
     }
   }
@@ -364,7 +370,9 @@ export class WhatsAppInvitationService {
 
       return staffWhatsAppInvitationTemplate(templateData);
     } catch (error) {
-      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error generating staff WhatsApp message, using simple template:', error);
+      if (process.env.NODE_ENV === "development") {
+        console.error('Error generating staff WhatsApp message, using simple template:', error);
+      }
       return simpleWhatsAppInvitationTemplate('staff', invite.name, invite.gym.name, data.acceptUrl);
     }
   }
@@ -541,7 +549,9 @@ export class WhatsAppInvitationService {
     try {
       return await this.whatsappService.isWhatsAppReady(adminProfileId);
     } catch (error) {
-      process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && process.env.NODE_ENV === "development" && console.error('Error checking WhatsApp availability:', error);
+      if (process.env.NODE_ENV === "development") {
+        console.error('Error checking WhatsApp availability:', error);
+      }
       return false;
     }
   }

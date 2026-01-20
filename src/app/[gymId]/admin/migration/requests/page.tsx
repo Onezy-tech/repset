@@ -2,6 +2,7 @@
 
 import { useParams, useRouter } from 'next/navigation';
 import { useState } from 'react';
+import MigrationModal from '../../../../../components/migration/MigrationModal';
 import { api } from '../../../../../trpc';
 
 const statusConfig = {
@@ -51,6 +52,7 @@ const statusConfig = {
 
 const priorityConfig = {
   LOW: { label: 'Low', color: 'text-gray-400', bgColor: 'bg-gray-500/20' },
+  MEDIUM: { label: 'Medium', color: 'text-blue-400', bgColor: 'bg-blue-500/20' },
   NORMAL: { label: 'Normal', color: 'text-yellow-400', bgColor: 'bg-yellow-500/20' },
   HIGH: { label: 'High', color: 'text-orange-400', bgColor: 'bg-orange-500/20' },
   URGENT: { label: 'Urgent', color: 'text-red-400', bgColor: 'bg-red-500/20' }
@@ -63,6 +65,7 @@ export default function MigrationRequestsPage() {
 
   const [statusFilter, setStatusFilter] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
   // Fetch migration requests from API
   const { data: requestsData, isLoading } = api.migration.getMyRequests.useQuery({
@@ -76,7 +79,12 @@ export default function MigrationRequestsPage() {
   };
 
   const handleCreateNew = () => {
-    router.push(`/${gymId}/admin/migration`);
+    setIsModalOpen(true);
+  };
+
+  const handleModalSuccess = () => {
+    // Refetch the requests after successful submission
+    window.location.reload();
   };
 
   // Filter requests based on search and status
@@ -117,7 +125,7 @@ export default function MigrationRequestsPage() {
   };
 
   const PriorityBadge = ({ priority }: { priority: keyof typeof priorityConfig }) => {
-    const config = priorityConfig[priority];
+    const config = priorityConfig[priority] || priorityConfig.MEDIUM;
 
     return (
       <div className={`inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-medium ${config.bgColor} ${config.color} border border-current/20`}>
@@ -138,7 +146,13 @@ export default function MigrationRequestsPage() {
 
   return (
     <div className="min-h-screen bg-gray-950">
-      <div className="max-w-7xl mx-auto">
+      <MigrationModal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        onSuccess={handleModalSuccess}
+        gymId={gymId}
+      />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8">
         {/* Header */}
         <header className="mb-8 lg:mb-12">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 lg:gap-6">

@@ -65,11 +65,11 @@ model AdminProfile {
   user                       User                  @relation(fields: [userId], references: [id])
   createdGyms                Gym[]                 @relation("GymCreator")
   sentInvites                MemberInvite[]
-  QueriedMember              QueriedMember[]
   migrationRequests          MigrationRequest[]
   Payment                    Payment[]
   recordedPayments           Payment[]             @relation("AdminRecordedPayments")
   platformSubscription       PlatformSubscription?
+  QueriedMember              QueriedMember[]
   StaffInvite                StaffInvite[]
   sentStaffInvites           StaffInvite[]         @relation("AdminStaffInvites")
   StaffRoleAssignment        StaffRoleAssignment[]
@@ -79,8 +79,6 @@ model AdminProfile {
 model MemberProfile {
   id                   String            @id @default(cuid())
   userId               String            @unique
-  firstName            String?           @db.VarChar(100)
-  lastName             String?           @db.VarChar(100)
   dateOfBirth          DateTime?
   gender               Gender?
   address              String?
@@ -106,6 +104,9 @@ model MemberProfile {
   createdAt            DateTime          @default(now())
   updatedAt            DateTime          @updatedAt
   biometricId          String?           @unique
+  email                String?           @db.VarChar(255)
+  name                 String?           @db.VarChar(200)
+  phone                String?           @db.VarChar(20)
   gymSubscriptions     GymSubscription[]
   measurements         Measurement[]
   memberInvites        MemberInvite[]
@@ -461,11 +462,11 @@ model Gym {
   qrCodes              GymQRCode[]
   invoices             Invoice[]             @relation("GymInvoices")
   MemberInvite         MemberInvite[]
-  QueriedMember        QueriedMember[]
   migrationRequests    MigrationRequest[]
   Notification         Notification[]
   Payment              Payment[]
   PaymentMethodConfig  PaymentMethodConfig[]
+  QueriedMember        QueriedMember[]
   SecurityAuditLog     SecurityAuditLog[]
   StaffAttendance      StaffAttendance[]
   StaffInvite          StaffInvite[]
@@ -721,12 +722,12 @@ model QueriedMember {
   name                  String        @db.VarChar(100)
   phone                 String        @db.VarChar(20)
   email                 String?       @db.VarChar(255)
-  notes                 String?       @db.Text
+  notes                 String?
   addedByAdminProfileId String?
   createdAt             DateTime      @default(now())
   updatedAt             DateTime      @updatedAt
-  gym                   Gym           @relation(fields: [gymId], references: [id], onDelete: Cascade)
   addedByAdminProfile   AdminProfile? @relation(fields: [addedByAdminProfileId], references: [id])
+  gym                   Gym           @relation(fields: [gymId], references: [id], onDelete: Cascade)
 
   @@index([gymId])
   @@index([phone])

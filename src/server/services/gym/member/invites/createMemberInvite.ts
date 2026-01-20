@@ -305,15 +305,6 @@ function validateMemberDetails(memberDetails?: CreateMemberInviteData['memberDet
     }
   }
 
-  // Validate name fields if provided
-  if (memberDetails.firstName && memberDetails.firstName.trim().length === 0) {
-    throw new Error("First name cannot be empty if provided");
-  }
-
-  if (memberDetails.lastName && memberDetails.lastName.trim().length === 0) {
-    throw new Error("Last name cannot be empty if provided");
-  }
-
   // Validate phone numbers if provided
   if (memberDetails.emergencyPhone && memberDetails.emergencyPhone.trim().length === 0) {
     throw new Error("Emergency phone cannot be empty if provided");
@@ -555,9 +546,7 @@ export async function createMemberInvite(
 
           // 1. Find or create User record
           const user = await findOrCreateUserForMemberInvite(tx, email, gymId, {
-            name: memberDetails?.firstName && memberDetails?.lastName
-              ? `${memberDetails.firstName} ${memberDetails.lastName}`
-              : name,
+            name,
             phone,
             tempClerkId
           });
@@ -570,8 +559,9 @@ export async function createMemberInvite(
             memberProfile = await tx.memberProfile.create({
               data: {
                 userId: user.id,
-                firstName: memberDetails?.firstName,
-                lastName: memberDetails?.lastName,
+                name,
+                email,
+                phone,
                 dateOfBirth: memberDetails?.dateOfBirth,
                 gender: memberDetails?.gender,
                 address: memberDetails?.address,
@@ -587,8 +577,9 @@ export async function createMemberInvite(
             memberProfile = await tx.memberProfile.update({
               where: { id: memberProfile.id },
               data: {
-                firstName: memberDetails?.firstName || memberProfile.firstName,
-                lastName: memberDetails?.lastName || memberProfile.lastName,
+                name,
+                email,
+                phone,
                 dateOfBirth: memberDetails?.dateOfBirth || memberProfile.dateOfBirth,
                 gender: memberDetails?.gender || memberProfile.gender,
                 address: memberDetails?.address || memberProfile.address,
@@ -807,9 +798,7 @@ export async function createMemberInvite(
 
           // 1. Find or create User record
           const user = await findOrCreateUserForMemberInvite(tx, email, gymId, {
-            name: memberDetails?.firstName && memberDetails?.lastName
-              ? `${memberDetails.firstName} ${memberDetails.lastName}`
-              : name,
+            name,
             phone,
             tempClerkId
           });
@@ -822,8 +811,9 @@ export async function createMemberInvite(
             memberProfile = await tx.memberProfile.create({
               data: {
                 userId: user.id,
-                firstName: memberDetails?.firstName,
-                lastName: memberDetails?.lastName,
+                name,
+                email,
+                phone,
                 dateOfBirth: memberDetails?.dateOfBirth,
                 gender: memberDetails?.gender,
                 address: memberDetails?.address,
@@ -839,8 +829,9 @@ export async function createMemberInvite(
             memberProfile = await tx.memberProfile.update({
               where: { id: memberProfile.id },
               data: {
-                firstName: memberDetails?.firstName || memberProfile.firstName,
-                lastName: memberDetails?.lastName || memberProfile.lastName,
+                name,
+                email,
+                phone,
                 dateOfBirth: memberDetails?.dateOfBirth || memberProfile.dateOfBirth,
                 gender: memberDetails?.gender || memberProfile.gender,
                 address: memberDetails?.address || memberProfile.address,

@@ -263,8 +263,9 @@ async function main() {
       const memberProfile = await prisma.memberProfile.create({
         data: {
           userId: memberUser.id,
-          firstName: memberName.split(' ')[0],
-          lastName: memberName.split(' ')[1] || '',
+          name: memberName,
+          email: memberUser.email,
+          phone: memberUser.phone,
           dateOfBirth: new Date(new Date().getFullYear() - age, faker.number.int({ min: 0, max: 11 }), faker.number.int({ min: 1, max: 28 })),
           gender: isMale ? 'MALE' : 'FEMALE',
           address: generateAddress(),

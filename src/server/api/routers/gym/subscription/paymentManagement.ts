@@ -1,6 +1,6 @@
+import { DiscountType, InviteStatus, PaymentStatus, PaymentType } from "@/lib/prisma/generated/client";
 import { adminProcedure, router } from "@/server/api/trpc";
 import { createPaymentProcessingService } from "@/server/services/gym/subscription/paymentProcessingService";
-import {  DiscountType, InviteStatus, PaymentStatus, PaymentType  } from "@/lib/prisma/generated/client";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 
@@ -465,8 +465,9 @@ export const paymentManagementRouter = router({
                                 memberProfile: {
                                     select: {
                                         id: true,
-                                        firstName: true,
-                                        lastName: true,
+                                        name: true,
+                                        email: true,
+                                        phone: true,
                                         emergencyContact: true,
                                         emergencyPhone: true
                                     }
