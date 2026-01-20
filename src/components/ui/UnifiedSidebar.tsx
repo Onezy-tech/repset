@@ -14,6 +14,7 @@ import { cn } from "@/lib/utils";
 import { SignedIn, SignedOut } from "@clerk/nextjs";
 import { AnimatePresence, motion } from "framer-motion";
 import {
+  Activity,
   Briefcase,
   Building,
   Building2,
@@ -365,6 +366,12 @@ export default function UnifiedSidebar({
           {
             label: "Tracking",
             items: [
+              {
+                href: `/${gymId}/admin/activity`,
+                label: "Activity Center",
+                icon: Activity,
+                isComing: false,
+              },
               {
                 href: `/${gymId}/admin/tracking/attendance`,
                 label: "Attendance",

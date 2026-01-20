@@ -50,6 +50,12 @@ export default function Sidebar({ isOpen, onClose, isMobile }: SidebarProps) {
       active: pathname?.includes('/equipment') || false
     },
     {
+      title: 'Activity',
+      icon: 'ri-pulse-line',
+      href: '/admin/activity',
+      active: pathname?.includes('/activity') || false
+    },
+    {
       title: 'Reports',
       icon: 'ri-file-chart-line',
       href: '/admin/reports',

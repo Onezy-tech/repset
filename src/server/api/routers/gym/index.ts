@@ -1,4 +1,5 @@
 import { router } from "../../trpc";
+import { activityRouter } from "./activity";
 import { amenitiesRouter } from "./amenities";
 import { attendanceStatsRouter } from "./attendance/attendanceStats";
 import { createGymRouter } from "./createGym";
@@ -38,6 +39,7 @@ export const gymRouter = router({
   update: updateGymRouter,
   delete: deleteGymRouter,
   my: myGymsRouter,
+  activity: activityRouter,
   amenities: amenitiesRouter,
   images: gymImagesRouter,
   gymPlan: createPlanRouter,
