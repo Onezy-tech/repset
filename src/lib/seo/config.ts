@@ -25,8 +25,8 @@ export const SEO_CONFIG = {
 
     // Default Images
     images: {
-        ogImage: '/images/og-default.png',
-        twitterImage: '/images/twitter-default.png',
+        ogImage: '/images/og-default.jpeg',
+        twitterImage: '/images/twitter-default.jpeg',
         logo: '/images/logo.png',
     },
 
