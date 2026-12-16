@@ -51,7 +51,7 @@ export const metadata: Metadata = {
     siteName: "Repset",
     images: [
       {
-        url: `${SITE_URL}/images/og-default.png`,
+        url: `${SITE_URL}/images/og-default.jpeg`,
         width: 1200,
         height: 630,
         alt: "Repset - Gym Management Platform",
@@ -65,7 +65,7 @@ export const metadata: Metadata = {
       "Transform your gym with Repset - the all-in-one gym management platform.",
     creator: "@repset",
     site: "@repset",
-    images: [`${SITE_URL}/images/twitter-default.png`],
+    images: [`${SITE_URL}/images/twitter-default.jpeg`],
   },
   robots: {
     index: true,

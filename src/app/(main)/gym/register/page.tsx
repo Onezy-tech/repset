@@ -19,7 +19,7 @@ export const metadata: Metadata = {
     url: "/gym/register",
     images: [
       {
-        url: "/images/gym-registration-og.png",
+        url: "/images/gym-registration-og.jpeg",
         width: 1200,
         height: 630,
         alt: "Repset Gym Registration - Quick Setup"
@@ -30,7 +30,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Register Your Gym - Quick & Easy Setup | Repset",
     description: "Start your gym's digital transformation in minutes. Register with just the essentials and complete your profile later.",
-    images: ["/images/gym-registration-og.png"]
+    images: ["/images/gym-registration-og.jpeg"]
   },
   robots: {
     index: true,
